@@ -18,8 +18,6 @@ class BagOfWords:
         out = np.zeros((len(texts), 64), dtype=np.float32)
         for row, text in enumerate(texts):
             for word in tokens(text) or frozenset({text}):
-                out[row, int(hashlib.md5(word[:5].encode()).hexdigest(), 16) % 64] += (
-                    1.0
-                )
+                out[row, int(hashlib.md5(word[:5].encode()).hexdigest(), 16) % 64] += 1.0
         norms = np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
         return (out / norms).astype(np.float32)

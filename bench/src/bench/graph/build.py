@@ -80,7 +80,7 @@ class SynonymEdge:
 class GraphFacts:
     studies: dict[str, Study]
     findings: list[Finding]
-    synonyms: list[SynonymEdge] = field(default_factory=list)
+    synonyms: list[SynonymEdge] = field(default_factory=list[SynonymEdge])
 
     def study_facts(self, study_id: str) -> FactsDict:
         """Facts for one study, written with its text so SelfGraph stores passages and evidence quotes."""
@@ -193,10 +193,7 @@ def link_synonyms(
                 break
             if ids[i] != ids[int(j)]:
                 chosen[(min(i, int(j)), max(i, int(j)))] = cosine
-    return [
-        SynonymEdge(kind, unique[i], unique[j], c)
-        for (i, j), c in sorted(chosen.items())
-    ]
+    return [SynonymEdge(kind, unique[i], unique[j], c) for (i, j), c in sorted(chosen.items())]
 
 
 def build_graph(
@@ -210,9 +207,7 @@ def build_graph(
         by_kind: dict[str, list[str]] = defaultdict(list)
         for f in findings:
             by_kind[TREATMENT] += [
-                n
-                for n in (normalize_name(f.intervention), normalize_name(f.comparator))
-                if n
+                n for n in (normalize_name(f.intervention), normalize_name(f.comparator)) if n
             ]
             by_kind[OUTCOME].append(normalize_name(f.outcome))
         for kind in (TREATMENT, OUTCOME):

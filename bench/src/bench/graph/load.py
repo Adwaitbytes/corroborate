@@ -67,9 +67,7 @@ def main() -> int:
         graph.close()
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     payload = asdict(stats) | {"store": args.store, "namespace": args.namespace}
-    (RESULTS_DIR / f"load_stats_{args.store}.json").write_text(
-        json.dumps(payload, indent=2) + "\n"
-    )
+    (RESULTS_DIR / f"load_stats_{args.store}.json").write_text(json.dumps(payload, indent=2) + "\n")
     print(json.dumps(payload, indent=2))
     return 0
 

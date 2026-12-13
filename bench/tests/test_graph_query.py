@@ -28,10 +28,7 @@ def test_to_wins_over_with_inside_an_arm() -> None:
         "Is the breast cancer detection rate in women with dense breasts higher, lower, or the same when comparing "
         "screening with a combination of mammography and ultrasonography to screening with mammography alone?"
     )
-    assert (
-        q.intervention
-        == "screening with a combination of mammography and ultrasonography"
-    )
+    assert q.intervention == "screening with a combination of mammography and ultrasonography"
     assert q.comparator == "screening with mammography alone"
     assert q.population == "women with dense breasts"
 

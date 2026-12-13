@@ -8,9 +8,9 @@ the SelfGraph API, so the identical algorithm runs on HydraDB or on the in-memor
 
 import re
 import time
-from collections import Counter, defaultdict
+from collections import Counter
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 
 import numpy as np
 from selfgraph import SyncSelfGraph
@@ -24,10 +24,11 @@ from bench.graph.build import (
     OUTCOME,
     REPORTS,
     SAME_AS,
+    STUDY,
     TREATMENT,
     normalize_name,
 )
-from bench.graph.embed import Embedder, Matrix
+from bench.graph.embed import QUERY_INSTRUCTION, Embedder, Matrix
 from bench.graph.query import ParsedQuestion, parse_question
 from bench.types import Chunk, Evidence, Retrieval
 
@@ -68,6 +69,8 @@ _STOP = frozenset(
 )
 _NEGATION = frozenset({"no", "non", "not", "without", "none", "absence"})
 NEIGHBOR_LIMIT = 2000
+# Dense fill ranks strictly below every graph hit (whose scores are at least a threshold, >= 0.5).
+DENSE_FILL_WEIGHT = 0.1
 # "drainage" and "no drainage" are near neighbours in embedding space and in word overlap, yet opposite arms.
 NEGATION_PENALTY = 0.5
 _FLIP = {"higher": "lower", "lower": "higher"}
@@ -85,6 +88,8 @@ class GraphConfig:
     treatment_threshold: float = 0.7
     outcome_threshold: float = 0.6
     max_matches: int = 8
+    # Graph studies beyond this many give way to the dense fill: loose matches past the top few are mostly noise.
+    max_studies: int = 8
     synonym_decay: float = 0.95
     traversal: bool = True
     aggregation: bool = True
@@ -102,7 +107,45 @@ class GraphConfig:
             )
             if not on
         ]
-        return ",".join(off)
+        return "".join(f"_{name}" for name in off)
+
+
+def config_from_json(raw: Mapping[str, object]) -> GraphConfig:
+    """Strictly typed read of a GraphConfig written with dataclasses.asdict; bad keys or types raise."""
+
+    def number(key: str) -> float:
+        value = raw[key]
+        if isinstance(value, bool) or not isinstance(value, int | float):
+            raise ValueError(f"GraphConfig.{key} must be a number, got {value!r}")
+        return float(value)
+
+    def flag(key: str) -> bool:
+        value = raw[key]
+        if not isinstance(value, bool):
+            raise ValueError(f"GraphConfig.{key} must be a bool, got {value!r}")
+        return value
+
+    unknown = set(raw) - set(asdict(GraphConfig()))
+    if unknown:
+        raise ValueError(f"unknown GraphConfig fields {sorted(unknown)}")
+    return GraphConfig(
+        treatment_threshold=number("treatment_threshold"),
+        outcome_threshold=number("outcome_threshold"),
+        max_matches=int(number("max_matches")),
+        max_studies=int(number("max_studies"))
+        if "max_studies" in raw
+        else GraphConfig().max_studies,
+        synonym_decay=number("synonym_decay"),
+        traversal=flag("traversal"),
+        aggregation=flag("aggregation"),
+        vector_seed=flag("vector_seed"),
+        abstention=flag("abstention"),
+    )
+
+
+def arm_name(config: GraphConfig, store: str) -> str:
+    """Runner arm keys, e.g. "hydragraph", "hydragraph_traversal_off", "hydragraph_memory"."""
+    return "hydragraph" + config.label() + ("_memory" if store == "memory" else "")
 
 
 def tokens(text: str) -> frozenset[str]:
@@ -135,9 +178,9 @@ class _Vocab:
 @dataclass
 class _Hit:
     finding: Entity
-    roles: dict[str, float] = field(default_factory=dict)
+    roles: dict[str, float] = field(default_factory=dict[str, float])
     forward: bool | None = None
-    matched: dict[str, Match] = field(default_factory=dict)
+    matched: dict[str, Match] = field(default_factory=dict[str, Match])
 
     def score(self) -> float:
         return sum(self.roles.values())
@@ -161,33 +204,28 @@ class HydraGraphRetriever:
         self._embedder = embedder
         self.config = config or GraphConfig()
         self.store = store
-        suffix = ",".join(
-            x
-            for x in (self.config.label(), "store=memory" if store == "memory" else "")
-            if x
-        )
-        self.name = f"hydragraph[{suffix}]" if suffix else "hydragraph"
-        self._chunks_by_study: dict[str, list[Chunk]] = defaultdict(list)
-        for chunk in chunks.values():
-            self._chunks_by_study[chunk.study_id].append(chunk)
+        self.name = arm_name(self.config, store)
         self._vocab = {kind: self._load_vocab(kind) for kind in (TREATMENT, OUTCOME)}
+        self._study_dates = self._load_study_dates()
+        # Filled on first use and shared with with_config clones (same dict object).
+        self._passages: dict[str, Matrix] = {}
+        self._passage_ids = sorted(chunks)
         self._neighbor_cache: dict[
             tuple[str, tuple[str, ...], str, str],
             tuple[list[Entity], list[tuple[str, str, float]]],
         ] = {}
         self._study_cache: dict[tuple[str, str], Entity | None] = {}
 
+    @property
+    def graph(self) -> SyncSelfGraph:
+        return self._graph
+
     def with_config(self, config: GraphConfig) -> "HydraGraphRetriever":
         """A retriever sharing this one's caches, for ablations and threshold sweeps."""
         clone = object.__new__(HydraGraphRetriever)
         clone.__dict__.update(self.__dict__)
         clone.config = config
-        suffix = ",".join(
-            x
-            for x in (config.label(), "store=memory" if self.store == "memory" else "")
-            if x
-        )
-        clone.name = f"hydragraph[{suffix}]" if suffix else "hydragraph"
+        clone.name = arm_name(config, self.store)
         return clone
 
     def _load_vocab(self, kind: str) -> _Vocab:
@@ -202,12 +240,32 @@ class HydraGraphRetriever:
             cursor = page.next_cursor
             if cursor is None:
                 break
-        vectors = (
-            self._embedder.encode(names)
-            if names
-            else np.zeros((0, 1), dtype=np.float32)
-        )
+        vectors = self._embedder.encode(names) if names else np.zeros((0, 1), dtype=np.float32)
         return _Vocab(ids, names, [tokens(n) for n in names], vectors)
+
+    def _load_study_dates(self) -> dict[str, str]:
+        dates: dict[str, str] = {}
+        cursor: str | None = None
+        while True:
+            page = self._graph.entities.list(type=STUDY, cursor=cursor, limit=1000)
+            for entity in page.items:
+                dates[entity.name] = str(entity.properties.get("date", ""))
+            cursor = page.next_cursor
+            if cursor is None:
+                return dates
+
+    def _dense_ranking(self, question: str) -> list[tuple[str, float]]:
+        """Chunks by cosine to the question, with the query instruction HippoRAG 2 uses (shared vector cache)."""
+        if "vectors" not in self._passages:
+            self._passages["vectors"] = self._embedder.encode(
+                [self._chunks[c].text for c in self._passage_ids]
+            )
+        scores = (
+            self._passages["vectors"] @ self._embedder.encode([QUERY_INSTRUCTION + question])[0]
+        )
+        return [
+            (self._passage_ids[int(i)], float(scores[int(i)])) for i in np.argsort(-scores).tolist()
+        ]
 
     def _neighbors(
         self, entity_id: str, types: tuple[str, ...], direction: str, as_of: str | None
@@ -227,11 +285,7 @@ class HydraGraphRetriever:
         relations: list[tuple[str, str, float]] = []
         for relation in result.relations:
             cosine = relation.properties.get("cosine")
-            other = (
-                relation.from_entity
-                if relation.to_entity == entity_id
-                else relation.to_entity
-            )
+            other = relation.from_entity if relation.to_entity == entity_id else relation.to_entity
             relations.append(
                 (
                     other,
@@ -248,9 +302,7 @@ class HydraGraphRetriever:
         if not span or not vocab.ids:
             return []
         threshold = (
-            self.config.treatment_threshold
-            if kind == TREATMENT
-            else self.config.outcome_threshold
+            self.config.treatment_threshold if kind == TREATMENT else self.config.outcome_threshold
         )
         query_tokens = tokens(span)
         lexical = np.array(
@@ -260,20 +312,16 @@ class HydraGraphRetriever:
         exact = normalize_name(span)
         lexical[[i for i, n in enumerate(vocab.names) if n == exact]] = 1.0
         if self.config.vector_seed:
-            scores = np.maximum(
-                lexical, vocab.vectors @ self._embedder.encode([span])[0]
-            )
+            scores = np.maximum(lexical, vocab.vectors @ self._embedder.encode([span])[0])
         else:
             scores = lexical
         negated = bool(query_tokens & _NEGATION)
-        mismatch = np.array(
-            [bool(t & _NEGATION) != negated for t in vocab.token_sets], dtype=bool
-        )
+        mismatch = np.array([bool(t & _NEGATION) != negated for t in vocab.token_sets], dtype=bool)
         scores = np.where(mismatch, scores * NEGATION_PENALTY, scores)
         order = np.argsort(-scores)[: self.config.max_matches]
         return [
-            Match(vocab.ids[i], vocab.names[i], float(scores[i]))
-            for i in order
+            Match(vocab.ids[int(i)], vocab.names[int(i)], float(scores[int(i)]))
+            for i in order.tolist()
             if scores[i] >= threshold
         ]
 
@@ -285,9 +333,7 @@ class HydraGraphRetriever:
             for other, _, cosine in relations:
                 score = seed.score * self.config.synonym_decay * cosine
                 if other not in best or best[other].score < score:
-                    best[other] = Match(
-                        other, other.split(":", 1)[-1], score, via=seed.entity_id
-                    )
+                    best[other] = Match(other, other.split(":", 1)[-1], score, via=seed.entity_id)
         return sorted(best.values(), key=lambda m: -m.score)
 
     def _hits(self, parsed: ParsedQuestion, as_of: str | None) -> dict[str, _Hit]:
@@ -306,9 +352,7 @@ class HydraGraphRetriever:
         for role, (matches, rel_types) in roles.items():
             seeds = self._expand(matches, as_of) if self.config.traversal else matches
             for seed in seeds:
-                findings, relations = self._neighbors(
-                    seed.entity_id, rel_types, "in", as_of
-                )
+                findings, relations = self._neighbors(seed.entity_id, rel_types, "in", as_of)
                 rel_of = {other: rel for other, rel, _ in relations}
                 for finding in findings:
                     hit = hits.setdefault(finding.id, _Hit(finding))
@@ -319,9 +363,7 @@ class HydraGraphRetriever:
                     rel = rel_of.get(finding.id)
                     if role == "intervention" and rel is not None:
                         hit.forward = rel == INTERVENTION
-                    elif (
-                        role == "comparator" and rel is not None and hit.forward is None
-                    ):
+                    elif role == "comparator" and rel is not None and hit.forward is None:
                         hit.forward = rel == COMPARED_WITH
         return hits
 
@@ -329,12 +371,8 @@ class HydraGraphRetriever:
         if self.config.traversal:
             # Set intersection first: a finding on all three of intervention, comparator and outcome outranks any
             # finding that matches fewer, however strong its partial match.
-            return sorted(
-                hits.values(), key=lambda h: (-h.tier(), -h.score(), h.finding.id)
-            )
-        return sorted(
-            hits.values(), key=lambda h: (-max(h.roles.values()), h.finding.id)
-        )
+            return sorted(hits.values(), key=lambda h: (-h.tier(), -h.score(), h.finding.id))
+        return sorted(hits.values(), key=lambda h: (-max(h.roles.values()), h.finding.id))
 
     def _study(self, finding: Entity, as_of: str | None) -> Entity | None:
         key = (finding.id, as_of or "")
@@ -390,8 +428,7 @@ class HydraGraphRetriever:
                 str(props.get("date", "")),
             )
         counts = Counter(
-            f"{d} (significant)" if d in _FLIP and s else d
-            for d, s, _ in per_study.values()
+            f"{d} (significant)" if d in _FLIP and s else d for d, s, _ in per_study.values()
         )
         summary = ", ".join(f"{n} {label}" for label, n in counts.most_common())
         horizon = f" published by {as_of}" if as_of else ""
@@ -413,9 +450,7 @@ class HydraGraphRetriever:
         return tuple(lines)
 
     def _abstain(self, parsed: ParsedQuestion, as_of: str | None) -> tuple[str, ...]:
-        terms = [
-            t for t in (parsed.outcome, parsed.intervention, parsed.comparator) if t
-        ]
+        terms = [t for t in (parsed.outcome, parsed.intervention, parsed.comparator) if t]
         report = self._graph.check_answerable(" ".join(terms), terms=terms, as_of=as_of)
         missing = ", ".join(report.missing) or "none"
         return (
@@ -434,6 +469,8 @@ class HydraGraphRetriever:
         ranked = self._ranked(self._hits(parsed, as_of))
         exact = [h for h in ranked if h.tier() == 3] if self.config.traversal else []
         evidence = self._pack(ranked, budget_tokens, as_of)
+        if self.config.vector_seed:
+            evidence += self._dense_fill(question.question, evidence, budget_tokens, as_of)
         notes: tuple[str, ...] = ()
         if self.config.aggregation:
             notes += self._aggregate(parsed, exact, as_of)
@@ -446,42 +483,62 @@ class HydraGraphRetriever:
             extra_cost_usd=0.0,
         )
 
-    def _pack(
-        self, ranked: Iterable[_Hit], budget: int, as_of: str | None
-    ) -> tuple[Evidence, ...]:
-        """Finding chunks in rank order, then the rest of each chosen study, until the word budget is spent."""
+    def _pack(self, ranked: Iterable[_Hit], budget: int, as_of: str | None) -> tuple[Evidence, ...]:
+        """The chunk each matched finding was extracted from, in rank order, from at most max_studies studies.
+
+        Only the finding's own chunk: these studies are full texts, so adding the rest of even one matched study
+        used most of the 6,000-word budget and cut study recall from 0.95 (dense alone) to 0.79.
+        """
         chosen: list[Evidence] = []
         used = 0
         seen: set[str] = set()
-        studies: list[tuple[str, float, tuple[str, ...]]] = []
+        graph_studies: set[str] = set()
         for hit in ranked:
             chunk = self._chunks.get(str(hit.finding.properties.get("chunk_id", "")))
-            if chunk is None or chunk.chunk_id in seen:
+            if chunk is None or chunk.chunk_id in seen or used + chunk.n_tokens > budget:
                 continue
-            if used + chunk.n_tokens > budget:
-                continue
-            study = self._study(hit.finding, as_of)
-            path = self._path(hit, study)
+            if chunk.study_id not in graph_studies:
+                if len(graph_studies) >= self.config.max_studies:
+                    continue
+                graph_studies.add(chunk.study_id)
+            path = self._path(hit, self._study(hit.finding, as_of))
             chosen.append(Evidence(chunk=chunk, score=hit.score(), path=path))
             seen.add(chunk.chunk_id)
             used += chunk.n_tokens
-            if chunk.study_id not in {s for s, _, _ in studies}:
-                # Only the study step: the UI tallies "finding:" steps, and an adjacent chunk reports no finding.
-                studies.append((chunk.study_id, hit.score(), path[3:4]))
-        for study_id, score, path in studies:
-            for chunk in self._chunks_by_study.get(study_id, []):
-                if chunk.chunk_id in seen or used + chunk.n_tokens > budget:
-                    continue
-                chosen.append(
-                    Evidence(
-                        chunk=chunk,
-                        score=score * 0.5,
-                        path=path,
-                    )
-                )
-                seen.add(chunk.chunk_id)
-                used += chunk.n_tokens
         return tuple(chosen)
+
+    def _dense_fill(
+        self, question: str, taken: tuple[Evidence, ...], budget: int, as_of: str | None
+    ) -> tuple[Evidence, ...]:
+        """Spare budget goes to the passages nearest the question, so a sparse graph match never wastes it.
+
+        Paths carry only the study step: these passages are context, not findings the UI should tally.
+        """
+        used = sum(e.chunk.n_tokens for e in taken)
+        seen = {e.chunk.chunk_id for e in taken}
+        filled: list[Evidence] = []
+        for chunk_id, cosine in self._dense_ranking(question):
+            if used >= budget:
+                break
+            chunk = self._chunks[chunk_id]
+            date = self._study_dates.get(chunk.study_id, "")
+            if chunk_id in seen or used + chunk.n_tokens > budget:
+                continue
+            if as_of is not None and (not date or date > as_of):
+                continue
+            filled.append(
+                Evidence(
+                    chunk=chunk,
+                    score=DENSE_FILL_WEIGHT * cosine,
+                    path=(f"study:{chunk.study_id} ({_year(date)})",),
+                )
+            )
+            used += chunk.n_tokens
+        return tuple(filled)
+
+
+def _year(date: str) -> str:
+    return date[:4] or "?"
 
 
 def configs_for_ablations(base: GraphConfig) -> dict[str, GraphConfig]:
@@ -495,8 +552,17 @@ def configs_for_ablations(base: GraphConfig) -> dict[str, GraphConfig]:
 
 
 def build_retriever() -> HydraGraphRetriever:
-    """Zero-arg factory for the product service: reads HYDRADB_URL and HYDRADB_TOKEN, returns "hydragraph"."""
-    # Imported here because bench.graph.load builds retrievers from this module.
+    """Zero-arg factory for the product service: reads HYDRADB_URL and HYDRADB_TOKEN, returns "hydragraph".
+
+    Uses the thresholds most cross-fit folds chose (results/tuning/hydragraph.json), else the defaults.
+    """
+    # Imported here because these modules build retrievers from this one.
+    from bench.config import TUNING_DIR
+    from bench.graph.arms import consensus_config, load_fold_configs
     from bench.graph.load import make_retriever
 
-    return make_retriever("hydradb")
+    try:
+        config = consensus_config(load_fold_configs(TUNING_DIR, "hydragraph"))
+    except FileNotFoundError:
+        config = GraphConfig()
+    return make_retriever("hydradb", config)

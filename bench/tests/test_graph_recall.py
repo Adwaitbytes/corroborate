@@ -26,15 +26,9 @@ def test_crossfit_never_scores_a_fold_with_a_config_chosen_on_it() -> None:
     )
     # "bad" is perfect on fold 0 only; "good" is perfect everywhere except fold 0.
     grid = {
-        good: {
-            q.question_id: 0.0 if fold_of(q.review_id) == 0 else 1.0 for q in questions
-        },
-        bad: {
-            q.question_id: 1.0 if fold_of(q.review_id) == 0 else 0.0 for q in questions
-        },
+        good: {q.question_id: 0.0 if fold_of(q.review_id) == 0 else 1.0 for q in questions},
+        bad: {q.question_id: 1.0 if fold_of(q.review_id) == 0 else 0.0 for q in questions},
     }
     chosen, held_out = crossfit(questions, grid)
     assert chosen[0] == good
-    assert all(
-        held_out[q.question_id] == 0.0 for q in questions if fold_of(q.review_id) == 0
-    )
+    assert all(held_out[q.question_id] == 0.0 for q in questions if fold_of(q.review_id) == 0)

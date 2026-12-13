@@ -61,18 +61,13 @@ def _with_retry[T](action: Callable[[], T], *, attempts: int = 5) -> T:
         try:
             return action()
         except SelfGraphError as error:
-            if (
-                getattr(error, "code", "") != "store_unreachable"
-                or attempt == attempts - 1
-            ):
+            if getattr(error, "code", "") != "store_unreachable" or attempt == attempts - 1:
                 raise
             time.sleep(2.0 * (attempt + 1))
     raise AssertionError("unreachable")
 
 
-def load_graph(
-    graph: SyncSelfGraph, facts: GraphFacts, *, verbose: bool = False
-) -> LoadStats:
+def load_graph(graph: SyncSelfGraph, facts: GraphFacts, *, verbose: bool = False) -> LoadStats:
     started = time.perf_counter()
     study_ids = sorted(facts.studies)
     skipped = 0

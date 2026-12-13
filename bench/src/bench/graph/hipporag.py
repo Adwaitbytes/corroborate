@@ -23,7 +23,7 @@ import scipy.sparse as sp
 
 from bench.dataset import Question
 from bench.graph.build import normalize_name
-from bench.graph.embed import Embedder, Matrix
+from bench.graph.embed import QUERY_INSTRUCTION, Embedder, Matrix
 from bench.graph.model import ChunkExtraction
 from bench.types import Chunk, Evidence, Retrieval
 
@@ -32,7 +32,6 @@ PASSAGE_NODE_WEIGHT = 0.05
 SYNONYM_THRESHOLD = 0.8
 SYNONYM_TOP_K = 100
 LINKED_TRIPLES = 5
-QUERY_INSTRUCTION = "Instruct: Given a clinical question, retrieve passages and facts that answer it\nQuery:"
 
 
 def _top_neighbors(
@@ -45,9 +44,7 @@ def _top_neighbors(
         for row in range(sims.shape[0]):
             i = start + row
             sims[row, i] = -1.0
-            candidates = np.argpartition(-sims[row], min(top_k, len(vectors) - 1))[
-                :top_k
-            ]
+            candidates = np.argpartition(-sims[row], min(top_k, len(vectors) - 1))[:top_k]
             for j in candidates:
                 score = float(sims[row, j])
                 if score >= threshold and i < int(j):
@@ -65,9 +62,7 @@ def personalized_pagerank(
 ) -> np.ndarray:
     """Power iteration on the column-stochastic walk; dangling nodes return their mass to the reset vector."""
     out_degree = np.asarray(matrix.sum(axis=1)).ravel()
-    inv = np.divide(
-        1.0, out_degree, out=np.zeros_like(out_degree), where=out_degree > 0
-    )
+    inv = np.divide(1.0, out_degree, out=np.zeros_like(out_degree), where=out_degree > 0)
     walk = sp.csr_matrix(matrix.multiply(inv[:, None]).transpose())
     reset = reset / reset.sum()
     dangling = out_degree == 0
@@ -133,13 +128,9 @@ class HippoRAG2Retriever:
             if subject != obj:
                 edge(subject, obj, 1.0)
         phrase_vectors = (
-            embedder.encode(self._phrases)
-            if self._phrases
-            else np.zeros((0, 1), np.float32)
+            embedder.encode(self._phrases) if self._phrases else np.zeros((0, 1), np.float32)
         )
-        for a, b, score in _top_neighbors(
-            phrase_vectors, SYNONYM_THRESHOLD, SYNONYM_TOP_K
-        ):
+        for a, b, score in _top_neighbors(phrase_vectors, SYNONYM_THRESHOLD, SYNONYM_TOP_K):
             edge(a, b, score)
         for phrase, passages in phrase_passages.items():
             for passage in passages:
@@ -147,13 +138,9 @@ class HippoRAG2Retriever:
         size = n_phrase + n_passage
         self._size = size
         self._matrix = sp.csr_matrix((weights, (rows, cols)), shape=(size, size))
-        self._passage_vectors = embedder.encode(
-            [chunks[c].text for c in self._chunk_ids]
-        )
+        self._passage_vectors = embedder.encode([chunks[c].text for c in self._chunk_ids])
         self._triple_vectors = (
-            embedder.encode([t for _, _, t in triples])
-            if triples
-            else np.zeros((0, 1), np.float32)
+            embedder.encode([t for _, _, t in triples]) if triples else np.zeros((0, 1), np.float32)
         )
 
     def ranked_chunk_ids(self, query: str) -> list[str]:
@@ -174,9 +161,7 @@ class HippoRAG2Retriever:
         reset[self._n_phrase :] = dense_scaled * PASSAGE_NODE_WEIGHT
         if reset.sum() <= 0:
             return [self._chunk_ids[i] for i in np.argsort(-dense)]
-        scores = personalized_pagerank(self._matrix, reset, damping=DAMPING)[
-            self._n_phrase :
-        ]
+        scores = personalized_pagerank(self._matrix, reset, damping=DAMPING)[self._n_phrase :]
         return [self._chunk_ids[i] for i in np.argsort(-scores)]
 
     def retrieve(self, question: Question, budget_tokens: int) -> Retrieval:

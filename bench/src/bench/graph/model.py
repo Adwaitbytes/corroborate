@@ -87,7 +87,7 @@ def finding_from_json(obj: JsonObject) -> Finding:
         comparator=_str(obj, "comparator"),
         outcome=_str(obj, "outcome"),
         population=_str(obj, "population"),
-        direction=cast(Direction, direction),
+        direction=direction,
         significant=_opt_bool(obj.get("significant")),
         effect=_str(obj, "effect"),
         n=_opt_int(obj.get("n")),
@@ -98,11 +98,7 @@ def finding_from_json(obj: JsonObject) -> Finding:
 def _objects(value: object) -> list[JsonObject]:
     if not isinstance(value, list):
         return []
-    return [
-        cast(JsonObject, item)
-        for item in cast(list[object], value)
-        if isinstance(item, dict)
-    ]
+    return [cast(JsonObject, item) for item in cast(list[object], value) if isinstance(item, dict)]
 
 
 def extraction_from_json(obj: JsonObject) -> ChunkExtraction:
@@ -112,7 +108,7 @@ def extraction_from_json(obj: JsonObject) -> ChunkExtraction:
         mentions.append(
             Mention(
                 _str(item, "name"),
-                cast(EntityKind, kind if kind in ENTITY_KINDS else "other"),
+                kind if kind in ENTITY_KINDS else "other",
             )
         )
     return ChunkExtraction(
@@ -135,10 +131,7 @@ def write_extractions(path: Path, extractions: list[ChunkExtraction]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as handle:
         for extraction in extractions:
-            handle.write(
-                json.dumps(asdict(extraction), ensure_ascii=False, sort_keys=True)
-                + "\n"
-            )
+            handle.write(json.dumps(asdict(extraction), ensure_ascii=False, sort_keys=True) + "\n")
 
 
 def read_extractions(path: Path) -> list[ChunkExtraction]:

@@ -16,6 +16,10 @@ EMBED_MODEL = "Qwen/Qwen3-Embedding-0.6B"
 os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 # Small batches keep peak memory low on a laptop that also runs HydraDB in Docker.
+# Qwen3-Embedding takes an instruction on queries only; shared so graph and HippoRAG reuse cached vectors.
+QUERY_INSTRUCTION = (
+    "Instruct: Given a clinical question, retrieve passages and facts that answer it\nQuery:"
+)
 EMBED_BATCH = 32
 # Misses are encoded and committed in slices, so an interrupted run keeps what it already paid for.
 PERSIST_EVERY = 256
@@ -36,7 +40,7 @@ class QwenEmbedder:
         self._model = SentenceTransformer(model_name)
 
     def encode(self, texts: list[str]) -> Matrix:
-        vectors = self._model.encode(
+        vectors = self._model.encode(  # pyright: ignore[reportUnknownMemberType]
             texts,
             batch_size=EMBED_BATCH,
             normalize_embeddings=True,
@@ -57,9 +61,7 @@ class CachedEmbedder:
     ) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(path, check_same_thread=False)
-        self._db.execute(
-            "CREATE TABLE IF NOT EXISTS vectors (key TEXT PRIMARY KEY, vector BLOB)"
-        )
+        self._db.execute("CREATE TABLE IF NOT EXISTS vectors (key TEXT PRIMARY KEY, vector BLOB)")
         self._db.commit()
         self._model_name = model
         self._make_inner = make_inner
@@ -82,9 +84,7 @@ class CachedEmbedder:
                     f"SELECT key, vector FROM vectors WHERE key IN ({marks})", batch
                 ):
                     found[key] = np.frombuffer(blob, dtype=np.float32)
-            missing = sorted(
-                {t for t, k in zip(texts, keys, strict=True) if k not in found}
-            )
+            missing = sorted({t for t, k in zip(texts, keys, strict=True) if k not in found})
             for start in range(0, len(missing), PERSIST_EVERY):
                 if self._inner is None:
                     self._inner = self._make_inner(self._model_name)
@@ -94,9 +94,7 @@ class CachedEmbedder:
                     (self._key(t), v.astype(np.float32).tobytes())
                     for t, v in zip(part, vectors, strict=True)
                 ]
-                self._db.executemany(
-                    "INSERT OR REPLACE INTO vectors VALUES (?, ?)", rows
-                )
+                self._db.executemany("INSERT OR REPLACE INTO vectors VALUES (?, ?)", rows)
                 self._db.commit()
                 for text, vector in zip(part, vectors, strict=True):
                     found[self._key(text)] = vector.astype(np.float32)

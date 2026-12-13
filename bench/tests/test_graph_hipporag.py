@@ -1,11 +1,11 @@
 import numpy as np
 import scipy.sparse as sp
-from graph_fakes import BagOfWords
 
 from bench.dataset import Question
 from bench.graph.hipporag import HippoRAG2Retriever, personalized_pagerank
 from bench.graph.model import ChunkExtraction, Triple
 from bench.types import Chunk
+from tests.graph_fakes import BagOfWords
 
 
 def _chunk(cid: str, text: str) -> Chunk:
@@ -14,9 +14,7 @@ def _chunk(cid: str, text: str) -> Chunk:
 
 CHUNKS = {
     "1:0": _chunk("1:0", "aspirin lowered stroke risk in elderly patients"),
-    "2:0": _chunk(
-        "2:0", "drainage did not change lymphocyst formation after hysterectomy"
-    ),
+    "2:0": _chunk("2:0", "drainage did not change lymphocyst formation after hysterectomy"),
     "3:0": _chunk("3:0", "statins reduced cholesterol levels"),
 }
 EXTRACTIONS = [
