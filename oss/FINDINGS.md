@@ -4,6 +4,9 @@ Author: Adwait Keshari. HydraDB image `ghcr.io/hydra-db/hydradb:0.5.0`, SelfGrap
 (reports `0.3.1.dev0`), Python 3.12, macOS 27, Docker Desktop, container capped at 2 CPUs / 2.5 GB. Notes for
 review before anything is filed upstream; nothing has been filed.
 
+#2 and #3 are the issues drafted in `oss/issue-A.md` and `oss/issue-B.md` (with patches and fixtures). This file adds
+the measurement on the real benchmark graph (#2: 484.9 s for one call). #1, #4, #5 and #6 are new.
+
 ## 1. Evidence upserts hit HydraDB's 30 s query limit as the store grows (bug, blocks bulk load)
 
 **What happened.** Loading 329 studies with `insert.text(text, source_id=..., event_time=..., facts=...)`, each
