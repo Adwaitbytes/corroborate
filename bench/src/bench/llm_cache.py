@@ -123,7 +123,8 @@ def _recorded_cost(request_json: str, response_json: str) -> float:
 
 class AnthropicBackend:
     def __init__(self) -> None:
-        self._client = anthropic.Anthropic()
+        # The org limit is 2M input tokens/minute; the SDK backs off on 429s using retry-after.
+        self._client = anthropic.Anthropic(max_retries=10)
 
     def complete(self, request: LLMRequest) -> LLMResponse:
         messages: list[MessageParam] = [{"role": "user", "content": request.prompt}]

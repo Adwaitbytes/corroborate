@@ -1,0 +1,2 @@
+$ perf/answerable-index 5c8d53e; store: hydradb 0.5.0
+3 passed in 12.33s

@@ -1,0 +1,1115 @@
+From e847dbe59d1b1b787226f4ae45bea225bf85885e Mon Sep 17 00:00:00 2001
+From: Adwait Keshari <adwaitkeshari289@gmail.com>
+Date: Mon, 14 Dec 2026 03:57:30 +0530
+Subject: [PATCH] Answer check_answerable from an in-memory index between
+ writes
+
+---
+ docs/trust.md                            |   9 +-
+ src/selfgraph/client.py                  |   3 +
+ src/selfgraph/retrieval.py               | 104 ++++++++++++++++++--
+ tests/answerable_graphs.py               | 112 ++++++++++++++++++++++
+ tests/test_answerable_index.py           |  54 +++++++++++
+ tests/test_sqlite_answerable.py          | 116 ++---------------------
+ tests/test_stream_scan.py                |   2 +
+ typescript/src/access.ts                 |   4 +-
+ typescript/src/client.ts                 |   1 +
+ typescript/src/retrieval.ts              |  97 +++++++++++++++++--
+ typescript/test/answerableGraphs.ts      | 104 ++++++++++++++++++++
+ typescript/test/answerableIndex.test.ts  |  65 +++++++++++++
+ typescript/test/sqliteAnswerable.test.ts | 100 ++-----------------
+ typescript/test/streamScan.test.ts       |   4 +
+ 14 files changed, 549 insertions(+), 226 deletions(-)
+ create mode 100644 tests/answerable_graphs.py
+ create mode 100644 tests/test_answerable_index.py
+ create mode 100644 typescript/test/answerableGraphs.ts
+ create mode 100644 typescript/test/answerableIndex.test.ts
+
+diff --git a/docs/trust.md b/docs/trust.md
+index 568ad46..20bde4e 100644
+--- a/docs/trust.md
++++ b/docs/trust.md
+@@ -134,8 +134,13 @@ missing terms carries a `note` that the check is lexical, since `retrieve` may
+ still find them by meaning. `as_of` judges the graph as it stood then, with the
+ [as_of rules](retrieval.md#as-of-a-point-in-time), and `known_at` judges only what
+ it held at that time ([As the graph knew it](retrieval.md#as-the-graph-knew-it)).
+-The check reads every entity
+-and relation in the namespace, and every quotable passage when a term is still missing. A store that cannot list every row, such as the
++Without `as_of` or `known_at`, the check reads every entity
++and current relation in the namespace once per write to it, and keeps in memory, per graph, each entity's folded
++names, word stems, and phrases with the namespace's entity types, relation types, and property keys. A later check
++then reads only the relations within `depth - 1` hops of the entities the question names, for the same report as a
++full read. The [SQLite store](backends.md#sqlite) reads these from its own table instead. With `as_of` or
++`known_at`, or past 200,000 entities, the check reads every entity and relation. It reads every quotable passage
++when a term is still missing. A store that cannot list every row, such as the
+ [Postgres store](backends.md#postgres-tables-read-only), is judged over the
+ entities whose names hold a word of the question or of `terms`, found as
+ `retrieve` seeds, and the entities within `depth` hops of them. That report has
+diff --git a/src/selfgraph/client.py b/src/selfgraph/client.py
+index 2a6ee16..9791675 100644
+--- a/src/selfgraph/client.py
++++ b/src/selfgraph/client.py
+@@ -412,6 +412,7 @@ class SelfGraph:
+         )
+         self._embeddings: dict[tuple[str, str], tuple[str, list[float]]] = {}
+         self._seed_index: dict[str, tuple[str | None, list | None]] = {}
++        self._answer_index: dict[str, tuple[str | None, tuple]] = {}
+         preset = tiers.PRESETS[level]
+         if extraction is not None:
+             tiers.require_tier("extraction", extraction)
+@@ -774,6 +775,7 @@ class SelfGraph:
+             result = await self.store.run_cypher(query, params, timeout=timeout, max_rows=max_rows)
+         finally:
+             self._seed_index.clear()
++            self._answer_index.clear()
+         if len(result.rows) > max_rows:
+             raise cypher_rows_error(max_rows)
+         return result
+@@ -1431,6 +1433,7 @@ class SelfGraph:
+                 await asyncio.sleep(random.uniform(0, backoff))
+             finally:
+                 self._seed_index.clear()
++                self._answer_index.clear()
+ 
+     async def _write(self, op: Callable[..., Awaitable[Any]], *args: Any, **kwargs: Any) -> Any:
+         """Run an _ops write inside a transaction with the namespace injected.
+diff --git a/src/selfgraph/retrieval.py b/src/selfgraph/retrieval.py
+index ec8db5f..15c1648 100644
+--- a/src/selfgraph/retrieval.py
++++ b/src/selfgraph/retrieval.py
+@@ -177,6 +177,7 @@ _SEED_PAGE = 5000
+ _SEED_DOC_UNITS = 1 << 20
+ _SEED_ENTRY_UNITS = 256
+ _SEED_INDEX_MAX = 200_000
++_AnswerIndex = tuple[Callable[[list[str], bool], Awaitable[list[Entity]]], Callable[[], Awaitable[dict[str, list]]]]
+ _NEIGHBOR_PARTS = 8
+ _MAX_PASSAGES = 6
+ _PASSAGE_BUDGET_PERCENT = 60
+@@ -2836,20 +2837,21 @@ def answerability(
+ 
+ 
+ async def _answer_reads(
+-    graph: SelfGraph, ns: str, question: str, terms: list[str] | None, depth: int
++    graph: SelfGraph, ns: str, question: str, terms: list[str] | None, depth: int, index: _AnswerIndex
+ ) -> tuple[list[Entity], list[Relation], tuple[set[str], set[str]], list[str]]:
+-    """Read only what answerability needs from a store with an answer_keys index, for the same report as a full scan.
++    """Read only what answerability needs through an answer_keys index, for the same report as a full scan.
+ 
+     @param graph (SelfGraph): the open graph.
+     @param ns (str): the namespace.
+     @param question (str): the question.
+     @param terms (list[str] | None): the terms to check, or None to take them from the question.
+     @param depth (int): the most hops between matched entities.
++    @param index (_AnswerIndex): the entities holding any, or every, of some keys, and the namespace's vocabulary.
+     @return (tuple[list[Entity], list[Relation], tuple[set[str], set[str]], list[str]]): the entities a term can
+         match, the current relations within depth - 1 hops of the matched ones, the stored entity and relation types,
+         and the property keys.
+     """
+-    store: Any = graph.store
++    candidates, read_vocabulary = index
+     found: dict[str, Entity] = {}
+ 
+     async def fetch(keys: list[str], every: bool) -> None:
+@@ -2859,7 +2861,7 @@ async def _answer_reads(
+         @param every (bool): require every key.
+         @return (None): nothing.
+         """
+-        found.update((e.id, e) for e in map(decode_entity, await store.answer_candidates(ns, keys, every)))
++        found.update((e.id, e) for e in await candidates(keys, every))
+ 
+     explicit = terms is not None
+     if terms is None:
+@@ -2879,19 +2881,100 @@ async def _answer_reads(
+         walked.update((r.id, r) for rels in adjacent.values() for r in rels)
+         level = sorted({o for rels in adjacent.values() for r in rels for o in (r.from_entity, r.to_entity)} - seen)
+         seen.update(level)
+-    vocabulary = await store.answer_vocabulary(ns)
++    vocabulary = await read_vocabulary()
+     types = {t for t, placeholder in vocabulary["types"] if not placeholder}, set(vocabulary["relation_types"])
+     return entities, [walked[rid] for rid in sorted(walked)], types, vocabulary["keys"]
+ 
+ 
++async def _answer_index(graph: SelfGraph, ns: str) -> _AnswerIndex | None:
++    """The answer-key reads of a namespace: the store's own, or an in-process index kept until its write token changes.
++
++    The in-process index is built from the seed index's entities and one read of the current relations.
++
++    @param graph (SelfGraph): the open graph.
++    @param ns (str): the namespace.
++    @return (_AnswerIndex | None): the candidate and vocabulary reads, or None when neither the store nor the seed
++        index has them.
++    """
++    store: Any = graph.store
++    if getattr(store, "answer_candidates", None) is not None:
++
++        async def stored(keys: list[str], every: bool) -> list[Entity]:
++            """Read the entities holding any, or every, of some keys from the store.
++
++            @param keys (list[str]): the keys.
++            @param every (bool): require every key.
++            @return (list[Entity]): the entities.
++            """
++            return list(map(decode_entity, await store.answer_candidates(ns, keys, every)))
++
++        return stored, partial(store.answer_vocabulary, ns)
++    entries = await _seed_index(graph, ns)
++    if entries is None:
++        return None
++    token = graph._seed_index[ns][0]
++    held = graph._answer_index.get(ns)
++    if held is None or held[0] != token:
++        held = token, await _answer_keys_of(graph, ns, [entry[0] for entry in entries])
++        graph._answer_index[ns] = held
++    owners, vocabulary = held[1]
++
++    async def cached(keys: list[str], every: bool) -> list[Entity]:
++        """Give the indexed entities holding any, or every, of some keys.
++
++        @param keys (list[str]): the keys.
++        @param every (bool): require every key.
++        @return (list[Entity]): the entities.
++        """
++        found = [owners.get(key, {}) for key in dict.fromkeys(keys)]
++        if not found:
++            return []
++        ids = set.intersection(*map(set, found)) if every else set().union(*found)
++        merged = {eid: e for owned in found for eid, e in owned.items()}
++        return [merged[eid] for eid in sorted(ids)]
++
++    async def vocabulary_of() -> dict[str, list]:
++        """Give the namespace's vocabulary.
++
++        @return (dict[str, list]): types, relation_types, and keys, as answer_vocabulary reads them.
++        """
++        return vocabulary
++
++    return cached, vocabulary_of
++
++
++async def _answer_keys_of(
++    graph: SelfGraph, ns: str, entities: list[Entity]
++) -> tuple[dict[str, dict[str, Entity]], dict[str, list]]:
++    """Index some entities by their answer keys, and read the vocabulary answer_vocabulary gives, with the relations.
++
++    @param graph (SelfGraph): the open graph.
++    @param ns (str): the namespace.
++    @param entities (list[Entity]): every entity in the namespace.
++    @return (tuple[dict[str, dict[str, Entity]], dict[str, list]]): the entities holding each key by id, and the
++        entity types with their placeholder flag, the current relation types, and the property keys.
++    """
++    owners: dict[str, dict[str, Entity]] = {}
++    for e in entities:
++        for key in answer_keys([e.name, *e.aliases]):
++            owners.setdefault(key, {})[e.id] = e
++    relations = await scan_relations(graph.store, ns)
++    vocabulary = {
++        "types": list(dict.fromkeys((e.type, e.placeholder) for e in entities)),
++        "relation_types": list(dict.fromkeys(r.type for r in relations)),
++        "keys": list(dict.fromkeys(k for item in (*entities, *relations) for k in item.properties)),
++    }
++    return owners, vocabulary
++
++
+ async def check_answerable(
+     graph: SelfGraph, question: str, *, terms: list[str] | None, as_of: AsOf | None, depth: int
+ ) -> AnswerabilityReport:
+     """Read the namespace and judge whether it holds what a question asks about; see answerability.
+ 
+     A store with a seed_candidates read is judged, when as_of is None, over the entities the question names and
+-    those within depth hops of them, and the report has truncated set to true. A store with an answer_candidates read
+-    is judged, when as_of is None, from what _answer_reads reads, for the same report as a full read. A term no graph
++    those within depth hops of them, and the report has truncated set to true. Any other store is judged, when as_of
++    is None, from what _answer_reads reads through _answer_index, for the same report as a full read. A term no graph
+     record covers is then looked for in the quotable source passages, as retrieve quotes them.
+ 
+     @param graph (SelfGraph): the open graph to read.
+@@ -2904,7 +2987,8 @@ async def check_answerable(
+     ns = graph.namespace
+     asked = _ops.explicit(as_of)
+     seeded = asked is None and getattr(graph.store, "seed_candidates", None) is not None
+-    indexed = as_of is None and not seeded and getattr(graph.store, "answer_candidates", None) is not None
++    index = await _answer_index(graph, ns) if as_of is None and not seeded else None
++    indexed = index is not None
+     types = None
+     if seeded:
+         found, _, _ = await _seed(graph, ns, " ".join([question, *(terms or [])]), _MAX_POOL, "bm25", None, None)
+@@ -2913,8 +2997,8 @@ async def check_answerable(
+         known = {e.id: e for e, _ in found}
+         await _load(graph, ns, known, dist)
+         entities = [known[eid] for eid in dist if eid in known]
+-    elif indexed:
+-        entities, relations, types, keys = await _answer_reads(graph, ns, question, terms, depth)
++    elif index is not None:
++        entities, relations, types, keys = await _answer_reads(graph, ns, question, terms, depth, index)
+     else:
+         entities = await scan_entities(graph.store, ns)
+     preferences = await _ops.preferences_as_of(graph.store, ns, as_of)
+diff --git a/tests/answerable_graphs.py b/tests/answerable_graphs.py
+new file mode 100644
+index 0000000..4aab028
+--- /dev/null
++++ b/tests/answerable_graphs.py
+@@ -0,0 +1,112 @@
++from helpers import run
++
++from selfgraph import Schema
++
++_NAMES = [
++    "Ann Lee",
++    "ÀNN LEE",
++    "New York Times",
++    "Bank of America",
++    "Café Noir",
++    "Data Pipelines",
++    "Won't Stop",
++    "Ann's Bakery",
++    "The Who",
++    "C",
++    "X Corp",
++    "Acme",
++    "Bob",
++    "Cafes",
++    "York",
++    "Lee",
++]
++_TYPES = ["Person", "Company", "City", "DataSource"]
++_RELATIONS = ["WORKS_AT", "LIVES_IN", "KNOWS", "OWNS"]
++_WORDS = [
++    *(w for n in _NAMES for w in n.split()),
++    "people",
++    "companies",
++    "cities",
++    "data sources",
++    "works",
++    "lives",
++    "knows",
++    "owner",
++    "salary",
++    "founded",
++    "role",
++    "since",
++    "the",
++    "of",
++    "where",
++    "who",
++    "in",
++    "2021",
++    "March",
++    "3rd",
++    "zorp",
++    "employers",
++    "funds",
++    "Fan",
++    "3",
++    "7",
++    "backups",
++    "nightly",
++    "signs",
++    "reports",
++]
++_TEXTS = ["Backups run nightly at Acme.", "Ann Lee signs the reports.", "Bob funds the Café Noir."]
++_SCHEMA = Schema.model_validate(
++    {
++        "entities": [
++            {"name": "Person", "synonyms": ["employee"]},
++            {"name": "Company", "synonyms": ["employer"], "definitions": [{"name": "zorp", "expression": "x"}]},
++        ],
++        "relations": [{"type": "WORKS_AT", "synonyms": ["employed by"]}, {"type": "FUNDS"}],
++    }
++)
++
++
++def fill_graph(rng, open_graph):
++    g = open_graph(_SCHEMA if rng.random() < 0.5 else None)
++    ents = []
++    for i in range(rng.randint(8, 30)):
++        ent = {"name": f"{rng.choice(_NAMES)} {i}" if rng.random() < 0.3 else rng.choice(_NAMES)}
++        ent["type"] = rng.choice(_TYPES)
++        if rng.random() < 0.3:
++            ent["aliases"] = rng.sample(_NAMES, rng.randint(1, 2))
++        if rng.random() < 0.3:
++            ent["properties"] = {rng.choice(["salary", "founded_year", "headcount"]): 1}
++        ents.append(ent)
++    run(g.insert.facts({"entities": ents}))
++    ids = [e.id for e in run(g.entities.list(limit=1000)).items]
++    hub = rng.choice(ids)
++    rels = []
++    for _ in range(rng.randint(5, 60)):
++        a, b = rng.choice(ids), rng.choice([*ids, "person:ghost", "company:nowhere"])
++        rel = {"from_entity": a, "type": rng.choice(_RELATIONS), "to_entity": b}
++        if rng.random() < 0.3:
++            rel["properties"] = {rng.choice(["since", "role"]): "x"}
++        rels.append(rel)
++    if rng.random() < 0.5:
++        fans = [{"name": f"Fan {i}", "type": "Person"} for i in range(55)]
++        rels += [{"from_entity": hub, "type": "KNOWS", "to_entity": f"person:fan-{i}"} for i in range(55)]
++        run(g.insert.facts({"entities": fans}))
++    run(g.insert.facts({"relations": rels}, placeholders=True))
++    for i, text in enumerate(rng.sample(_TEXTS, rng.randint(0, 3))):
++        run(g.insert.text(text, source_id=f"t{i}", facts={"entities": [], "relations": []}))
++    if rng.random() < 0.3:
++        run(g.relations.delete(rng.choice(run(g.relations.list(limit=1000)).items).id))
++    return g
++
++
++def answer_reports(g, rng):
++    out = []
++    for _ in range(40):
++        words = rng.sample(_WORDS, rng.randint(1, 6))
++        if rng.random() < 0.2:
++            words += [f"Fan {rng.randint(0, 9)}", rng.choice(_NAMES), f"Fan {rng.randint(0, 9)}"]
++        terms = rng.sample([*_NAMES, *_WORDS], rng.randint(1, 3)) if rng.random() < 0.25 else None
++        depth = rng.randint(1, 3)
++        out.append(run(g.check_answerable(" ".join(words) + "?", terms=terms, depth=depth)).model_dump())
++    return out
+diff --git a/tests/test_answerable_index.py b/tests/test_answerable_index.py
+new file mode 100644
+index 0000000..f8031a1
+--- /dev/null
++++ b/tests/test_answerable_index.py
+@@ -0,0 +1,54 @@
++import random
++
++import pytest
++from answerable_graphs import answer_reports, fill_graph
++from helpers import SQLITE, fresh_graph, run
++
++from selfgraph import _ops, retrieval
++
++
++async def _no_index(graph, ns):
++    return None
++
++
++def test_check_answerable_index_matches_the_full_scan(monkeypatch):
++    for trial in range(4):
++        rng = random.Random(trial)
++        g = fill_graph(rng, lambda schema: fresh_graph("ansindex", schema=schema))
++        indexed = answer_reports(g, random.Random(trial))
++        with monkeypatch.context() as m:
++            m.setattr(retrieval, "_answer_index", _no_index)
++            assert answer_reports(g, random.Random(trial)) == indexed
++        run(g.close())
++
++
++@pytest.mark.skipif(SQLITE, reason="the SQLite store reads an answer-key table of its own")
++def test_check_answerable_reads_the_namespace_once_per_write(monkeypatch):
++    g = fresh_graph("ansonce", resolver="exact")
++    people = [{"name": f"Person {i}", "type": "Person"} for i in range(400)]
++    knows = [
++        {"from_entity": f"person:person-{i}", "type": "KNOWS", "to_entity": "company:acme"} for i in range(0, 400, 9)
++    ]
++    run(g.insert.facts({"entities": [*people, {"name": "Acme", "type": "Company"}], "relations": knows}))
++    scans = []
++    scan_nodes, scan_relations = _ops.scan_nodes, retrieval.scan_relations
++
++    def nodes(runner, ns, label, *args, **kwargs):
++        if label == "Entity":
++            scans.append(label)
++        return scan_nodes(runner, ns, label, *args, **kwargs)
++
++    async def relations(*args, **kwargs):
++        scans.append("Relation")
++        return await scan_relations(*args, **kwargs)
++
++    monkeypatch.setattr(_ops, "scan_nodes", nodes)
++    monkeypatch.setattr(retrieval, "scan_relations", relations)
++    assert run(g.check_answerable("Where does Zorblax work?")).verdict == "not_answerable"
++    assert run(g.check_answerable("Does Person 9 know Acme?")).verdict == "answerable"
++    assert run(g.check_answerable("Does Person 10 know Acme?")).verdict == "uncertain"
++    assert scans == ["Entity", "Relation"]
++    run(g.insert.facts({"entities": [{"name": "Zorblax", "type": "Person"}]}))
++    assert run(g.check_answerable("Where does Zorblax work?")).verdict == "partial"
++    assert scans == ["Entity", "Relation", "Entity", "Relation"]
++    run(g.close())
+diff --git a/tests/test_sqlite_answerable.py b/tests/test_sqlite_answerable.py
+index 932fa47..c7827a4 100644
+--- a/tests/test_sqlite_answerable.py
++++ b/tests/test_sqlite_answerable.py
+@@ -2,133 +2,29 @@ import json
+ import random
+ import sqlite3
+ 
++from answerable_graphs import answer_reports, fill_graph
+ from helpers import run
+ 
+-from selfgraph import Schema, SelfGraph, SQLiteStore
+-
+-_NAMES = [
+-    "Ann Lee",
+-    "ÀNN LEE",
+-    "New York Times",
+-    "Bank of America",
+-    "Café Noir",
+-    "Data Pipelines",
+-    "Won't Stop",
+-    "Ann's Bakery",
+-    "The Who",
+-    "C",
+-    "X Corp",
+-    "Acme",
+-    "Bob",
+-    "Cafes",
+-    "York",
+-    "Lee",
+-]
+-_TYPES = ["Person", "Company", "City", "DataSource"]
+-_RELATIONS = ["WORKS_AT", "LIVES_IN", "KNOWS", "OWNS"]
+-_WORDS = [
+-    *(w for n in _NAMES for w in n.split()),
+-    "people",
+-    "companies",
+-    "cities",
+-    "data sources",
+-    "works",
+-    "lives",
+-    "knows",
+-    "owner",
+-    "salary",
+-    "founded",
+-    "role",
+-    "since",
+-    "the",
+-    "of",
+-    "where",
+-    "who",
+-    "in",
+-    "2021",
+-    "March",
+-    "3rd",
+-    "zorp",
+-    "employers",
+-    "funds",
+-    "Fan",
+-    "3",
+-    "7",
+-    "backups",
+-    "nightly",
+-    "signs",
+-    "reports",
+-]
+-_TEXTS = ["Backups run nightly at Acme.", "Ann Lee signs the reports.", "Bob funds the Café Noir."]
+-_SCHEMA = Schema.model_validate(
+-    {
+-        "entities": [
+-            {"name": "Person", "synonyms": ["employee"]},
+-            {"name": "Company", "synonyms": ["employer"], "definitions": [{"name": "zorp", "expression": "x"}]},
+-        ],
+-        "relations": [{"type": "WORKS_AT", "synonyms": ["employed by"]}, {"type": "FUNDS"}],
+-    }
+-)
++from selfgraph import SelfGraph, SQLiteStore
+ 
+ 
+ def _graph(rng, path):
+-    g = SelfGraph(store=SQLiteStore(path), namespace="ans", schema=_SCHEMA if rng.random() < 0.5 else None)
+-    ents = []
+-    for i in range(rng.randint(8, 30)):
+-        ent = {"name": f"{rng.choice(_NAMES)} {i}" if rng.random() < 0.3 else rng.choice(_NAMES)}
+-        ent["type"] = rng.choice(_TYPES)
+-        if rng.random() < 0.3:
+-            ent["aliases"] = rng.sample(_NAMES, rng.randint(1, 2))
+-        if rng.random() < 0.3:
+-            ent["properties"] = {rng.choice(["salary", "founded_year", "headcount"]): 1}
+-        ents.append(ent)
+-    run(g.insert.facts({"entities": ents}))
+-    ids = [e.id for e in run(g.entities.list(limit=1000)).items]
+-    hub = rng.choice(ids)
+-    rels = []
+-    for _ in range(rng.randint(5, 60)):
+-        a, b = rng.choice(ids), rng.choice([*ids, "person:ghost", "company:nowhere"])
+-        rel = {"from_entity": a, "type": rng.choice(_RELATIONS), "to_entity": b}
+-        if rng.random() < 0.3:
+-            rel["properties"] = {rng.choice(["since", "role"]): "x"}
+-        rels.append(rel)
+-    if rng.random() < 0.5:
+-        fans = [{"name": f"Fan {i}", "type": "Person"} for i in range(55)]
+-        rels += [{"from_entity": hub, "type": "KNOWS", "to_entity": f"person:fan-{i}"} for i in range(55)]
+-        run(g.insert.facts({"entities": fans}))
+-    run(g.insert.facts({"relations": rels}, placeholders=True))
+-    for i, text in enumerate(rng.sample(_TEXTS, rng.randint(0, 3))):
+-        run(g.insert.text(text, source_id=f"t{i}", facts={"entities": [], "relations": []}))
+-    if rng.random() < 0.3:
+-        run(g.relations.delete(rng.choice(run(g.relations.list(limit=1000)).items).id))
+-    return g
+-
+-
+-def _reports(g, rng):
+-    out = []
+-    for _ in range(40):
+-        words = rng.sample(_WORDS, rng.randint(1, 6))
+-        if rng.random() < 0.2:
+-            words += [f"Fan {rng.randint(0, 9)}", rng.choice(_NAMES), f"Fan {rng.randint(0, 9)}"]
+-        terms = rng.sample([*_NAMES, *_WORDS], rng.randint(1, 3)) if rng.random() < 0.25 else None
+-        depth = rng.randint(1, 3)
+-        out.append(run(g.check_answerable(" ".join(words) + "?", terms=terms, depth=depth)).model_dump())
+-    return out
++    return fill_graph(rng, lambda schema: SelfGraph(store=SQLiteStore(path), namespace="ans", schema=schema))
+ 
+ 
+ def test_sqlite_check_answerable_reads_the_index_for_the_full_scan_report(tmp_path):
+     for trial in range(10):
+         rng = random.Random(trial)
+         g = _graph(rng, str(tmp_path / f"{trial}.sqlite"))
+-        indexed = _reports(g, random.Random(trial))
++        indexed = answer_reports(g, random.Random(trial))
+         g.store.answer_candidates = None
+-        assert indexed == _reports(g, random.Random(trial))
++        assert indexed == answer_reports(g, random.Random(trial))
+         del g.store.answer_candidates
+         run(g.close())
+         with sqlite3.connect(str(tmp_path / f"{trial}.sqlite")) as conn:
+             conn.execute("DROP TABLE entity_terms")
+         reopened = SelfGraph(store=SQLiteStore(str(tmp_path / f"{trial}.sqlite")), namespace="ans", schema=g.schema)
+-        assert _reports(reopened, random.Random(trial)) == indexed
++        assert answer_reports(reopened, random.Random(trial)) == indexed
+         run(reopened.close())
+ 
+ 
+diff --git a/tests/test_stream_scan.py b/tests/test_stream_scan.py
+index 645e642..5e89a80 100644
+--- a/tests/test_stream_scan.py
++++ b/tests/test_stream_scan.py
+@@ -33,6 +33,8 @@ def _counted(store):
+ async def _reads(graph):
+     store, ns = graph.store, graph.namespace
+     calls = _counted(store)
++    graph._seed_index.clear()
++    graph._answer_index.clear()
+     out = {}
+     for name, read in (
+         ("entities", lambda: scan_entities(store, ns)),
+diff --git a/typescript/src/access.ts b/typescript/src/access.ts
+index e494810..4cee287 100644
+--- a/typescript/src/access.ts
++++ b/typescript/src/access.ts
+@@ -23,7 +23,7 @@ import {
+   withClaims,
+ } from "./ops.js";
+ import type { Embedder, GraphPrimitives, GraphStore, LLMClient, Reranker } from "./protocols.js";
+-import type { SeedDoc } from "./retrieval.js";
++import type { AnswerIndex, SeedDoc } from "./retrieval.js";
+ import {
+   asSchema,
+   type ContradictionMode,
+@@ -151,6 +151,7 @@ export class GraphAccess {
+   private abandoned = false;
+   schemaUnsaved: boolean;
+   readonly seedIndex = new Map<string, readonly [string | null, SeedDoc[] | null]>();
++  readonly answerIndex = new Map<string, readonly [string | null, AnswerIndex]>();
+ 
+   /**
+    * One namespace of a store, initialized on first use, with reads and retried transactional writes.
+@@ -426,6 +427,7 @@ export class GraphAccess {
+         await sleep(Math.random() * Math.min(TX_RETRY_BASE_DELAY_MS * 2 ** attempt, TX_RETRY_MAX_DELAY_MS));
+       } finally {
+         this.seedIndex.clear();
++        this.answerIndex.clear();
+       }
+     }
+   }
+diff --git a/typescript/src/client.ts b/typescript/src/client.ts
+index 53bd3b1..be0fd8e 100644
+--- a/typescript/src/client.ts
++++ b/typescript/src/client.ts
+@@ -476,6 +476,7 @@ export class SelfGraph {
+       result = await this.graph.read((store) => store.runCypher(query, params, { timeout, max_rows }));
+     } finally {
+       this.graph.seedIndex.clear();
++      this.graph.answerIndex.clear();
+     }
+     if (result.rows.length > max_rows) throw cypherRowsError(max_rows);
+     return result;
+diff --git a/typescript/src/retrieval.ts b/typescript/src/retrieval.ts
+index dc1db32..205c586 100644
+--- a/typescript/src/retrieval.ts
++++ b/typescript/src/retrieval.ts
+@@ -48,7 +48,7 @@ import type {
+   TermCoverage,
+ } from "./models.js";
+ import * as ops from "./ops.js";
+-import type { Embedder, GraphPrimitives, Props } from "./protocols.js";
++import type { AnswerVocabulary, Embedder, GraphPrimitives, Props } from "./protocols.js";
+ import { canonicalEntityType, type ParsedSchema, relationTypeForms } from "./schema.js";
+ import { decodeEntity } from "./serde.js";
+ import { definitionIndex, expandTokens, groundedTerms, relationPhrases, schemaForms, spells, stem } from "./terms.js";
+@@ -150,6 +150,11 @@ const EMBED_CACHE = 50_000;
+ const PASSAGE_CACHE = 20_000;
+ type CountedDoc = [length: number, counts: Map<string, number>];
+ export type SeedDoc = [entity: Entity, folded: string, length: number, counts: Map<string, number>, name: string];
++export type AnswerIndex = [owners: Map<string, Map<string, Entity>>, vocabulary: AnswerVocabulary];
++type AnswerReads = [
++  candidates: (keys: string[], every: boolean) => Promise<Entity[]>,
++  vocabulary: () => Promise<AnswerVocabulary>,
++];
+ export const passageDocs = new Map<string, CountedDoc>();
+ const passageStems = new Map<string, Set<string>>();
+ const RRF_K = 60;
+@@ -3461,14 +3466,15 @@ export function answerability(
+ }
+ 
+ /**
+- * Read only what answerability needs from a store with an answerKeys index, for the same report as a full scan.
++ * Read only what answerability needs through an answerKeys index, for the same report as a full scan.
+  *
+  * @param graph (GraphAccess): the graph, for its schema.
+- * @param store (GraphPrimitives): the graph reader, with answerCandidates and answerVocabulary.
++ * @param store (GraphPrimitives): the graph reader.
+  * @param ns (string): the namespace.
+  * @param question (string): the question.
+  * @param terms (string[] | null): the terms to check, or null to take them from the question.
+  * @param depth (number): the most hops between matched entities.
++ * @param index (AnswerReads): the entities holding any, or every, of some keys, and the namespace's vocabulary.
+  * @return ([Entity[], Relation[], [Set<string>, Set<string>], string[]]): the entities a term can match, the current relations within depth - 1 hops of the matched ones, the stored entity and relation types, and the property keys.
+  */
+ async function answerReads(
+@@ -3478,10 +3484,12 @@ async function answerReads(
+   question: string,
+   terms: string[] | null,
+   depth: number,
++  index: AnswerReads,
+ ): Promise<[Entity[], Relation[], [Set<string>, Set<string>], string[]]> {
++  const [candidates, readVocabulary] = index;
+   const found = new Map<string, Entity>();
+   const fetch = async (keys: string[], every: boolean): Promise<void> => {
+-    for (const e of (await store.answerCandidates!(ns, keys, every)).map(decodeEntity)) found.set(e.id, e);
++    for (const e of await candidates(keys, every)) found.set(e.id, e);
+   };
+   const explicit = terms !== null;
+   let asked = terms;
+@@ -3516,14 +3524,84 @@ async function answerReads(
+     level = [...next].sort(comparePy);
+     for (const eid of level) seen.add(eid);
+   }
+-  const vocabulary = await store.answerVocabulary!(ns);
++  const vocabulary = await readVocabulary();
+   const types = new Set(vocabulary.types.filter(([, placeholder]) => !placeholder).map(([type]) => type));
+   const relations = [...walked.keys()].sort(comparePy).map((rid) => walked.get(rid)!);
+   return [entities, relations, [types, new Set(vocabulary.relation_types)], vocabulary.keys];
+ }
+ 
+ /**
+- * Read the namespace and judge whether it holds what a question asks about; see answerability. A store with a seedCandidates read is judged, when asOf is null, over the entities the question names and those within depth hops of them, and the report has truncated set to true. A store with an answerCandidates read is judged, when asOf is null, from what answerReads reads, for the same report as a full read. A term no graph record covers is then looked for in the quotable source passages, as retrieve quotes them.
++ * The answer-key reads of a namespace: the store's own, or an in-process index kept until its write token changes.
++ *
++ * The in-process index is built from the seed index's entities and one read of the current relations.
++ *
++ * @param graph (GraphAccess): the graph, for its seed and answer index caches.
++ * @param store (GraphPrimitives): the graph reader.
++ * @param ns (string): the namespace.
++ * @return (AnswerReads | null): the candidate and vocabulary reads, or null when neither the store nor the seed index has them.
++ */
++async function answerIndex(graph: GraphAccess, store: GraphPrimitives, ns: string): Promise<AnswerReads | null> {
++  if (store.answerCandidates != null) {
++    const candidates = store.answerCandidates.bind(store);
++    const vocabulary = store.answerVocabulary!.bind(store);
++    return [async (keys, every) => (await candidates(ns, keys, every)).map(decodeEntity), () => vocabulary(ns)];
++  }
++  const entries = await seedIndex(store, ns, graph.seedIndex);
++  if (entries === null) return null;
++  const token = graph.seedIndex.get(ns)![0];
++  let held = graph.answerIndex.get(ns);
++  if (held === undefined || held[0] !== token) {
++    held = [
++      token,
++      await answerKeysOf(
++        store,
++        ns,
++        entries.map(([entity]) => entity),
++      ),
++    ];
++    graph.answerIndex.set(ns, held);
++  }
++  const [owners, vocabulary] = held[1];
++  const candidates = async (keys: string[], every: boolean): Promise<Entity[]> => {
++    const found = [...new Set(keys)].map((key) => owners.get(key) ?? new Map<string, Entity>());
++    if (!found.length) return [];
++    const merged = new Map<string, Entity>();
++    for (const owned of found) for (const [eid, e] of owned) merged.set(eid, e);
++    const ids = [...merged.keys()].filter((eid) => !every || found.every((owned) => owned.has(eid)));
++    return ids.sort(comparePy).map((eid) => merged.get(eid)!);
++  };
++  return [candidates, async () => vocabulary];
++}
++
++/**
++ * Index some entities by their answer keys, and read the vocabulary answerVocabulary gives, with the relations.
++ *
++ * @param store (GraphPrimitives): the graph reader.
++ * @param ns (string): the namespace.
++ * @param entities (Entity[]): every entity in the namespace.
++ * @return (AnswerIndex): the entities holding each key by id, and the entity types with their placeholder flag, the current relation types, and the property keys.
++ */
++async function answerKeysOf(store: GraphPrimitives, ns: string, entities: Entity[]): Promise<AnswerIndex> {
++  const owners = new Map<string, Map<string, Entity>>();
++  for (const e of entities) {
++    for (const key of answerKeys([e.name, ...e.aliases])) {
++      if (!owners.has(key)) owners.set(key, new Map());
++      owners.get(key)!.set(e.id, e);
++    }
++  }
++  const relations = await scanRelations(store, ns);
++  const types = new Map<string, [string, boolean]>();
++  for (const e of entities) types.set(`${e.type}\0${e.placeholder}`, [e.type, e.placeholder]);
++  const vocabulary: AnswerVocabulary = {
++    types: [...types.values()],
++    relation_types: [...new Set(relations.map((r) => r.type))],
++    keys: [...new Set([...entities, ...relations].flatMap((item) => Object.keys(item.properties)))],
++  };
++  return [owners, vocabulary];
++}
++
++/**
++ * Read the namespace and judge whether it holds what a question asks about; see answerability. A store with a seedCandidates read is judged, when asOf is null, over the entities the question names and those within depth hops of them, and the report has truncated set to true. Any other store is judged, when asOf is null, from what answerReads reads through answerIndex, for the same report as a full read. A term no graph record covers is then looked for in the quotable source passages, as retrieve quotes them.
+  *
+  * @param graph (GraphAccess): the graph, for its schema.
+  * @param store (GraphPrimitives): the graph reader.
+@@ -3545,7 +3623,8 @@ export async function checkAnswerable(
+ ): Promise<AnswerabilityReport> {
+   const asked = ops.explicit(asOf);
+   const seeded = asked === null && store.seedCandidates !== undefined;
+-  const indexed = asOf === null && !seeded && store.answerCandidates != null;
++  const index = asOf === null && !seeded ? await answerIndex(graph, store, ns) : null;
++  const indexed = index !== null;
+   let entities: Entity[];
+   let relations: Relation[] = [];
+   let keys: string[] = [];
+@@ -3558,8 +3637,8 @@ export async function checkAnswerable(
+     const known = new Map(found.map(([e]) => [e.id, e]));
+     await load(store, ns, known, dist.keys());
+     entities = [...dist.keys()].flatMap((eid) => known.get(eid) ?? []);
+-  } else if (indexed) {
+-    [entities, relations, types, keys] = await answerReads(graph, store, ns, question, terms, depth);
++  } else if (index !== null) {
++    [entities, relations, types, keys] = await answerReads(graph, store, ns, question, terms, depth, index);
+   } else {
+     entities = await scanEntities(store, ns);
+   }
+diff --git a/typescript/test/answerableGraphs.ts b/typescript/test/answerableGraphs.ts
+new file mode 100644
+index 0000000..bbc027e
+--- /dev/null
++++ b/typescript/test/answerableGraphs.ts
+@@ -0,0 +1,104 @@
++import type { AnswerabilityReport, SelfGraph } from "../src/index.js";
++
++const NAMES = [
++  "Ann Lee",
++  "ÀNN LEE",
++  "New York Times",
++  "Bank of America",
++  "Café Noir",
++  "Data Pipelines",
++  "Won't Stop",
++  "Ann's Bakery",
++  "The Who",
++  "C",
++  "X Corp",
++  "Acme",
++  "Bob",
++  "Cafes",
++  "York",
++  "Lee",
++];
++const TYPES = ["Person", "Company", "City", "DataSource"];
++const RELATIONS = ["WORKS_AT", "LIVES_IN", "KNOWS", "OWNS"];
++const WORDS = [
++  ...NAMES.flatMap((n) => n.split(" ")),
++  ...["people", "companies", "cities", "data sources", "works", "lives", "knows", "owner", "salary", "founded"],
++  ...["role", "since", "the", "of", "where", "who", "in", "2021", "March", "3rd", "zorp", "employers", "funds"],
++  ...["Fan", "3", "7", "backups", "nightly", "signs", "reports"],
++];
++const TEXTS = ["Backups run nightly at Acme.", "Ann Lee signs the reports.", "Bob funds the Café Noir."];
++const SCHEMA = {
++  entities: [
++    { name: "Person", synonyms: ["employee"] },
++    { name: "Company", synonyms: ["employer"], definitions: [{ name: "zorp", expression: "x" }] },
++  ],
++  relations: [{ type: "WORKS_AT", synonyms: ["employed by"] }, { type: "FUNDS" }],
++};
++
++export function random(seed: number): () => number {
++  let state = seed >>> 0;
++  return () => {
++    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
++    return state / 2 ** 32;
++  };
++}
++
++function sample<T>(rand: () => number, items: readonly T[], n: number): T[] {
++  const pool = [...items];
++  return Array.from({ length: Math.min(n, pool.length) }, () => pool.splice(Math.floor(rand() * pool.length), 1)[0]!);
++}
++
++/**
++ * Fill a random graph for checkAnswerable comparisons: names, aliases, properties, placeholders, a hub, passages.
++ *
++ * @param rand (() => number): the random source.
++ * @param open ((schema: typeof SCHEMA | undefined) => SelfGraph): opens the graph to fill, with the schema picked.
++ * @return (SelfGraph): the filled graph.
++ */
++export async function fillGraph(
++  rand: () => number,
++  open: (schema: typeof SCHEMA | undefined) => SelfGraph,
++): Promise<SelfGraph> {
++  const pick = <T>(items: readonly T[]): T => items[Math.floor(rand() * items.length)]!;
++  const g = open(rand() < 0.5 ? SCHEMA : undefined);
++  const entities = Array.from({ length: 8 + Math.floor(rand() * 23) }, (_, i) => ({
++    name: rand() < 0.3 ? `${pick(NAMES)} ${i}` : pick(NAMES),
++    type: pick(TYPES),
++    ...(rand() < 0.3 ? { aliases: sample(rand, NAMES, 1 + Math.floor(rand() * 2)) } : {}),
++    ...(rand() < 0.3 ? { properties: { [pick(["salary", "founded_year", "headcount"])]: 1 } } : {}),
++  }));
++  await g.insert.facts({ entities });
++  const ids = (await g.entities.list({ limit: 1000 })).items.map((e) => e.id);
++  const hub = pick(ids);
++  const relations = Array.from({ length: 5 + Math.floor(rand() * 56) }, () => ({
++    from_entity: pick(ids),
++    type: pick(RELATIONS),
++    to_entity: pick([...ids, "person:ghost", "company:nowhere"]),
++    ...(rand() < 0.3 ? { properties: { [pick(["since", "role"])]: "x" } } : {}),
++  }));
++  if (rand() < 0.5) {
++    await g.insert.facts({ entities: Array.from({ length: 55 }, (_, i) => ({ name: `Fan ${i}`, type: "Person" })) });
++    for (let i = 0; i < 55; i++) relations.push({ from_entity: hub, type: "KNOWS", to_entity: `person:fan-${i}` });
++  }
++  await g.insert.facts({ relations }, { placeholders: true });
++  for (const [i, text] of sample(rand, TEXTS, Math.floor(rand() * 4)).entries()) {
++    await g.insert.text(text, { source_id: `t${i}`, facts: { entities: [], relations: [] } });
++  }
++  if (rand() < 0.3) await g.relations.delete(pick((await g.relations.list({ limit: 1000 })).items).id);
++  return g;
++}
++
++export async function answerReports(g: SelfGraph, rand: () => number): Promise<AnswerabilityReport[]> {
++  const out: AnswerabilityReport[] = [];
++  for (let n = 0; n < 40; n++) {
++    const words = sample(rand, WORDS, 1 + Math.floor(rand() * 6));
++    if (rand() < 0.2) {
++      const fan = () => `Fan ${Math.floor(rand() * 10)}`;
++      words.push(fan(), NAMES[Math.floor(rand() * NAMES.length)]!, fan());
++    }
++    const terms = rand() < 0.25 ? sample(rand, [...NAMES, ...WORDS], 1 + Math.floor(rand() * 3)) : undefined;
++    const depth = 1 + Math.floor(rand() * 3);
++    out.push(await g.checkAnswerable(`${words.join(" ")}?`, { terms, depth }));
++  }
++  return out;
++}
+diff --git a/typescript/test/answerableIndex.test.ts b/typescript/test/answerableIndex.test.ts
+new file mode 100644
+index 0000000..2d07cf9
+--- /dev/null
++++ b/typescript/test/answerableIndex.test.ts
+@@ -0,0 +1,65 @@
++import { expect, it } from "vitest";
++
++import { answerReports, fillGraph, random } from "./answerableGraphs.js";
++import { forEachStore, freshGraphs } from "./helpers.js";
++
++type Method = (...args: unknown[]) => unknown;
++
++await forEachStore("checkAnswerable answer index", (spec) => {
++  const open = freshGraphs(spec, "ansindex");
++
++  it("matches the full scan", async () => {
++    for (let trial = 0; trial < 4; trial++) {
++      const g = await fillGraph(random(trial + 1), (schema) => open({ schema }));
++      const indexed = await answerReports(g, random(trial + 100));
++      const store = g.store as unknown as Record<string, Method>;
++      const matchNodes = store.matchNodes!;
++      store.matchNodes = (...args: unknown[]) => (args[1] === "WriteGeneration" ? [] : matchNodes.apply(g.store, args));
++      try {
++        expect(await answerReports(g, random(trial + 100))).toEqual(indexed);
++      } finally {
++        store.matchNodes = matchNodes;
++      }
++    }
++  });
++
++  it.skipIf(spec.name === "sqlite")("reads the namespace once per write", async () => {
++    const g = open({ resolver: "exact" });
++    const people = Array.from({ length: 400 }, (_, i) => ({ name: `Person ${i}`, type: "Person" }));
++    const knows = Array.from({ length: 45 }, (_, i) => ({
++      from_entity: `person:person-${i * 9}`,
++      type: "KNOWS",
++      to_entity: "company:acme",
++    }));
++    await g.insert.facts({ entities: [...people, { name: "Acme", type: "Company" }], relations: knows });
++    const store = g.store as unknown as Record<string, Method | undefined>;
++    const scans: string[] = [];
++    const scanning: Record<string, (args: unknown[]) => boolean> = {
++      iterNodes: (args) => args[1] === "Entity",
++      matchNodes: (args) => args[1] === "Entity" && "id_gt" in ((args[2] as object | undefined) ?? {}),
++      iterEdges: () => true,
++      matchEdges: (args) => {
++        const options = args[1] as Record<string, unknown>;
++        const narrowed = ["from_id", "to_id", "from_in", "to_in"].some((key) => options[key] != null);
++        return options.from_label === "Entity" && options.to_label === "Entity" && !narrowed;
++      },
++    };
++    for (const [method, scanned] of Object.entries(scanning)) {
++      const original = store[method]?.bind(g.store);
++      if (original === undefined) continue;
++      store[method] = (...args: unknown[]) => {
++        if (scanned(args)) scans.push(method);
++        return original(...args);
++      };
++    }
++    expect((await g.checkAnswerable("Where does Zorblax work?")).verdict).toBe("not_answerable");
++    const first = scans.length;
++    expect(first).toBeGreaterThan(0);
++    expect((await g.checkAnswerable("Does Person 9 know Acme?")).verdict).toBe("answerable");
++    expect((await g.checkAnswerable("Does Person 10 know Acme?")).verdict).toBe("uncertain");
++    expect(scans).toHaveLength(first);
++    await g.insert.facts({ entities: [{ name: "Zorblax", type: "Person" }] });
++    expect((await g.checkAnswerable("Where does Zorblax work?")).verdict).toBe("partial");
++    expect(scans).toHaveLength(2 * first);
++  });
++});
+diff --git a/typescript/test/sqliteAnswerable.test.ts b/typescript/test/sqliteAnswerable.test.ts
+index 41e2d04..a1c7108 100644
+--- a/typescript/test/sqliteAnswerable.test.ts
++++ b/typescript/test/sqliteAnswerable.test.ts
+@@ -1,118 +1,30 @@
+ import { join } from "node:path";
+ import { expect, it } from "vitest";
+ import { type AnswerabilityReport, SelfGraph, SQLiteStore } from "../src/index.js";
++import { answerReports, fillGraph, random } from "./answerableGraphs.js";
+ import { tempDir } from "./helpers.js";
+ 
+ const sqlite = process.getBuiltinModule?.("node:sqlite") as typeof import("node:sqlite");
+ const dir = tempDir("selfgraph-answerable-");
+-const NAMES = [
+-  "Ann Lee",
+-  "ÀNN LEE",
+-  "New York Times",
+-  "Bank of America",
+-  "Café Noir",
+-  "Data Pipelines",
+-  "Won't Stop",
+-  "Ann's Bakery",
+-  "The Who",
+-  "C",
+-  "X Corp",
+-  "Acme",
+-  "Bob",
+-  "Cafes",
+-  "York",
+-  "Lee",
+-];
+-const TYPES = ["Person", "Company", "City", "DataSource"];
+-const RELATIONS = ["WORKS_AT", "LIVES_IN", "KNOWS", "OWNS"];
+-const WORDS = [
+-  ...NAMES.flatMap((n) => n.split(" ")),
+-  ...["people", "companies", "cities", "data sources", "works", "lives", "knows", "owner", "salary", "founded"],
+-  ...["role", "since", "the", "of", "where", "who", "in", "2021", "March", "3rd", "zorp", "employers", "funds"],
+-  ...["Fan", "3", "7", "backups", "nightly", "signs", "reports"],
+-];
+-const TEXTS = ["Backups run nightly at Acme.", "Ann Lee signs the reports.", "Bob funds the Café Noir."];
+-const SCHEMA = {
+-  entities: [
+-    { name: "Person", synonyms: ["employee"] },
+-    { name: "Company", synonyms: ["employer"], definitions: [{ name: "zorp", expression: "x" }] },
+-  ],
+-  relations: [{ type: "WORKS_AT", synonyms: ["employed by"] }, { type: "FUNDS" }],
+-};
+-
+-function random(seed: number): () => number {
+-  let state = seed >>> 0;
+-  return () => {
+-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+-    return state / 2 ** 32;
+-  };
+-}
+-
+-function sample<T>(rand: () => number, items: readonly T[], n: number): T[] {
+-  const pool = [...items];
+-  return Array.from({ length: Math.min(n, pool.length) }, () => pool.splice(Math.floor(rand() * pool.length), 1)[0]!);
+-}
+-
+-async function build(rand: () => number, path: string): Promise<SelfGraph> {
+-  const pick = <T>(items: readonly T[]): T => items[Math.floor(rand() * items.length)]!;
+-  const g = new SelfGraph(new SQLiteStore(path), { namespace: "ans", schema: rand() < 0.5 ? SCHEMA : undefined });
+-  const entities = Array.from({ length: 8 + Math.floor(rand() * 23) }, (_, i) => ({
+-    name: rand() < 0.3 ? `${pick(NAMES)} ${i}` : pick(NAMES),
+-    type: pick(TYPES),
+-    ...(rand() < 0.3 ? { aliases: sample(rand, NAMES, 1 + Math.floor(rand() * 2)) } : {}),
+-    ...(rand() < 0.3 ? { properties: { [pick(["salary", "founded_year", "headcount"])]: 1 } } : {}),
+-  }));
+-  await g.insert.facts({ entities });
+-  const ids = (await g.entities.list({ limit: 1000 })).items.map((e) => e.id);
+-  const hub = pick(ids);
+-  const relations = Array.from({ length: 5 + Math.floor(rand() * 56) }, () => ({
+-    from_entity: pick(ids),
+-    type: pick(RELATIONS),
+-    to_entity: pick([...ids, "person:ghost", "company:nowhere"]),
+-    ...(rand() < 0.3 ? { properties: { [pick(["since", "role"])]: "x" } } : {}),
+-  }));
+-  if (rand() < 0.5) {
+-    await g.insert.facts({ entities: Array.from({ length: 55 }, (_, i) => ({ name: `Fan ${i}`, type: "Person" })) });
+-    for (let i = 0; i < 55; i++) relations.push({ from_entity: hub, type: "KNOWS", to_entity: `person:fan-${i}` });
+-  }
+-  await g.insert.facts({ relations }, { placeholders: true });
+-  for (const [i, text] of sample(rand, TEXTS, Math.floor(rand() * 4)).entries()) {
+-    await g.insert.text(text, { source_id: `t${i}`, facts: { entities: [], relations: [] } });
+-  }
+-  if (rand() < 0.3) await g.relations.delete(pick((await g.relations.list({ limit: 1000 })).items).id);
+-  return g;
+-}
+-
+-async function reports(g: SelfGraph, rand: () => number): Promise<AnswerabilityReport[]> {
+-  const out: AnswerabilityReport[] = [];
+-  for (let n = 0; n < 40; n++) {
+-    const words = sample(rand, WORDS, 1 + Math.floor(rand() * 6));
+-    if (rand() < 0.2) {
+-      const fan = () => `Fan ${Math.floor(rand() * 10)}`;
+-      words.push(fan(), NAMES[Math.floor(rand() * NAMES.length)]!, fan());
+-    }
+-    const terms = rand() < 0.25 ? sample(rand, [...NAMES, ...WORDS], 1 + Math.floor(rand() * 3)) : undefined;
+-    const depth = 1 + Math.floor(rand() * 3);
+-    out.push(await g.checkAnswerable(`${words.join(" ")}?`, { terms, depth }));
+-  }
+-  return out;
++function build(rand: () => number, path: string): Promise<SelfGraph> {
++  return fillGraph(rand, (schema) => new SelfGraph(new SQLiteStore(path), { namespace: "ans", schema }));
+ }
+ 
+ it.skipIf(sqlite === undefined)("reads the answer-key index for the full scan's checkAnswerable report", async () => {
+   for (let trial = 0; trial < 10; trial++) {
+     const path = join(dir, `${trial}.sqlite`);
+     const g = await build(random(trial + 1), path);
+-    const indexed = await reports(g, random(trial + 100));
++    const indexed = await answerReports(g, random(trial + 100));
+     const store = g.store as unknown as Record<string, unknown>;
+     store.answerCandidates = undefined;
+-    expect(await reports(g, random(trial + 100))).toEqual(indexed);
++    expect(await answerReports(g, random(trial + 100))).toEqual(indexed);
+     delete store.answerCandidates;
+     await g.close();
+     const db = new sqlite.DatabaseSync(path);
+     db.exec("DROP TABLE entity_terms");
+     db.close();
+     const reopened = new SelfGraph(new SQLiteStore(path), { namespace: "ans", schema: g.schema ?? undefined });
+-    expect(await reports(reopened, random(trial + 100))).toEqual(indexed);
++    expect(await answerReports(reopened, random(trial + 100))).toEqual(indexed);
+     await reopened.close();
+   }
+ });
+diff --git a/typescript/test/streamScan.test.ts b/typescript/test/streamScan.test.ts
+index 90897bb..9c364f8 100644
+--- a/typescript/test/streamScan.test.ts
++++ b/typescript/test/streamScan.test.ts
+@@ -22,6 +22,10 @@ const FACTS = {
+ async function reads(graph: SelfGraph, store: KuzuStore): Promise<Record<string, [unknown, number]>> {
+   const internal = store as unknown as { exec: (query: string, params?: Props) => Promise<unknown> };
+   const execute = vi.spyOn(internal, "exec");
++  const caches = (graph as unknown as { graph: { seedIndex: Map<string, unknown>; answerIndex: Map<string, unknown> } })
++    .graph;
++  caches.seedIndex.clear();
++  caches.answerIndex.clear();
+   const out: Record<string, [unknown, number]> = {};
+   const steps: Array<[string, () => Promise<unknown>]> = [
+     ["entities", () => scanEntities(store, graph.namespace)],
+-- 
+2.53.0
+

@@ -1,0 +1,7 @@
+$ main 74cf99e, vitest, store: hydradb 0.5.0
+     × serves as_of and known_at reads from the index 96ms
+     × reads the namespace once per write 1923ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'matchNodes', 'matchEdges', …(4) ] to have a length of 2 but got 6
+AssertionError: expected [ 'matchNodes', 'matchNodes', …(3) ] to have a length of 1 but got 5
+      Tests  2 failed | 5 passed (7)

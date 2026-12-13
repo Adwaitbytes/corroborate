@@ -1,0 +1,12 @@
+$ HEAD 74cf99e; store: hydradb 0.5.0
+E       assert 892 < 160
+E        +  where 892 = sum([401, 0, 45, 0, 401, 0, ...])
+E               AttributeError: <module 'selfgraph.retrieval' from '<scratch>/selfgraph-main/src/selfgraph/retrieval.py'> has no attribute '_answer_index'
+E       AssertionError: assert ['Entity', 'R...', 'Relation'] == ['Entity', 'Relation']
+E         
+E         Left contains 4 more items, first extra item: 'Entity'
+E         Use -v to get more diff
+FAILED tests/test_hydradb_answerable.py::test_hydradb_check_answerable_rereads_nothing_between_writes
+FAILED tests/test_answerable_index.py::test_check_answerable_index_matches_the_full_scan
+FAILED tests/test_answerable_index.py::test_check_answerable_reads_the_namespace_once_per_write
+3 failed in 3.32s
