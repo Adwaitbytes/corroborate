@@ -1,0 +1,35 @@
+# HydraDB on Fly: private Bolt only (no public IPs), state on a volume at /data.
+# fly secrets set HYDRADB_TOKEN=$(openssl rand -hex 32) --app corroborate-hydradb
+# fly deploy --config infra/fly.hydradb.toml --no-public-ips
+app = "corroborate-hydradb"
+primary_region = "iad"
+
+[build]
+  image = "ghcr.io/hydra-db/hydradb:0.5.0"
+
+[experimental]
+  # The node reads its token only from a file, and Fly secrets arrive as env vars.
+  entrypoint = ["/bin/sh", "-c", "umask 077 && printf '%s' \"$HYDRADB_TOKEN\" > /tmp/auth-token && exec /usr/local/bin/graph-node"]
+
+[env]
+  CLOUD_PROVIDER = "local"
+  LOCAL_PATH = "/data"
+  GRAPH_AUTH_TOKEN_FILE = "/tmp/auth-token"
+  GRAPH_NAMESPACE = "default"
+  GRAPH_ID = "default"
+  GRAPH_CELL_ID = "cell-0"
+  GRAPH_CELLS = "cell-0"
+  GRAPH_NODE_ID = "node-0"
+  GRAPH_ADVERTISED_BOLT_ADDR = "corroborate-hydradb.internal:7687"
+  GRAPH_BOLT_NODE_ADDRESSES = "node-0=corroborate-hydradb.internal:7687"
+  # Traffic stays on Fly's private WireGuard network (corroborate-hydradb.internal), never the internet.
+  GRAPH_ALLOW_PLAINTEXT = "true"
+  GRAPH_USAGE_REPORT_ENABLED = "false"
+
+[mounts]
+  source = "hydradb_data"
+  destination = "/data"
+
+[[vm]]
+  memory = "2gb"
+  cpus = 2

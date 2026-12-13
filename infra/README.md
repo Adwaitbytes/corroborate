@@ -20,3 +20,24 @@ the Fly volume at `/data`. Off localhost, drop `GRAPH_ALLOW_PLAINTEXT` and use T
 Clients (`bench.graph.store`, `bench.graph.retriever:build_retriever`) read `HYDRADB_URL` (default
 `bolt://127.0.0.1:7687`) and `HYDRADB_TOKEN` (default: the local token file). Any Bolt username works; the token
 is the password. The graph lives in SelfGraph namespace `medevidence-v1`.
+
+## Fly
+
+`infra/fly.hydradb.toml` is the HydraDB app for `infra/deploy.md` step 1: Bolt on `7687` over Fly's private
+network only (`HYDRADB_URL=bolt://corroborate-hydradb.internal:7687`), volume `hydradb_data` mounted at `/data`,
+and an entrypoint that writes the `HYDRADB_TOKEN` secret to the token file. Untested on Fly (nothing is deployed).
+One known risk: Fly creates volumes owned by root and the image runs as uid 10001, the same trap as a Compose
+named volume (see `oss/FINDINGS.md` #4). If `/readyz` never turns ready and the log says the create-only probe
+failed, run a one-off machine as root to `chown -R 10001:10001 /data` and redeploy.
+
+Bulk load through a tunnel: `fly proxy 17687:7687 --app corroborate-hydradb`, then
+`HYDRADB_URL=bolt://127.0.0.1:17687 HYDRADB_TOKEN=... make graph-load` (about 90 s; resumable).
+
+## Benchmark arms
+
+`bench.run` registers `hydragraph`, `hydragraph_traversal_off`, `hydragraph_aggregation_off`,
+`hydragraph_vector_seed_off`, `hydragraph_abstention_off`, `hydragraph_memory` (same graph in SelfGraph's
+in-memory SQLite store) and `hipporag2`. Graph arms read per-fold thresholds from `results/tuning/hydragraph.json`
+(written by `make graph-recall`, tuned only on study recall of the other folds). `build_retriever()` uses the
+thresholds most folds chose. Both need `data/raw/medEvidence.csv` (or `MEDEVIDENCE_CSV`), the extracted facts in
+`results/graph/findings.jsonl` and the Qwen3-Embedding-0.6B model; vectors come from `bench/.cache/embeddings/`.
