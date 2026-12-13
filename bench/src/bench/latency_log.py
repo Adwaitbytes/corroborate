@@ -5,6 +5,7 @@ fetched is kept here and reported for replays instead of the near-zero cache-hit
 """
 
 import sqlite3
+import threading
 from pathlib import Path
 
 
@@ -14,13 +15,16 @@ class LatencyLog:
         self._db = sqlite3.connect(path, check_same_thread=False)
         self._db.execute("CREATE TABLE IF NOT EXISTS latency (key TEXT PRIMARY KEY, ms REAL)")
         self._db.commit()
+        self._lock = threading.Lock()
 
     def record(self, key: str, ms: float) -> None:
-        self._db.execute("INSERT OR REPLACE INTO latency VALUES (?, ?)", (key, ms))
-        self._db.commit()
+        with self._lock:
+            self._db.execute("INSERT OR REPLACE INTO latency VALUES (?, ?)", (key, ms))
+            self._db.commit()
 
     def lookup(self, key: str) -> float | None:
-        row: tuple[float] | None = self._db.execute(
-            "SELECT ms FROM latency WHERE key = ?", (key,)
-        ).fetchone()
+        with self._lock:
+            row: tuple[float] | None = self._db.execute(
+                "SELECT ms FROM latency WHERE key = ?", (key,)
+            ).fetchone()
         return None if row is None else row[0]

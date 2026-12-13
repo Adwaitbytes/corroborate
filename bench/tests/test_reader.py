@@ -145,3 +145,16 @@ def test_reader_marks_cache_hits_without_recorded_latency(tmp_path: Path) -> Non
 def test_prompt_file_has_all_sections() -> None:
     loaded = prompt()
     assert "{run}" in loaded.system and "{question}" in loaded.user and "{notes}" in loaded.notes
+
+
+def test_latency_log_is_thread_safe(tmp_path: Path) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    log = LatencyLog(tmp_path / "lat.sqlite")
+
+    def touch(i: int) -> float | None:
+        log.record(f"k{i % 20}", float(i))
+        return log.lookup(f"k{i % 20}")
+
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        assert all(v is not None for v in pool.map(touch, range(600)))
