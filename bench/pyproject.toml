@@ -9,8 +9,12 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.20.0",
+    "bm25s>=0.3.17",
     "numpy>=2.5.5",
+    "python-dotenv>=1.2.4",
     "scipy>=1.18.1",
+    "selfgraph",
+    "sentence-transformers>=6.3.0",
 ]
 
 [build-system]
@@ -23,3 +27,6 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
+
+[tool.uv.sources]
+selfgraph = { git = "https://github.com/hydra-db/selfgraph", rev = "74cf99e367b4eef608a5b033760ccef9acc7f310" }
