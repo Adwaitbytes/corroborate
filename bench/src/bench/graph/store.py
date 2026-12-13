@@ -75,19 +75,29 @@ def load_graph(
 ) -> LoadStats:
     started = time.perf_counter()
     study_ids = sorted(facts.studies)
+    skipped = 0
     for index, study_id in enumerate(study_ids, 1):
         study = facts.studies[study_id]
+        study_facts = facts.study_facts(study_id)
+        # Resume after an interrupted load: a source already holding all its relations is complete.
+        stored = graph.sources.get(f"study:{study_id}")
+        if stored is not None and stored.relations >= len(study_facts["relations"]):
+            skipped += 1
+            continue
         _with_retry(
-            lambda study=study: graph.insert.text(
+            lambda study=study, study_facts=study_facts: graph.insert.text(
                 study.content,
                 source_id=f"study:{study.study_id}",
                 event_time=study.date,
-                facts=facts.study_facts(study.study_id),
+                facts=study_facts,
             )
         )
         if verbose and index % 25 == 0:
             rate = index / (time.perf_counter() - started)
-            print(f"  {index}/{len(study_ids)} studies ({rate:.2f}/s)", file=sys.stderr)
+            print(
+                f"  {index}/{len(study_ids)} studies ({rate:.2f}/s, {skipped} already loaded)",
+                file=sys.stderr,
+            )
     synonyms = facts.synonym_facts()["relations"]
     for start in range(0, len(synonyms), SYNONYM_BATCH):
         batch = {"entities": [], "relations": synonyms[start : start + SYNONYM_BATCH]}

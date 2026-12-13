@@ -1,0 +1,9 @@
+{
+  "studies": 329,
+  "findings": 4606,
+  "synonym_edges": 16441,
+  "seconds": 89.0,
+  "seconds_per_study": 0.271,
+  "store": "hydradb",
+  "namespace": "medevidence-v1"
+}

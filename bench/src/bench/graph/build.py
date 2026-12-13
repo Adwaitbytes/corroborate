@@ -44,6 +44,30 @@ def finding_name(finding: Finding) -> str:
     return f"{study} c{chunk} f{index}"
 
 
+def evidence_for(finding: Finding, content: str) -> dict[str, object]:
+    """Evidence with every field set, offsets into the study text and our chunk id as provenance.
+
+    On HydraDB, an evidence row with any null field makes SelfGraph run a cleared-column probe
+    (`MATCH (n:Evidence) WHERE n.id IN $iids AND (... IS NOT NULL)`) that slows as the store grows and hit the
+    30 s query limit after ~250 studies (oss/FINDINGS.md). Confidence 1.0 records that the quote was verified
+    verbatim against the chunk at extraction time.
+    """
+    evidence: dict[str, object] = {
+        "quote": finding.quote,
+        "chunk_id": finding.chunk_id,
+        "confidence": 1.0,
+    }
+    pattern = r"\s+".join(re.escape(word) for word in finding.quote.split())
+    located = re.search(pattern, content) if pattern else None
+    if located is not None:
+        evidence |= {
+            "quote": located.group(0),
+            "start_offset": located.start(),
+            "end_offset": located.end(),
+        }
+    return evidence
+
+
 @dataclass(frozen=True)
 class SynonymEdge:
     kind: str
@@ -93,7 +117,7 @@ class GraphFacts:
                     },
                 }
             )
-            evidence = [{"quote": finding.quote}]
+            evidence = [evidence_for(finding, study.content)]
             links = (
                 (STUDY, study_id, REPORTS, FINDING, fname),
                 (

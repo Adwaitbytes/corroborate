@@ -151,7 +151,16 @@ def _fold_config(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--skip-hydradb", action="store_true")
+    parser.add_argument(
+        "--skip-hydradb",
+        action="store_true",
+        help="tune and score on the memory store only",
+    )
+    parser.add_argument(
+        "--hydradb-only",
+        action="store_true",
+        help="score HydraDB with the configs a previous run chose",
+    )
     args = parser.parse_args()
     data, chunks = corpus()
     questions = list(data.questions)
@@ -161,57 +170,67 @@ def main() -> int:
     }
     results: dict[str, dict[str, float]] = {}
 
-    bm25 = QuickBM25(chunks)
-    results["bm25-quick"] = summarize(
-        questions,
-        per_question_recall(questions, lambda q: bm25.retrieve(q, BUDGET_WORDS)),
-    )
-    print(f"bm25-quick {results['bm25-quick']['all']}", file=sys.stderr)
-
-    embedder = CachedEmbedder(EMBED_CACHE)
-    started = time.perf_counter()
-    hippo = HippoRAG2Retriever(chunks, read_extractions(FINDINGS_JSONL), embedder)
-    print(
-        f"hipporag2 index built in {time.perf_counter() - started:.0f}s",
-        file=sys.stderr,
-    )
-    results["hipporag2"] = summarize(
-        questions,
-        per_question_recall(questions, lambda q: hippo.retrieve(q, BUDGET_WORDS)),
-    )
-    print(f"hipporag2 {results['hipporag2']['all']}", file=sys.stderr)
-
-    # No notes are scored here, so skip the abstention check during the sweep; it never changes evidence.
     base = GraphConfig(abstention=False, aggregation=False)
-    memory = make_retriever("memory", base)
-    grids: dict[str, dict[GraphConfig, dict[str, float]]] = {}
     chosen_by_variant: dict[str, dict[int, GraphConfig]] = {}
-    for variant, variant_base in (
-        ("hydragraph", base),
-        ("hydragraph[traversal_off]", replace(base, traversal=False)),
-        ("hydragraph[vector_seed_off]", replace(base, vector_seed=False)),
-    ):
-        started = time.perf_counter()
-        grid = {
-            c: per_question_recall(
-                questions,
-                lambda q, c=c: memory.with_config(c).retrieve(q, BUDGET_WORDS),
-            )
-            for c in _grid(variant_base)
+    if args.hydradb_only:
+        previous = json.loads((RESULTS_DIR / "recall.json").read_text())
+        results.update(previous["recall"])
+        report["chosen_configs"] = previous["chosen_configs"]
+        chosen_by_variant = {
+            variant: {int(fold): GraphConfig(**cfg) for fold, cfg in folds.items()}
+            for variant, folds in previous["chosen_configs"].items()
         }
-        grids[variant] = grid
-        chosen, held_out = crossfit(questions, grid)
-        chosen_by_variant[variant] = chosen
-        results[f"{variant}[store=memory]"] = summarize(questions, held_out)
+    else:
+        bm25 = QuickBM25(chunks)
+        results["bm25-quick"] = summarize(
+            questions,
+            per_question_recall(questions, lambda q: bm25.retrieve(q, BUDGET_WORDS)),
+        )
+        print(f"bm25-quick {results['bm25-quick']['all']}", file=sys.stderr)
+
+        embedder = CachedEmbedder(EMBED_CACHE)
+        started = time.perf_counter()
+        hippo = HippoRAG2Retriever(chunks, read_extractions(FINDINGS_JSONL), embedder)
         print(
-            f"{variant} memory {results[f'{variant}[store=memory]']['all']} ({time.perf_counter() - started:.0f}s)",
+            f"hipporag2 index built in {time.perf_counter() - started:.0f}s",
             file=sys.stderr,
         )
+        results["hipporag2"] = summarize(
+            questions,
+            per_question_recall(questions, lambda q: hippo.retrieve(q, BUDGET_WORDS)),
+        )
+        print(f"hipporag2 {results['hipporag2']['all']}", file=sys.stderr)
+        embedder.release()
 
-    report["chosen_configs"] = {
-        variant: {str(fold): asdict(c) for fold, c in chosen.items()}
-        for variant, chosen in chosen_by_variant.items()
-    }
+        # No notes are scored here, so skip the abstention check during the sweep; it never changes evidence.
+        memory = make_retriever("memory", base)
+        grids: dict[str, dict[GraphConfig, dict[str, float]]] = {}
+        for variant, variant_base in (
+            ("hydragraph", base),
+            ("hydragraph[traversal_off]", replace(base, traversal=False)),
+            ("hydragraph[vector_seed_off]", replace(base, vector_seed=False)),
+        ):
+            started = time.perf_counter()
+            grid = {
+                c: per_question_recall(
+                    questions,
+                    lambda q, c=c: memory.with_config(c).retrieve(q, BUDGET_WORDS),
+                )
+                for c in _grid(variant_base)
+            }
+            grids[variant] = grid
+            chosen, held_out = crossfit(questions, grid)
+            chosen_by_variant[variant] = chosen
+            results[f"{variant}[store=memory]"] = summarize(questions, held_out)
+            print(
+                f"{variant} memory {results[f'{variant}[store=memory]']['all']} ({time.perf_counter() - started:.0f}s)",
+                file=sys.stderr,
+            )
+
+        report["chosen_configs"] = {
+            variant: {str(fold): asdict(c) for fold, c in chosen.items()}
+            for variant, chosen in chosen_by_variant.items()
+        }
     if not args.skip_hydradb:
         hydra = make_retriever("hydradb", base)
         for variant, chosen in chosen_by_variant.items():

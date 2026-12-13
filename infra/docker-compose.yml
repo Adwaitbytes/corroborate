@@ -17,6 +17,9 @@ services:
     restart: unless-stopped
     # A clean stop releases SelfGraph's write lease; a kill leaves it stale for ~10 s.
     stop_grace_period: 30s
+    # The benchmark shares a laptop with embedding jobs; these caps keep the host out of swap.
+    cpus: 2
+    mem_limit: 2560m
     depends_on:
       hydradb-volume-init:
         condition: service_completed_successfully

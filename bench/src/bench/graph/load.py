@@ -43,6 +43,7 @@ def make_retriever(
     graph = open_graph(store, namespace=namespace)
     if store == "memory":
         load_graph(graph, build_facts(data, embedder))
+    embedder.release()
     return HydraGraphRetriever(graph, chunks, embedder, config, store=store)
 
 
@@ -52,7 +53,9 @@ def main() -> int:
     parser.add_argument("--namespace", default=NAMESPACE)
     args = parser.parse_args()
     data, _ = corpus()
-    facts = build_facts(data, CachedEmbedder(EMBED_CACHE))
+    embedder = CachedEmbedder(EMBED_CACHE)
+    facts = build_facts(data, embedder)
+    embedder.release()
     print(
         f"{len(facts.studies)} studies, {len(facts.findings)} findings, {len(facts.synonyms)} synonym edges",
         file=sys.stderr,
