@@ -11,6 +11,8 @@ from typing import Protocol
 import anthropic
 from anthropic.types import MessageParam
 
+from bench.pricing import cost_usd
+
 
 @dataclass(frozen=True)
 class LLMRequest:
@@ -32,14 +34,30 @@ class LLMResponse:
     cached: bool = False
 
 
+class BudgetExceeded(RuntimeError):
+    pass
+
+
 class LLMBackend(Protocol):
     def complete(self, request: LLMRequest) -> LLMResponse: ...
 
 
 class CachedLLM:
-    """Wraps a backend; offline=True turns any cache miss into an error instead of a paid call."""
+    """Wraps a backend; offline=True turns any cache miss into an error instead of a paid call.
 
-    def __init__(self, path: Path, backend: LLMBackend, *, offline: bool = False) -> None:
+    spend_cap_usd bounds the total recorded spend in this cache file, so a runaway run
+    cannot exceed the project budget. Concurrent callers can overshoot by at most one
+    call each, since the check happens before the call is made.
+    """
+
+    def __init__(
+        self,
+        path: Path,
+        backend: LLMBackend,
+        *,
+        offline: bool = False,
+        spend_cap_usd: float | None = None,
+    ) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(path, check_same_thread=False)
         self._db.execute(
@@ -48,6 +66,16 @@ class CachedLLM:
         self._db.commit()
         self._backend = backend
         self._offline = offline
+        self._spend_cap_usd = spend_cap_usd
+        # Pricing is only consulted when a cap is set, so uncapped caches accept any model.
+        self._spent_usd = (
+            0.0
+            if spend_cap_usd is None
+            else sum(
+                _recorded_cost(request, response)
+                for request, response in self._db.execute("SELECT request, response FROM responses")
+            )
+        )
         # One connection is shared by the runner's reader threads; the lock covers database
         # access only, so backend calls still run concurrently.
         self._lock = threading.Lock()
@@ -63,15 +91,34 @@ class CachedLLM:
             return LLMResponse(**stored, cached=True)
         if self._offline:
             raise LookupError(f"cache miss in offline mode for request {key[:12]}")
+        with self._lock:
+            if self._spend_cap_usd is not None and self._spent_usd >= self._spend_cap_usd:
+                raise BudgetExceeded(
+                    f"spent ${self._spent_usd:.2f} of the ${self._spend_cap_usd:.2f} cap"
+                )
         response = self._backend.complete(request)
         payload = {k: v for k, v in asdict(response).items() if k != "cached"}
         with self._lock:
+            if self._spend_cap_usd is not None:
+                self._spent_usd += cost_usd(
+                    request.model, response.input_tokens, response.output_tokens
+                )
             self._db.execute(
                 "INSERT OR REPLACE INTO responses VALUES (?, ?, ?)",
                 (key, json.dumps(asdict(request)), json.dumps(payload)),
             )
             self._db.commit()
         return replace(response, cached=False)
+
+    @property
+    def spent_usd(self) -> float:
+        return self._spent_usd
+
+
+def _recorded_cost(request_json: str, response_json: str) -> float:
+    request = json.loads(request_json)
+    response = json.loads(response_json)
+    return cost_usd(request["model"], response["input_tokens"], response["output_tokens"])
 
 
 class AnthropicBackend:

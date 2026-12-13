@@ -20,6 +20,7 @@ from bench.config import (
     READER_MAX_TOKENS,
     READER_MODEL,
     READER_PROMPT_PATH,
+    SPEND_CAP_USD,
 )
 from bench.dataset import ANSWERS, Answer, Question
 from bench.latency_log import LatencyLog
@@ -261,7 +262,12 @@ def make_backend(*, offline: bool) -> LLMBackend:
 
 def build_frozen_reader(*, offline: bool = False, cache_dir: Path = CACHE_DIR) -> Reader:
     """The reader every arm shares: frozen prompt, reader model, and the on-disk caches."""
-    llm = CachedLLM(cache_dir / LLM_CACHE_PATH.name, make_backend(offline=offline), offline=offline)
+    llm = CachedLLM(
+        cache_dir / LLM_CACHE_PATH.name,
+        make_backend(offline=offline),
+        offline=offline,
+        spend_cap_usd=SPEND_CAP_USD,
+    )
     return Reader(
         llm,
         ReaderPrompt.load(READER_PROMPT_PATH),

@@ -18,10 +18,14 @@ ENV_PATH = Path(os.environ.get("CORROBORATE_ENV_FILE", str(REPO_ROOT / ".env")))
 
 # Frozen in docs/PLAN.md: 6,000 whitespace words of evidence per question for every arm.
 EVIDENCE_BUDGET_WORDS = 6000
-READER_MODEL = "claude-sonnet-5-5"
+# Haiku, not Sonnet: the whole project has a $50 API budget (decided 14 Dec before any scored
+# run; see PREREGISTRATION.md "Deviations").
+READER_MODEL = "claude-haiku-5-5"
 # Adaptive thinking is on by default for the reader model and its tokens count against
 # max_tokens, so the ceiling is generous to avoid truncated JSON.
 READER_MAX_TOKENS = 16_000
+# Hard ceiling on recorded spend in the benchmark LLM cache; a live call past it raises.
+SPEND_CAP_USD = float(os.environ.get("CORROBORATE_SPEND_CAP_USD", "35"))
 PRIMARY_BASELINE = "hybrid_rerank"
 PRIMARY_SYSTEM = "hydragraph"
 # Scored runs are numbered from 1; the product parity check reads results/hydragraph/run1.jsonl.

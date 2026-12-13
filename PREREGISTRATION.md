@@ -60,4 +60,4 @@ Every LLM call is cached by a hash of its full request. `make eval` replays the 
 
 ## Deviations
 
-None yet.
+1. **Reader model fixed as `claude-haiku-5-5`** (14 Dec 2026, before any scored run). `docs/PLAN.md` had named `claude-sonnet-5-5`. The project has a hard $50 API budget, and Sonnet would cost about $350 for every arm at three runs. All arms use the same reader, so the comparison stays fair. The only reader outputs seen before this change were a 10-call plumbing check on 5 fold-0 questions, whose accuracy was not read.
