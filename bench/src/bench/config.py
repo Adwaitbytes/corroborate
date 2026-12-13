@@ -1,5 +1,6 @@
 """Paths and frozen run settings shared by every arm."""
 
+import os
 from pathlib import Path
 
 BENCH_ROOT = Path(__file__).resolve().parents[2]
@@ -12,7 +13,8 @@ LLM_CACHE_PATH = CACHE_DIR / "llm.sqlite"
 LATENCY_LOG_PATH = CACHE_DIR / "reader_latency.sqlite"
 PROMPTS_DIR = BENCH_ROOT / "prompts"
 READER_PROMPT_PATH = PROMPTS_DIR / "reader_v1.txt"
-ENV_PATH = REPO_ROOT / ".env"
+# Worktrees have no .env of their own, so the file holding ANTHROPIC_API_KEY can be named.
+ENV_PATH = Path(os.environ.get("CORROBORATE_ENV_FILE", str(REPO_ROOT / ".env")))
 
 # Frozen in docs/PLAN.md: 6,000 whitespace words of evidence per question for every arm.
 EVIDENCE_BUDGET_WORDS = 6000
