@@ -1,0 +1,6 @@
+sqlite   n=  200  check_answerable      6.6 ms  retrieve     10.6 ms  retrieve(as_of)     15.3 ms
+sqlite   n= 1000  check_answerable     46.6 ms  retrieve     36.6 ms  retrieve(as_of)     76.7 ms
+sqlite   n= 4000  check_answerable    271.6 ms  retrieve    221.7 ms  retrieve(as_of)    317.3 ms
+hydradb  n=  200  check_answerable     99.6 ms  retrieve    102.1 ms  retrieve(as_of)    217.4 ms
+hydradb  n= 1000  check_answerable   1016.8 ms  retrieve    504.0 ms  retrieve(as_of)    789.4 ms
+hydradb  n= 4000  check_answerable  37749.0 ms  retrieve   3349.6 ms  retrieve(as_of)   5866.9 ms
