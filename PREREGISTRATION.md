@@ -1,0 +1,63 @@
+# Preregistration
+
+Author: Adwait Keshari. Frozen 14 Dec 2026 before any retrieval system, prompt or reader was run on the data. Any later change to this file is visible in git history and must be listed under "Deviations" with a reason.
+
+## Data
+
+- Benchmark: MedEvidence (Zhang et al., ICLR 2026), `clcp/med-evidence` on Hugging Face, MIT license.
+- Revision: `844757da1b09818b84fed23207c6764fbb08cc11`, file `medEvidence.csv`, SHA-256 `14d6d784d6b7bb9ddfc13fded85d09be6b7e029007e648285e9ead8ea647b705`. The loader refuses any other bytes.
+- Evaluation set: all 284 questions. The dataset ships one split; it is the full public evaluation set, and we score every question. No subset.
+- Corpus: the 329 unique studies referenced by the dataset, pooled. Every system retrieves from the same pool.
+
+## Setting
+
+The paper's setting hands each question its relevant studies. We evaluate the harder open-corpus setting: systems must find the relevant studies in the pooled corpus. The paper's setting is reported as the oracle-evidence ceiling.
+
+## Folds and tuning
+
+- Five folds grouped by Cochrane review: `fold = sha256("medevidence-prereg-2026-12-14:" + review_id) mod 5` (see `bench/src/bench/dataset.py`).
+- Retrieval hyperparameters (fusion weights, top-k, graph thresholds, reranker depth) are tuned only on retrieval recall against `relevant_sources`, on four folds, and applied to the fifth. Every question is answered by a configuration that never saw it.
+- Answer accuracy is never used for tuning. Prompts are written once, frozen in `bench/prompts/` before the first scored run, and shared by every arm.
+
+## Arms
+
+All arms share the same chunking, the same reader model and version, the same reader prompt and the same maximum context-token budget.
+
+1. Closed-book (no retrieval).
+2. BM25.
+3. Dense retrieval.
+4. Hybrid (reciprocal rank fusion of 2 and 3), cross-fit tuned.
+5. Hybrid plus cross-encoder reranker. **Primary baseline.**
+6. HippoRAG 2, retrieval only, using the same extracted facts as arm 7.
+7. HydraDB + SelfGraph (ours). **Primary system.**
+8. Oracle evidence (the paper's setting). Ceiling.
+
+Ablations of arm 7: graph traversal off; finding aggregation off; vector seeding off; abstention check off; same algorithm on an in-memory store instead of HydraDB.
+
+## Hypotheses
+
+- **H1 (primary):** arm 7 accuracy is higher than arm 5 accuracy on all 284 questions.
+- **H2 (secondary):** on the 155 questions with two or more relevant studies, arm 7 beats arm 5 by more than on the 129 single-study questions.
+- **H3 (secondary):** arm 7 has higher recall of `relevant_sources` than arm 5 at equal context budget.
+
+We expect a tie on single-study questions. If H1 is not supported, we report that as the result.
+
+## Metrics
+
+- Primary: exact-match accuracy over the five labels.
+- Secondary: macro-F1; precision and recall of the "insufficient data" label; citation precision and recall against `relevant_sources`; cost per question in USD (online, and amortized ingest separately); latency p50, p95 and p99 per question.
+
+## Statistics
+
+- Three reader runs per arm. Report mean ± sample sd.
+- H1: exact McNemar test (two-sided) on the first run, plus a paired bootstrap 95% CI of the accuracy difference (10,000 resamples, resampling Cochrane reviews as clusters).
+- H2 and H3 and all ablations: same tests, Holm-corrected across the secondary family.
+- Significance level 0.05.
+
+## Reproducibility
+
+Every LLM call is cached by a hash of its full request. `make eval` replays the cache offline and regenerates every table and figure. A script checks that each number in the README matches the result files.
+
+## Deviations
+
+None yet.

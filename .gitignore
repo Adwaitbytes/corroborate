@@ -5,3 +5,9 @@ _ref/
 __pycache__/
 node_modules/
 .venv/
+data/raw/
+HANDOFF.md
+BROWSER_NOTES.md
+BROWSER_TASKS.md
+research_notes/
+reports/
