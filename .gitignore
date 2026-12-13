@@ -11,4 +11,5 @@ BROWSER_NOTES.md
 BROWSER_TASKS.md
 research_notes/
 reports/
+.claude/
 infra/.hydradb/

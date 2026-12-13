@@ -6,7 +6,7 @@ Owner: Adwait Keshari. Deadline: 15 Dec 2026, 09:00 IST. Benchmark and analysis 
 
 | Decision | Value |
 |---|---|
-| Reader model | `claude-sonnet-5-5`, same prompt for every arm, structured JSON output `{label, cited_study_ids, rationale}` |
+| Reader model | `claude-haiku-5-5` (changed from Sonnet for the $50 budget; see PREREGISTRATION deviations), same prompt for every arm, structured JSON output `{label, cited_study_ids, rationale}` |
 | Extraction model | `claude-haiku-5-5`, run once, cached, shared by HippoRAG 2 and our system |
 | Chunks | `bench.chunking.chunk_study`, 400 words, 50 overlap (1,673 chunks) |
 | Context budget | 6,000 words of evidence per question, every arm |
@@ -32,6 +32,8 @@ Owner: Adwait Keshari. Deadline: 15 Dec 2026, 09:00 IST. Benchmark and analysis 
 4. Stats, error taxonomy, README results, then deploy and parity.
 
 ## Guardrails
+
+- Total API budget $50. `CachedLLM` refuses live calls once the benchmark cache records $35 of spend (`CORROBORATE_SPEND_CAP_USD`).
 
 - No arm may read `answer` from the dataset. Only the scorer imports gold labels.
 - Tuning reads only `relevant_study_ids` from training folds.
