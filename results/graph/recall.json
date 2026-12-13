@@ -1,0 +1,265 @@
+{
+  "budget_words": 6000,
+  "questions": 284,
+  "chosen_configs": {
+    "hydragraph": {
+      "0": {
+        "treatment_threshold": 0.8,
+        "outcome_threshold": 0.4,
+        "max_matches": 8,
+        "max_studies": 1,
+        "synonym_decay": 0.95,
+        "traversal": true,
+        "aggregation": false,
+        "vector_seed": true,
+        "abstention": false
+      },
+      "1": {
+        "treatment_threshold": 0.8,
+        "outcome_threshold": 0.4,
+        "max_matches": 8,
+        "max_studies": 1,
+        "synonym_decay": 0.95,
+        "traversal": true,
+        "aggregation": false,
+        "vector_seed": true,
+        "abstention": false
+      },
+      "2": {
+        "treatment_threshold": 0.8,
+        "outcome_threshold": 0.4,
+        "max_matches": 8,
+        "max_studies": 1,
+        "synonym_decay": 0.95,
+        "traversal": true,
+        "aggregation": false,
+        "vector_seed": true,
+        "abstention": false
+      },
+      "3": {
+        "treatment_threshold": 0.8,
+        "outcome_threshold": 0.4,
+        "max_matches": 8,
+        "max_studies": 1,
+        "synonym_decay": 0.95,
+        "traversal": true,
+        "aggregation": false,
+        "vector_seed": true,
+        "abstention": false
+      },
+      "4": {
+        "treatment_threshold": 0.8,
+        "outcome_threshold": 0.4,
+        "max_matches": 8,
+        "max_studies": 1,
+        "synonym_decay": 0.95,
+        "traversal": true,
+        "aggregation": false,
+        "vector_seed": true,
+        "abstention": false
+      }
+    },
+    "hydragraph_traversal_off": {
+      "0": {
+        "treatment_threshold": 0.8,
+        "outcome_threshold": 0.4,
+        "max_matches": 8,
+        "max_studies": 1,
+        "synonym_decay": 0.95,
+        "traversal": false,
+        "aggregation": false,
+        "vector_seed": true,
+        "abstention": false
+      },
+      "1": {
+        "treatment_threshold": 0.5,
+        "outcome_threshold": 0.4,
+        "max_matches": 8,
+        "max_studies": 1,
+        "synonym_decay": 0.95,
+        "traversal": false,
+        "aggregation": false,
+        "vector_seed": true,
+        "abstention": false
+      },
+      "2": {
+        "treatment_threshold": 0.8,
+        "outcome_threshold": 0.4,
+        "max_matches": 8,
+        "max_studies": 1,
+        "synonym_decay": 0.95,
+        "traversal": false,
+        "aggregation": false,
+        "vector_seed": true,
+        "abstention": false
+      },
+      "3": {
+        "treatment_threshold": 0.8,
+        "outcome_threshold": 0.4,
+        "max_matches": 8,
+        "max_studies": 1,
+        "synonym_decay": 0.95,
+        "traversal": false,
+        "aggregation": false,
+        "vector_seed": true,
+        "abstention": false
+      },
+      "4": {
+        "treatment_threshold": 0.8,
+        "outcome_threshold": 0.4,
+        "max_matches": 8,
+        "max_studies": 1,
+        "synonym_decay": 0.95,
+        "traversal": false,
+        "aggregation": false,
+        "vector_seed": true,
+        "abstention": false
+      }
+    },
+    "hydragraph_vector_seed_off": {
+      "0": {
+        "treatment_threshold": 0.5,
+        "outcome_threshold": 0.4,
+        "max_matches": 16,
+        "max_studies": 8,
+        "synonym_decay": 0.95,
+        "traversal": true,
+        "aggregation": false,
+        "vector_seed": false,
+        "abstention": false
+      },
+      "1": {
+        "treatment_threshold": 0.5,
+        "outcome_threshold": 0.4,
+        "max_matches": 16,
+        "max_studies": 8,
+        "synonym_decay": 0.95,
+        "traversal": true,
+        "aggregation": false,
+        "vector_seed": false,
+        "abstention": false
+      },
+      "2": {
+        "treatment_threshold": 0.5,
+        "outcome_threshold": 0.4,
+        "max_matches": 16,
+        "max_studies": 8,
+        "synonym_decay": 0.95,
+        "traversal": true,
+        "aggregation": false,
+        "vector_seed": false,
+        "abstention": false
+      },
+      "3": {
+        "treatment_threshold": 0.5,
+        "outcome_threshold": 0.4,
+        "max_matches": 16,
+        "max_studies": 8,
+        "synonym_decay": 0.95,
+        "traversal": true,
+        "aggregation": false,
+        "vector_seed": false,
+        "abstention": false
+      },
+      "4": {
+        "treatment_threshold": 0.5,
+        "outcome_threshold": 0.4,
+        "max_matches": 16,
+        "max_studies": 8,
+        "synonym_decay": 0.95,
+        "traversal": true,
+        "aggregation": false,
+        "vector_seed": false,
+        "abstention": false
+      }
+    }
+  },
+  "recall": {
+    "hipporag2": {
+      "all": 0.9371,
+      "multi_study": 0.8977,
+      "single_study": 0.9845,
+      "fold0": 0.9792,
+      "fold1": 0.9318,
+      "fold2": 0.9103,
+      "fold3": 0.8966,
+      "fold4": 0.9637
+    },
+    "bm25": {
+      "all": 0.8902,
+      "multi_study": 0.8311,
+      "single_study": 0.9612,
+      "fold0": 0.8958,
+      "fold1": 0.8991,
+      "fold2": 0.8316,
+      "fold3": 0.8667,
+      "fold4": 0.9312
+    },
+    "hydragraph_memory": {
+      "all": 0.9314,
+      "multi_study": 0.8937,
+      "single_study": 0.9767,
+      "fold0": 0.9792,
+      "fold1": 0.9203,
+      "fold2": 0.8766,
+      "fold3": 0.8765,
+      "fold4": 0.9864
+    },
+    "hydragraph_traversal_off_memory": {
+      "all": 0.9373,
+      "multi_study": 0.9044,
+      "single_study": 0.9767,
+      "fold0": 0.9792,
+      "fold1": 0.9294,
+      "fold2": 0.8837,
+      "fold3": 0.8858,
+      "fold4": 0.9895
+    },
+    "hydragraph_vector_seed_off_memory": {
+      "all": 0.7219,
+      "multi_study": 0.6775,
+      "single_study": 0.7752,
+      "fold0": 0.875,
+      "fold1": 0.7259,
+      "fold2": 0.612,
+      "fold3": 0.729,
+      "fold4": 0.7017
+    },
+    "hydragraph": {
+      "all": 0.9314,
+      "multi_study": 0.8937,
+      "single_study": 0.9767,
+      "fold0": 0.9792,
+      "fold1": 0.9203,
+      "fold2": 0.8766,
+      "fold3": 0.8765,
+      "fold4": 0.9864,
+      "latency_ms_p50": 57.6,
+      "latency_ms_p95": 334.9
+    },
+    "hydragraph_traversal_off": {
+      "all": 0.9373,
+      "multi_study": 0.9044,
+      "single_study": 0.9767,
+      "fold0": 0.9792,
+      "fold1": 0.9294,
+      "fold2": 0.8837,
+      "fold3": 0.8858,
+      "fold4": 0.9895,
+      "latency_ms_p50": 4.3,
+      "latency_ms_p95": 19.6
+    },
+    "hydragraph_vector_seed_off": {
+      "all": 0.7219,
+      "multi_study": 0.6775,
+      "single_study": 0.7752,
+      "fold0": 0.875,
+      "fold1": 0.7259,
+      "fold2": 0.612,
+      "fold3": 0.729,
+      "fold4": 0.7017,
+      "latency_ms_p50": 21.4,
+      "latency_ms_p95": 124.2
+    }
+  }
+}

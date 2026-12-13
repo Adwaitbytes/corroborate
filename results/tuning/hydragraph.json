@@ -1,0 +1,173 @@
+{
+  "hydragraph": {
+    "0": {
+      "treatment_threshold": 0.8,
+      "outcome_threshold": 0.4,
+      "max_matches": 8,
+      "max_studies": 1,
+      "synonym_decay": 0.95,
+      "traversal": true,
+      "aggregation": false,
+      "vector_seed": true,
+      "abstention": false
+    },
+    "1": {
+      "treatment_threshold": 0.8,
+      "outcome_threshold": 0.4,
+      "max_matches": 8,
+      "max_studies": 1,
+      "synonym_decay": 0.95,
+      "traversal": true,
+      "aggregation": false,
+      "vector_seed": true,
+      "abstention": false
+    },
+    "2": {
+      "treatment_threshold": 0.8,
+      "outcome_threshold": 0.4,
+      "max_matches": 8,
+      "max_studies": 1,
+      "synonym_decay": 0.95,
+      "traversal": true,
+      "aggregation": false,
+      "vector_seed": true,
+      "abstention": false
+    },
+    "3": {
+      "treatment_threshold": 0.8,
+      "outcome_threshold": 0.4,
+      "max_matches": 8,
+      "max_studies": 1,
+      "synonym_decay": 0.95,
+      "traversal": true,
+      "aggregation": false,
+      "vector_seed": true,
+      "abstention": false
+    },
+    "4": {
+      "treatment_threshold": 0.8,
+      "outcome_threshold": 0.4,
+      "max_matches": 8,
+      "max_studies": 1,
+      "synonym_decay": 0.95,
+      "traversal": true,
+      "aggregation": false,
+      "vector_seed": true,
+      "abstention": false
+    }
+  },
+  "hydragraph_traversal_off": {
+    "0": {
+      "treatment_threshold": 0.8,
+      "outcome_threshold": 0.4,
+      "max_matches": 8,
+      "max_studies": 1,
+      "synonym_decay": 0.95,
+      "traversal": false,
+      "aggregation": false,
+      "vector_seed": true,
+      "abstention": false
+    },
+    "1": {
+      "treatment_threshold": 0.5,
+      "outcome_threshold": 0.4,
+      "max_matches": 8,
+      "max_studies": 1,
+      "synonym_decay": 0.95,
+      "traversal": false,
+      "aggregation": false,
+      "vector_seed": true,
+      "abstention": false
+    },
+    "2": {
+      "treatment_threshold": 0.8,
+      "outcome_threshold": 0.4,
+      "max_matches": 8,
+      "max_studies": 1,
+      "synonym_decay": 0.95,
+      "traversal": false,
+      "aggregation": false,
+      "vector_seed": true,
+      "abstention": false
+    },
+    "3": {
+      "treatment_threshold": 0.8,
+      "outcome_threshold": 0.4,
+      "max_matches": 8,
+      "max_studies": 1,
+      "synonym_decay": 0.95,
+      "traversal": false,
+      "aggregation": false,
+      "vector_seed": true,
+      "abstention": false
+    },
+    "4": {
+      "treatment_threshold": 0.8,
+      "outcome_threshold": 0.4,
+      "max_matches": 8,
+      "max_studies": 1,
+      "synonym_decay": 0.95,
+      "traversal": false,
+      "aggregation": false,
+      "vector_seed": true,
+      "abstention": false
+    }
+  },
+  "hydragraph_vector_seed_off": {
+    "0": {
+      "treatment_threshold": 0.5,
+      "outcome_threshold": 0.4,
+      "max_matches": 16,
+      "max_studies": 8,
+      "synonym_decay": 0.95,
+      "traversal": true,
+      "aggregation": false,
+      "vector_seed": false,
+      "abstention": false
+    },
+    "1": {
+      "treatment_threshold": 0.5,
+      "outcome_threshold": 0.4,
+      "max_matches": 16,
+      "max_studies": 8,
+      "synonym_decay": 0.95,
+      "traversal": true,
+      "aggregation": false,
+      "vector_seed": false,
+      "abstention": false
+    },
+    "2": {
+      "treatment_threshold": 0.5,
+      "outcome_threshold": 0.4,
+      "max_matches": 16,
+      "max_studies": 8,
+      "synonym_decay": 0.95,
+      "traversal": true,
+      "aggregation": false,
+      "vector_seed": false,
+      "abstention": false
+    },
+    "3": {
+      "treatment_threshold": 0.5,
+      "outcome_threshold": 0.4,
+      "max_matches": 16,
+      "max_studies": 8,
+      "synonym_decay": 0.95,
+      "traversal": true,
+      "aggregation": false,
+      "vector_seed": false,
+      "abstention": false
+    },
+    "4": {
+      "treatment_threshold": 0.5,
+      "outcome_threshold": 0.4,
+      "max_matches": 16,
+      "max_studies": 8,
+      "synonym_decay": 0.95,
+      "traversal": true,
+      "aggregation": false,
+      "vector_seed": false,
+      "abstention": false
+    }
+  }
+}
