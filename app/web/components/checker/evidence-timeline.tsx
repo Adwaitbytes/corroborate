@@ -57,7 +57,7 @@ export function EvidenceTimeline({ studies, minYear, maxYear, cutoffYear, onCuto
               aria-label={`${formatStudyDate(study.date)}, study ${study.id}${meta ? `, reports ${meta.label.toLowerCase()}` : ""}${after ? ", after the cutoff" : ""}`}
               className={cn(
                 "absolute top-1/2 grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-card text-foreground shadow-sm transition-[opacity,transform] duration-200 ease-out-quart hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                after && "border-dashed opacity-35",
+                after && "border-dashed text-muted-foreground opacity-60",
                 study.cited && !after && "border-primary/60 text-primary",
               )}
               style={{ left: `${position(year)}%` }}
@@ -87,7 +87,7 @@ export function EvidenceTimeline({ studies, minYear, maxYear, cutoffYear, onCuto
         />
         <div className="mt-2 flex justify-between text-xs text-muted-foreground tabular-nums">
           <span>{minYear}</span>
-          <span>Today</span>
+          <span>{maxYear}</span>
         </div>
       </div>
     </section>

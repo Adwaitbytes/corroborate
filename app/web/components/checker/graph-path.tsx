@@ -61,10 +61,13 @@ export function GraphPath({ studies }: { studies: Study[] }) {
                 <li key={study.id}>
                   <a
                     href={`#study-${study.id}`}
-                    className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 text-[13px] transition-colors duration-150 hover:border-ring/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="flex min-h-9 items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 text-[13px] transition-colors duration-150 hover:border-ring/60 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <span className="font-medium tabular-nums">{yearOf(study.date) ?? "n.d."}</span>
-                    <span className="truncate text-muted-foreground sm:sr-only">Study {study.id}</span>
+                    <span className="truncate text-muted-foreground sm:hidden" aria-hidden>
+                      Study {study.id}
+                    </span>
+                    <span className="sr-only">Study {study.id}</span>
                     <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-foreground">
                       {Icon && <Icon className="size-3.5" aria-hidden />}
                       {meta ? meta.label : "No finding"}

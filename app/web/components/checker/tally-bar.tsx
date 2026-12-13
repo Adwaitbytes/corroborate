@@ -21,15 +21,15 @@ export function TallyBar({ tally }: { tally: CheckResponse["tally"] }) {
       <figcaption id="tally-caption" className="text-sm font-medium">
         How the {tally.studies} {tally.studies === 1 ? "study" : "studies"} point
       </figcaption>
-      <div className="mt-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+      <div className="mt-3 flex h-2 gap-0.5" aria-hidden>
         {rows.map((row) => (
-          <span key={row.key} className={SEGMENT_CLASS[row.key]} style={{ flexGrow: row.count }} />
+          <span key={row.key} className={`rounded-[3px] ${SEGMENT_CLASS[row.key]}`} style={{ flexGrow: row.count }} />
         ))}
       </div>
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-muted-foreground">
         {rows.map(({ key, label, icon: Icon, count }) => (
           <li key={key} className="flex items-center gap-1.5">
-            <span className={`size-2 rounded-full ${SEGMENT_CLASS[key]}`} aria-hidden />
+            <span className={`size-2.5 rounded-[2px] ${SEGMENT_CLASS[key]}`} aria-hidden />
             {Icon && <Icon className="size-3.5" aria-hidden />}
             <span>
               {label} <span className="font-medium text-foreground tabular-nums">{count}</span>

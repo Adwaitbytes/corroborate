@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 sm:gap-6 px-5 sm:px-8">
+      <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-4 sm:gap-6 sm:px-8">
         <Link
           href="/"
           className="flex items-center gap-2 rounded-sm text-[15px] font-semibold tracking-[-0.01em] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

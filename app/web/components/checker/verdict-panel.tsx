@@ -13,17 +13,17 @@ function formatCost(usd: number): string {
   return usd < 0.01 ? `$${usd.toFixed(4)}` : `$${usd.toFixed(3)}`;
 }
 
-export function VerdictPanel({ result, asOfLabel }: { result: CheckResponse; asOfLabel: string }) {
+type Props = { result: CheckResponse; claim: string; asOfLabel: string; edited: boolean };
+
+export function VerdictPanel({ result, claim, asOfLabel, edited }: Props) {
   const meta = ANSWER_META[result.verdict];
   const Icon = meta.icon;
   const facts: [string, string][] = [
-    ["Studies", String(result.tally.studies)],
-    ["Cited by reader", String(result.tally.cited)],
-    ["Evidence", asOfLabel],
-    ["Latency", formatLatency(result.latency_ms)],
-    ["Cost", formatCost(result.cost_usd)],
-    ["Retriever", result.retriever],
+    ["Studies found", String(result.tally.studies)],
+    ["Cited in verdict", String(result.tally.cited)],
+    ["Evidence window", asOfLabel],
   ];
+  const run = `Retriever ${result.retriever}, ${formatLatency(result.latency_ms)}, ${formatCost(result.cost_usd)}`;
 
   if (result.abstained) {
     return (
@@ -31,13 +31,14 @@ export function VerdictPanel({ result, asOfLabel }: { result: CheckResponse; asO
         aria-labelledby="verdict-heading"
         className="rounded-xl border border-caution-border bg-caution-surface p-6 sm:p-7"
       >
+        <ClaimChecked claim={claim} edited={edited} className="border-caution-border/70" />
         <div className="flex items-start gap-4">
           <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-lg border border-caution-border text-caution">
             <CircleSlash className="size-5" aria-hidden />
           </span>
           <div className="min-w-0">
             <p className="text-sm text-caution">No verdict</p>
-            <h2 id="verdict-heading" className="mt-0.5 text-2xl font-semibold tracking-[-0.02em] text-foreground">
+            <h2 id="verdict-heading" className="text-[2rem] leading-tight font-semibold tracking-[-0.025em] text-foreground">
               Insufficient data
             </h2>
             <p className="mt-2 max-w-prose text-[15px] leading-relaxed text-foreground/85">
@@ -48,13 +49,17 @@ export function VerdictPanel({ result, asOfLabel }: { result: CheckResponse; asO
             )}
           </div>
         </div>
-        <Facts facts={facts} className="mt-6 border-caution-border/70" />
+        <Facts facts={facts} run={run} className="mt-6 border-caution-border/70" />
       </section>
     );
   }
 
   return (
-    <section aria-labelledby="verdict-heading" className="rounded-xl border bg-card p-6 shadow-[0_1px_0_rgba(16,24,32,0.04),0_8px_24px_-12px_rgba(16,24,32,0.12)] sm:p-7">
+    <section
+      aria-labelledby="verdict-heading"
+      className="rounded-xl border bg-card p-6 shadow-[0_1px_0_rgba(16,24,32,0.04),0_8px_24px_-12px_rgba(16,24,32,0.12)] sm:p-7 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_-16px_rgba(0,0,0,0.6)]"
+    >
+      <ClaimChecked claim={claim} edited={edited} />
       <div className="flex items-start gap-4">
         <span className="mt-1 grid size-11 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
           <Icon className="size-5" strokeWidth={2.25} aria-hidden />
@@ -70,20 +75,34 @@ export function VerdictPanel({ result, asOfLabel }: { result: CheckResponse; asO
       {result.rationale && (
         <p className="mt-5 max-w-prose font-serif text-[17px] leading-[1.65] text-foreground/90">{result.rationale}</p>
       )}
-      <Facts facts={facts} className="mt-6" />
+      <Facts facts={facts} run={run} className="mt-6" />
     </section>
   );
 }
 
-function Facts({ facts, className }: { facts: [string, string][]; className?: string }) {
+function ClaimChecked({ claim, edited, className }: { claim: string; edited: boolean; className?: string }) {
   return (
-    <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-3 border-t pt-5 sm:grid-cols-3", className)}>
-      {facts.map(([term, value]) => (
-        <div key={term} className="min-w-0">
-          <dt className="text-xs text-muted-foreground">{term}</dt>
-          <dd className="truncate text-sm font-medium tabular-nums">{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className={cn("mb-5 border-b pb-4", className)}>
+      <p className="line-clamp-3 font-serif text-[15px] leading-[1.55] text-muted-foreground">
+        <span className="sr-only">Claim checked: </span>“{claim}”
+      </p>
+      {edited && <p className="mt-1.5 text-xs text-caution">Edited in the box since this check. Check again to update the verdict.</p>}
+    </div>
+  );
+}
+
+function Facts({ facts, run, className }: { facts: [string, string][]; run: string; className?: string }) {
+  return (
+    <div className={cn("border-t pt-5", className)}>
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 min-[420px]:grid-cols-3">
+        {facts.map(([term, value]) => (
+          <div key={term} className="min-w-0">
+            <dt className="text-xs text-muted-foreground">{term}</dt>
+            <dd className="text-[15px] font-medium text-pretty tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-xs text-muted-foreground tabular-nums">{run}</p>
+    </div>
   );
 }

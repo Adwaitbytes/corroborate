@@ -24,7 +24,7 @@ export function NavLinks() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              "rounded-md px-2 py-1.5 text-[13px] whitespace-nowrap text-muted-foreground sm:px-2.5 sm:text-sm transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               active && "bg-secondary text-foreground",
             )}
           >

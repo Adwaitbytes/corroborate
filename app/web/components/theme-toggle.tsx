@@ -14,7 +14,7 @@ export function ThemeToggle() {
       size="icon"
       aria-label={`Switch to ${next} theme`}
       onClick={() => setTheme(next)}
-      className="text-muted-foreground hover:text-foreground"
+      className="size-9 text-muted-foreground hover:text-foreground"
     >
       <Sun className="hidden size-4 dark:block" aria-hidden />
       <Moon className="size-4 dark:hidden" aria-hidden />

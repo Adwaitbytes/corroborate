@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, type CheckResponse, MAX_CLAIM_CHARS, MIN_CLAIM_CHARS, checkClaim } from "@/lib/api";
-import { yearOf } from "@/lib/effects";
+import { formatStudyDate, yearOf } from "@/lib/effects";
 
 // Real questions from the MedEvidence benchmark, so every example has studies behind it.
 const EXAMPLES = [
@@ -24,6 +24,7 @@ const EXAMPLES = [
 
 const CURRENT_YEAR = new Date().getUTCFullYear();
 const CUTOFF_DEBOUNCE_MS = 250;
+const TODAY_LABEL = formatStudyDate(new Date().toISOString().slice(0, 10));
 
 type State =
   | { phase: "idle" }
@@ -95,7 +96,7 @@ export function ClaimChecker() {
 
   const years = (fullResult?.studies ?? []).map((s) => yearOf(s.date)).filter((y): y is number => y !== null);
   const minYear = years.length > 0 ? Math.min(...years) - 1 : CURRENT_YEAR - 30;
-  const asOfLabel = cutoff === null ? "All dates" : `To end of ${cutoff}`;
+  const asOfLabel = cutoff === null ? `All studies to ${TODAY_LABEL}` : `Studies to 31 Dec ${cutoff}`;
 
   return (
     <div className="space-y-10">
@@ -117,16 +118,16 @@ export function ClaimChecker() {
               }
             }}
             placeholder="Is the rate of lymphocyst formation higher, lower or the same with retroperitoneal drainage vs no drainage?"
-            className="min-h-28 resize-none border-0 bg-transparent px-4 pt-3.5 font-serif text-[18px] leading-[1.55] shadow-none placeholder:text-muted-foreground/70 focus-visible:ring-0 sm:px-5 sm:pt-4 md:text-[18px] dark:bg-transparent"
+            className="min-h-28 resize-none border-0 bg-transparent px-4 pt-3.5 font-serif text-[18px] leading-[1.55] shadow-none placeholder:text-muted-foreground/80 focus-visible:ring-0 sm:px-5 sm:pt-4 md:text-[18px] dark:bg-transparent"
           />
           <div className="flex items-center justify-between gap-3 border-t border-border/70 px-3 py-2 sm:px-4">
             <p id={hintId} className="text-xs text-muted-foreground">
               Name an intervention, a comparator and an outcome.
             </p>
-            <span className="ml-auto hidden text-xs text-muted-foreground/80 tabular-nums sm:inline" aria-hidden>
+            <span className="ml-auto hidden text-xs text-muted-foreground tabular-nums sm:inline" aria-hidden>
               {draft.length}/{MAX_CLAIM_CHARS}
             </span>
-            <Button type="submit" disabled={claimTooShort || busy} className="h-8 px-3">
+            <Button type="submit" disabled={claimTooShort || busy} className="h-9 px-3 sm:h-8">
               {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
               Check claim
               {!busy && (
@@ -171,7 +172,7 @@ export function ClaimChecker() {
         {shown && activeClaim && (
           <div className={busy ? "pointer-events-none opacity-60 transition-opacity duration-200" : "transition-opacity duration-200"}>
             <div className="space-y-6">
-              <VerdictPanel result={shown} asOfLabel={asOfLabel} />
+              <VerdictPanel result={shown} claim={activeClaim} asOfLabel={asOfLabel} edited={draft.trim() !== activeClaim} />
               <TallyBar tally={shown.tally} />
               {fullResult && fullResult.studies.length > 0 && (
                 <EvidenceTimeline
