@@ -158,3 +158,30 @@ def test_latency_log_is_thread_safe(tmp_path: Path) -> None:
 
     with ThreadPoolExecutor(max_workers=16) as pool:
         assert all(v is not None for v in pool.map(touch, range(600)))
+
+
+def test_prediction_reader_returns_prediction_and_ignores_gold_fields(tmp_path: Path) -> None:
+    from bench.reader import PredictionReader
+    from bench.types import Prediction
+
+    llm = CachedLLM(tmp_path / "llm.sqlite", ScriptedBackend(GOOD))
+    reader = PredictionReader(
+        Reader(llm, prompt(), LatencyLog(tmp_path / "lat.sqlite"), model="claude-sonnet-5-5")
+    )
+    claim = make_question("claim-1", answer="insufficient data", relevant=(), review_id="")
+    prediction = reader.read(claim, retrieval())
+    assert isinstance(prediction, Prediction)
+    assert (prediction.question_id, prediction.arm, prediction.run) == ("claim-1", "hydragraph", 1)
+    assert prediction.label == "lower"
+    assert prediction.retrieved_study_ids == ("s1",)
+    assert prediction.latency_ms >= 5.0
+    other = reader.read(claim, retrieval(), arm="bm25", run=2)
+    assert (other.arm, other.run) == ("bm25", 2)
+
+
+def test_build_reader_is_a_zero_argument_factory(tmp_path: Path) -> None:
+    from bench.reader import build_reader
+
+    reader = build_reader(offline=True, cache_dir=tmp_path)
+    with pytest.raises(LookupError):
+        reader.read(make_question(), retrieval())

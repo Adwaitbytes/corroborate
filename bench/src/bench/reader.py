@@ -8,11 +8,24 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, cast
 
+from dotenv import load_dotenv
+
+from bench.config import (
+    CACHE_DIR,
+    ENV_PATH,
+    FIRST_RUN,
+    LATENCY_LOG_PATH,
+    LLM_CACHE_PATH,
+    PRIMARY_SYSTEM,
+    READER_MAX_TOKENS,
+    READER_MODEL,
+    READER_PROMPT_PATH,
+)
 from bench.dataset import ANSWERS, Answer, Question
 from bench.latency_log import LatencyLog
-from bench.llm_cache import LLMBackend, LLMRequest
+from bench.llm_cache import AnthropicBackend, CachedLLM, LLMBackend, LLMRequest, LLMResponse
 from bench.pricing import cost_usd
-from bench.types import Evidence, Retrieval
+from bench.types import Evidence, Prediction, Retrieval
 
 LatencySource = Literal["live", "recorded", "missing"]
 FALLBACK_LABEL: Answer = "insufficient data"
@@ -190,3 +203,74 @@ class Reader:
             cached=cached,
             latency_source=latency_source,
         )
+
+
+def to_prediction(
+    question: Question, retrieval: Retrieval, result: ReaderResult, *, arm: str, run: int
+) -> Prediction:
+    return Prediction(
+        question_id=question.question_id,
+        arm=arm,
+        run=run,
+        label=result.answer.label,
+        cited_study_ids=result.answer.cited_study_ids,
+        rationale=result.answer.rationale,
+        input_tokens=result.input_tokens,
+        output_tokens=result.output_tokens,
+        cost_usd=result.cost_usd + retrieval.extra_cost_usd,
+        latency_ms=retrieval.latency_ms + result.latency_ms,
+        parse_ok=result.answer.parse_ok,
+        retrieved_study_ids=tuple(dict.fromkeys(e.chunk.study_id for e in retrieval.evidence)),
+    )
+
+
+class PredictionReader:
+    """The reader as the product API consumes it: one call in, one `Prediction` out.
+
+    The default run is the first scored run, so a parity replay of `results/<arm>/run1.jsonl`
+    hits the same cached responses.
+    """
+
+    def __init__(self, reader: Reader) -> None:
+        self._reader = reader
+
+    def read(
+        self,
+        question: Question,
+        retrieval: Retrieval,
+        *,
+        arm: str = PRIMARY_SYSTEM,
+        run: int = FIRST_RUN,
+    ) -> Prediction:
+        result = self._reader.read(question, retrieval, run)
+        return to_prediction(question, retrieval, result, arm=arm, run=run)
+
+
+class OfflineBackend:
+    def complete(self, request: LLMRequest) -> LLMResponse:
+        raise LookupError("offline mode: no backend calls allowed")
+
+
+def make_backend(*, offline: bool) -> LLMBackend:
+    if offline:
+        return OfflineBackend()
+    # The key stays in the environment; it is loaded from .env and never logged.
+    load_dotenv(ENV_PATH)
+    return AnthropicBackend()
+
+
+def build_frozen_reader(*, offline: bool = False, cache_dir: Path = CACHE_DIR) -> Reader:
+    """The reader every arm shares: frozen prompt, reader model, and the on-disk caches."""
+    llm = CachedLLM(cache_dir / LLM_CACHE_PATH.name, make_backend(offline=offline), offline=offline)
+    return Reader(
+        llm,
+        ReaderPrompt.load(READER_PROMPT_PATH),
+        LatencyLog(cache_dir / LATENCY_LOG_PATH.name),
+        model=READER_MODEL,
+        max_tokens=READER_MAX_TOKENS,
+    )
+
+
+def build_reader(*, offline: bool = False, cache_dir: Path = CACHE_DIR) -> PredictionReader:
+    """Zero-argument factory for the product API (`bench.reader:build_reader`)."""
+    return PredictionReader(build_frozen_reader(offline=offline, cache_dir=cache_dir))

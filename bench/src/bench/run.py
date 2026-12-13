@@ -12,20 +12,13 @@ from typing import cast
 
 from bench.components import Workbench
 from bench.config import (
-    ENV_PATH,
     EVIDENCE_BUDGET_WORDS,
-    LATENCY_LOG_PATH,
-    LLM_CACHE_PATH,
-    READER_MAX_TOKENS,
-    READER_MODEL,
-    READER_PROMPT_PATH,
+    FIRST_RUN,
     RESULTS_DIR,
     TUNING_DIR,
 )
 from bench.dataset import Question, fold_of
-from bench.latency_log import LatencyLog
-from bench.llm_cache import AnthropicBackend, CachedLLM, LLMBackend, LLMRequest, LLMResponse
-from bench.reader import Reader, ReaderPrompt
+from bench.reader import Reader, build_frozen_reader, to_prediction
 from bench.records import PredictionRecord, write_records
 from bench.retrievers import (
     BM25Retriever,
@@ -36,7 +29,7 @@ from bench.retrievers import (
     RerankRetriever,
 )
 from bench.tuning import load_hybrid_configs, load_rerank_configs
-from bench.types import Prediction, Retrieval, Retriever
+from bench.types import Retrieval, Retriever
 
 ARMS: dict[str, Callable[[Workbench, Path], Retriever]] = {
     "closed_book": lambda bench, tuning: ClosedBookRetriever(),
@@ -56,20 +49,11 @@ ARMS: dict[str, Callable[[Workbench, Path], Retriever]] = {
 }
 
 
-class OfflineBackend:
-    def complete(self, request: LLMRequest) -> LLMResponse:
-        raise LookupError("offline mode: no backend calls allowed")
-
-
 def select_questions(
     questions: Sequence[Question], *, fold: int | None, limit: int | None
 ) -> list[Question]:
     picked = [q for q in questions if fold is None or fold_of(q.review_id) == fold]
     return picked if limit is None else picked[:limit]
-
-
-def _unique(ids: Sequence[str]) -> tuple[str, ...]:
-    return tuple(dict.fromkeys(ids))
 
 
 def run_arm(
@@ -88,20 +72,7 @@ def run_arm(
     def answer(job: tuple[int, Question, Retrieval]) -> PredictionRecord:
         run, question, retrieval = job
         result = reader.read(question, retrieval, run)
-        prediction = Prediction(
-            question_id=question.question_id,
-            arm=retriever.name,
-            run=run,
-            label=result.answer.label,
-            cited_study_ids=result.answer.cited_study_ids,
-            rationale=result.answer.rationale,
-            input_tokens=result.input_tokens,
-            output_tokens=result.output_tokens,
-            cost_usd=result.cost_usd + retrieval.extra_cost_usd,
-            latency_ms=retrieval.latency_ms + result.latency_ms,
-            parse_ok=result.answer.parse_ok,
-            retrieved_study_ids=_unique([e.chunk.study_id for e in retrieval.evidence]),
-        )
+        prediction = to_prediction(question, retrieval, result, arm=retriever.name, run=run)
         return PredictionRecord(
             prediction=prediction,
             retrieval_latency_ms=retrieval.latency_ms,
@@ -115,22 +86,12 @@ def run_arm(
     return {run: [r for r in records if r.prediction.run == run] for run in runs}
 
 
-def _backend(offline: bool) -> LLMBackend:
-    if offline:
-        return OfflineBackend()
-    # Imported lazily so offline replays need neither python-dotenv nor a key on disk.
-    from dotenv import load_dotenv
-
-    load_dotenv(ENV_PATH)
-    return AnthropicBackend()
-
-
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--arm", required=True, choices=sorted(ARMS))
-    parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument("--runs", type=int, default=3, help="number of runs, written as run1..runN")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--fold", type=int, default=None)
     parser.add_argument(
@@ -151,19 +112,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         fold=cast(int | None, args.fold),
         limit=cast(int | None, args.limit),
     )
-    llm = CachedLLM(LLM_CACHE_PATH, _backend(offline), offline=offline)
-    reader = Reader(
-        llm,
-        ReaderPrompt.load(READER_PROMPT_PATH),
-        LatencyLog(LATENCY_LOG_PATH),
-        model=READER_MODEL,
-        max_tokens=READER_MAX_TOKENS,
-    )
+    reader = build_frozen_reader(offline=offline)
     results = run_arm(
         retriever,
         reader,
         questions,
-        runs=range(cast(int, args.runs)),
+        runs=range(FIRST_RUN, FIRST_RUN + cast(int, args.runs)),
         budget=EVIDENCE_BUDGET_WORDS,
         concurrency=cast(int, args.concurrency),
     )

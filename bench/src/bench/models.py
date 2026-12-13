@@ -46,10 +46,22 @@ class SentenceTransformerEncoder:
         )
 
 
+# fp16 at 512 tokens (the model card's setting) runs about 8x faster on MPS than fp32 at 1024,
+# which keeps reranking the whole benchmark within minutes; passages longer than that are
+# truncated by the tokenizer.
+RERANKER_MAX_LENGTH = 512
+
+
 class CrossEncoderScorer:
     def __init__(self, model_name: str = RERANKER_MODEL, *, batch_size: int = 16) -> None:
-        self.name = model_name
-        self._model = CrossEncoder(model_name, device=best_device(), max_length=1024)
+        # The name keys the score cache, so it records every setting that changes scores.
+        self.name = f"{model_name}@fp16-{RERANKER_MAX_LENGTH}"
+        self._model = CrossEncoder(
+            model_name,
+            device=best_device(),
+            max_length=RERANKER_MAX_LENGTH,
+            model_kwargs={"torch_dtype": torch.float16},
+        )
         self._batch_size = batch_size
 
     def score(self, query: str, documents: Sequence[str]) -> list[float]:

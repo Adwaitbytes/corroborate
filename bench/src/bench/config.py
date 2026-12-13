@@ -21,4 +21,6 @@ READER_MODEL = "claude-sonnet-5-5"
 # max_tokens, so the ceiling is generous to avoid truncated JSON.
 READER_MAX_TOKENS = 16_000
 PRIMARY_BASELINE = "hybrid_rerank"
-PRIMARY_SYSTEM = "hydra_selfgraph"
+PRIMARY_SYSTEM = "hydragraph"
+# Scored runs are numbered from 1; the product parity check reads results/hydragraph/run1.jsonl.
+FIRST_RUN = 1

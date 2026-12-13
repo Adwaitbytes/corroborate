@@ -1,7 +1,7 @@
 """Score every arm in `results/` and write `results/RESULTS.md` and `results/summary.json`.
 
 Statistics follow PREREGISTRATION.md: mean ± sample sd over reader runs; against the primary
-baseline, an exact McNemar test on run 0 and a paired bootstrap CI that resamples Cochrane
+baseline, an exact McNemar test on the first run and a paired bootstrap CI that resamples Cochrane
 reviews; Holm correction across the secondary family.
 """
 
@@ -298,7 +298,7 @@ def render_markdown(summary: Summary) -> str:
         )
     lines += [
         "",
-        f"## Comparisons against `{summary.baseline}` (run 0)",
+        f"## Comparisons against `{summary.baseline}` (first run)",
         "",
         f"Exact McNemar (two-sided); 95% CI from a paired bootstrap resampling Cochrane reviews "
         f"({summary.resamples} resamples). Holm correction across the secondary family. "

@@ -22,7 +22,8 @@ from bench.types import Evidence
 # Grid order matters: ties go to the earliest entry, so the conventional defaults come first.
 DENSE_WEIGHTS = (0.5, 0.25, 0.75)
 CANDIDATE_DEPTHS = (50, 20, 100)
-RERANK_DEPTHS = (50, 20, 100)
+# 50 is the planned depth; deeper reranking is out of compute budget on a laptop GPU.
+RERANK_DEPTHS = (50, 20, 30)
 HYBRID_GRID: tuple[HybridConfig, ...] = tuple(
     HybridConfig(dense_weight=w, depth=d) for w, d in product(DENSE_WEIGHTS, CANDIDATE_DEPTHS)
 )
