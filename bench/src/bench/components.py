@@ -6,7 +6,13 @@ from pathlib import Path
 from bench.config import CACHE_DIR, DATA_PATH
 from bench.corpus import Corpus, build_corpus
 from bench.dataset import MedEvidence, load_medevidence
-from bench.ranking import BM25Index, CachedPairScorer, DenseIndex, load_or_build_doc_embeddings
+from bench.ranking import (
+    BM25Index,
+    CachedPairScorer,
+    DenseIndex,
+    PairScorer,
+    load_or_build_doc_embeddings,
+)
 
 
 class Workbench:
@@ -36,7 +42,13 @@ class Workbench:
         return DenseIndex(embeddings, encoder)
 
     @cached_property
-    def reranker(self) -> CachedPairScorer:
+    def reranker(self) -> PairScorer:
+        """Uncached, so scored runs measure real reranking latency."""
         from bench.models import CrossEncoderScorer
 
-        return CachedPairScorer(CrossEncoderScorer(), self._cache_dir / "rerank_scores.sqlite")
+        return CrossEncoderScorer()
+
+    @cached_property
+    def cached_reranker(self) -> CachedPairScorer:
+        """For tuning, which scores each (question, passage) pair under many configurations."""
+        return CachedPairScorer(self.reranker, self._cache_dir / "rerank_scores.sqlite")

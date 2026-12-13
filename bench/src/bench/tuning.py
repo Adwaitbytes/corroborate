@@ -141,7 +141,11 @@ def main() -> None:
 
     def rerank_recall(config: RerankConfig, question: Question) -> float:
         retriever = RerankRetriever(
-            corpus, bench.bm25, bench.dense, bench.reranker, dict.fromkeys(range(NUM_FOLDS), config)
+            corpus,
+            bench.bm25,
+            bench.dense,
+            bench.cached_reranker,
+            dict.fromkeys(range(NUM_FOLDS), config),
         )
         evidence = retriever.retrieve(question, EVIDENCE_BUDGET_WORDS).evidence
         return study_recall(evidence, question.relevant_study_ids)
