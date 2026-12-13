@@ -19,19 +19,25 @@ SYNONYM_BATCH = 500
 
 
 def hydra_uri() -> str:
-    return os.environ.get(
-        "HYDRA_BOLT_URI",
-        f"bolt://127.0.0.1:{os.environ.get('HYDRA_BOLT_PORT', '7687')}",
+    """HYDRADB_URL is the deploy contract (Fly secret); HYDRA_BOLT_PORT only moves the local compose port."""
+    port = os.environ.get("HYDRA_BOLT_PORT", "7687")
+    return os.environ.get("HYDRADB_URL", f"bolt://127.0.0.1:{port}")
+
+
+def hydra_token() -> str:
+    token = os.environ.get("HYDRADB_TOKEN")
+    if token:
+        return token
+    if HYDRA_TOKEN_FILE.is_file():
+        return HYDRA_TOKEN_FILE.read_text(encoding="utf-8").strip()
+    raise RuntimeError(
+        "set HYDRADB_TOKEN or run `make hydra-up` to create infra/.hydradb/auth-token"
     )
 
 
 def open_graph(store: StoreKind, *, namespace: str = NAMESPACE) -> SyncSelfGraph:
     if store == "hydradb":
-        token = (
-            os.environ.get("HYDRA_TOKEN")
-            or HYDRA_TOKEN_FILE.read_text(encoding="utf-8").strip()
-        )
-        backend = HydraDBStore(hydra_uri(), auth=("neo4j", token))
+        backend = HydraDBStore(hydra_uri(), auth=("neo4j", hydra_token()))
     else:
         backend = SQLiteStore(":memory:")
     # Synonymy is modelled as SAME_AS edges, so SelfGraph's name-based merging stays off ("exact").

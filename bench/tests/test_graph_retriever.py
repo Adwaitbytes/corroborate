@@ -170,7 +170,17 @@ def test_intersection_finds_both_studies_and_orients_directions(
     assert aggregate.startswith("Graph aggregate: 2 studies")
     # Study 222 said "no drainage is higher", which oriented to the question is "drainage is lower".
     assert "1 lower (significant)" in aggregate and "1 no difference" in aggregate
-    assert result.evidence[0].path[0].startswith("Intervention:")
+    paths = {e.chunk.study_id: e.path for e in result.evidence}
+    assert paths["111"] == (
+        "intervention:drains",
+        "comparator:no drains",
+        "outcome:lymphocyst formation",
+        "study:111 (2007)",
+        "finding:no difference",
+    )
+    # Study 222 reported the arms the other way round; the path is oriented to the question.
+    assert paths["222"][:2] == ("intervention:drainage", "comparator:no drainage")
+    assert paths["222"][-1] == "finding:lower (significant)"
     assert not any(n.startswith("Abstention") for n in result.notes)
 
 

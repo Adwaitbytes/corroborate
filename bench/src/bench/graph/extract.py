@@ -89,7 +89,11 @@ def _parse_json(text: str) -> JsonObject | None:
     body = stripped[start : end + 1]
     # Haiku sometimes closes the last flat object with one brace too many ('}}]}' or a final '}}'). Our schema
     # never nests objects inside array items, so these repairs cannot change a well-formed answer.
-    candidates = (body, body.replace("}}]", "}]"), body[:-1] + "]}" if body.endswith("}}") else body)
+    candidates = (
+        body,
+        body.replace("}}]", "}]"),
+        body[:-1] + "]}" if body.endswith("}}") else body,
+    )
     for candidate in candidates:
         try:
             value: object = json.loads(candidate)

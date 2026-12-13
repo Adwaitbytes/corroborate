@@ -73,6 +73,11 @@ NEGATION_PENALTY = 0.5
 _FLIP = {"higher": "lower", "lower": "higher"}
 
 
+def _ui_direction(direction: str) -> str:
+    """Extraction says "unclear"; the reader and UI use the benchmark's label "uncertain effect"."""
+    return "uncertain effect" if direction == "unclear" else direction
+
+
 @dataclass(frozen=True)
 class GraphConfig:
     """Thresholds are tuned only on study-level retrieval recall over training folds (bench.graph.recall)."""
@@ -339,23 +344,30 @@ class HydraGraphRetriever:
         return self._study_cache[key]
 
     def _path(self, hit: _Hit, study: Entity | None) -> tuple[str, ...]:
+        """Path as "kind:label" steps (the product UI contract), oriented to the question's arms.
+
+        The graph walk is Intervention <-[INTERVENTION]- Finding -[COMPARED_WITH]-> Comparator, Finding -[ON]->
+        Outcome, Study -[REPORTS]-> Finding. A finding reported the other way round is shown swapped with its
+        direction flipped, so "higher" always means the question's intervention is higher.
+        """
         props = hit.finding.properties
+        a, b = str(props.get("intervention", "")), str(props.get("comparator", ""))
+        direction = _ui_direction(str(props.get("direction", "unclear")))
+        if hit.forward is False:
+            a, b = b, a
+            direction = _FLIP.get(direction, direction)
+        significant = props.get("significant")
+        if direction in _FLIP and isinstance(significant, bool):
+            direction += " (significant)" if significant else " (not significant)"
         year = str(props.get("date", ""))[:4]
-        study_part = (
-            f"Study:{study.name if study else props.get('study_id', '?')} ({year})"
+        study_id = study.name if study else str(props.get("study_id", "?"))
+        return (
+            f"intervention:{a}",
+            f"comparator:{b}",
+            f"outcome:{props.get('outcome', '')}",
+            f"study:{study_id} ({year})",
+            f"finding:{direction}",
         )
-        steps = [
-            (
-                f"Intervention:{props.get('intervention', '')} -[{COMPARED_WITH}]-> Comparator:{props.get('comparator', '')}"
-                f" -[{ON}]-> Outcome:{props.get('outcome', '')} <-[{REPORTS}]- {study_part}"
-            )
-        ]
-        for role, match in sorted(hit.matched.items()):
-            synonym = f" via SAME_AS {match.via}" if match.via else ""
-            steps.append(
-                f"question {role} ~ {match.entity_id} ({match.score:.2f}){synonym}"
-            )
-        return tuple(steps)
 
     def _aggregate(
         self, parsed: ParsedQuestion, exact: list[_Hit], as_of: str | None
@@ -454,7 +466,8 @@ class HydraGraphRetriever:
             seen.add(chunk.chunk_id)
             used += chunk.n_tokens
             if chunk.study_id not in {s for s, _, _ in studies}:
-                studies.append((chunk.study_id, hit.score(), path[:1]))
+                # Only the study step: the UI tallies "finding:" steps, and an adjacent chunk reports no finding.
+                studies.append((chunk.study_id, hit.score(), path[3:4]))
         for study_id, score, path in studies:
             for chunk in self._chunks_by_study.get(study_id, []):
                 if chunk.chunk_id in seen or used + chunk.n_tokens > budget:
@@ -463,7 +476,7 @@ class HydraGraphRetriever:
                     Evidence(
                         chunk=chunk,
                         score=score * 0.5,
-                        path=(*path, "same study, adjacent chunk"),
+                        path=path,
                     )
                 )
                 seen.add(chunk.chunk_id)
@@ -479,3 +492,11 @@ def configs_for_ablations(base: GraphConfig) -> dict[str, GraphConfig]:
         "vector_seed_off": replace(base, vector_seed=False),
         "abstention_off": replace(base, abstention=False),
     }
+
+
+def build_retriever() -> HydraGraphRetriever:
+    """Zero-arg factory for the product service: reads HYDRADB_URL and HYDRADB_TOKEN, returns "hydragraph"."""
+    # Imported here because bench.graph.load builds retrievers from this module.
+    from bench.graph.load import make_retriever
+
+    return make_retriever("hydradb")
