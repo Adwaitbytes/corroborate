@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sqlite3
+import threading
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Protocol
@@ -47,10 +48,16 @@ class CachedLLM:
         self._db.commit()
         self._backend = backend
         self._offline = offline
+        # One connection is shared by the runner's reader threads; the lock covers database
+        # access only, so backend calls still run concurrently.
+        self._lock = threading.Lock()
 
     def complete(self, request: LLMRequest) -> LLMResponse:
         key = request.key()
-        row = self._db.execute("SELECT response FROM responses WHERE key = ?", (key,)).fetchone()
+        with self._lock:
+            row = self._db.execute(
+                "SELECT response FROM responses WHERE key = ?", (key,)
+            ).fetchone()
         if row is not None:
             stored = json.loads(row[0])
             return LLMResponse(**stored, cached=True)
@@ -58,11 +65,12 @@ class CachedLLM:
             raise LookupError(f"cache miss in offline mode for request {key[:12]}")
         response = self._backend.complete(request)
         payload = {k: v for k, v in asdict(response).items() if k != "cached"}
-        self._db.execute(
-            "INSERT OR REPLACE INTO responses VALUES (?, ?, ?)",
-            (key, json.dumps(asdict(request)), json.dumps(payload)),
-        )
-        self._db.commit()
+        with self._lock:
+            self._db.execute(
+                "INSERT OR REPLACE INTO responses VALUES (?, ?, ?)",
+                (key, json.dumps(asdict(request)), json.dumps(payload)),
+            )
+            self._db.commit()
         return replace(response, cached=False)
 
 

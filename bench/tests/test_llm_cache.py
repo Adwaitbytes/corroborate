@@ -48,3 +48,16 @@ def test_offline_mode_fails_loudly_on_cache_miss(tmp_path: Path) -> None:
     llm = CachedLLM(tmp_path / "cache.sqlite", FakeBackend(), offline=True)
     with pytest.raises(LookupError):
         llm.complete(make_request())
+
+
+def test_concurrent_calls_from_threads_are_safe(tmp_path: Path) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    llm = CachedLLM(tmp_path / "cache.sqlite", FakeBackend())
+
+    def call(i: int) -> LLMResponse:
+        return llm.complete(make_request(f"p{i % 50}"))
+
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        results = list(pool.map(call, range(800)))
+    assert len(results) == 800

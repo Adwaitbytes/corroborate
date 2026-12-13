@@ -1,0 +1,61 @@
+{
+  "arm": "hybrid_rerank",
+  "objective": "mean study-level recall of relevant_study_ids in packed evidence, other four folds",
+  "folds": {
+    "0": {
+      "config": {
+        "hybrid": {
+          "dense_weight": 0.75,
+          "depth": 50
+        },
+        "rerank_depth": 50
+      },
+      "train_recall": 0.9429839968774395,
+      "n_train": 244
+    },
+    "1": {
+      "config": {
+        "hybrid": {
+          "dense_weight": 0.75,
+          "depth": 50
+        },
+        "rerank_depth": 50
+      },
+      "train_recall": 0.9522186147186147,
+      "n_train": 220
+    },
+    "2": {
+      "config": {
+        "hybrid": {
+          "dense_weight": 0.75,
+          "depth": 50
+        },
+        "rerank_depth": 50
+      },
+      "train_recall": 0.9592827004219409,
+      "n_train": 237
+    },
+    "3": {
+      "config": {
+        "hybrid": {
+          "dense_weight": 0.75,
+          "depth": 50
+        },
+        "rerank_depth": 20
+      },
+      "train_recall": 0.9534970826275173,
+      "n_train": 230
+    },
+    "4": {
+      "config": {
+        "hybrid": {
+          "dense_weight": 0.75,
+          "depth": 20
+        },
+        "rerank_depth": 30
+      },
+      "train_recall": 0.9411614401858304,
+      "n_train": 205
+    }
+  }
+}

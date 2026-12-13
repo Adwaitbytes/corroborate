@@ -9,8 +9,12 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.20.0",
+    "bm25s>=0.3.17",
     "numpy>=2.5.5",
+    "python-dotenv>=1.2.4",
     "scipy>=1.18.1",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.15.0",
 ]
 
 [build-system]
@@ -22,4 +26,19 @@ dev = [
     "pyright>=1.1.414",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
+    "scipy-stubs>=1.18.1.1",
 ]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501"]  # the formatter owns line length
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
