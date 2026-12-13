@@ -20,7 +20,7 @@ Render works the same way: a private service for HydraDB with a disk, and a web 
 
 | Item | Where it goes |
 |---|---|
-| Fly.io account and `fly auth login` (a card is required for volumes) | local CLI |
+| Fly.io account and `fly auth login` (with billing set up) | local CLI |
 | Vercel account linked to `Adwaitbytes/corroborate` | Vercel dashboard |
 | `ANTHROPIC_API_KEY` for the reader. Use a dedicated key with a spend limit. | `fly secrets set` on `corroborate-api` only |
 | Final web origin, e.g. `https://corroborate.vercel.app` or a custom domain | `CORROBORATE_WEB_ORIGINS` in `app/api/fly.toml` |
