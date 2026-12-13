@@ -1,0 +1,8 @@
+$ git rev-parse --short HEAD -> 74cf99e; store: hydradb 0.5.0
+tests/test_seed_index.py:179: 
+tests/helpers.py:103: in run
+E       AssertionError: assert 5 == 1
+E        +  where 5 = len(['Entity', 'Entity', 'Entity', 'Entity', 'Entity'])
+tests/test_seed_index.py:177: AssertionError
+FAILED tests/test_seed_index.py::test_seed_index_serves_as_of_and_known_at_reads
+1 failed in 0.42s

@@ -1,0 +1,1 @@
+selfgraph.errors.StoreError: HydraDB query failed: {neo4j_code: Neo.ClientError.Transaction.Terminated} {message: cypher_metadata_hydration exceeded query timeout after 30051 ms; limit is 29999 ms} {gql_status: 50N42} {gql_status_description: error: general processing exception - unexpected error. cypher_metadata_hydration exceeded query timeout after 30051 ms; limit is 29999 ms}

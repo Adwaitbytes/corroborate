@@ -1,0 +1,8 @@
+ FAIL  test/e2e.test.ts [ test/e2e.test.ts ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/code.test.ts > code: kuzu > skips or notices bad files with reasons
+ FAIL  test/codeResolve.test.ts > code call resolution in scope > re-resolves callers when a callee changes and retires their edges when it is deleted
+ FAIL  test/install.test.ts > writes an absolute embedded store path into a global config
+ FAIL  test/pgHydradbStore.test.ts > a host that accepts the connection but never answers fails initialize at the connect timeout
+ Test Files  5 failed | 138 passed | 6 skipped (149)
+      Tests  4 failed | 2254 passed | 110 skipped (2368)
