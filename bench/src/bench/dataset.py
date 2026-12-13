@@ -63,7 +63,7 @@ def fold_of(review_id: str) -> int:
 def _parse_answer(raw: str) -> Answer:
     if raw not in ANSWERS:
         raise ValueError(f"unknown answer label: {raw!r}")
-    return cast(Answer, raw)
+    return raw
 
 
 def load_medevidence(path: Path, *, expected_sha256: str = FILE_SHA256) -> MedEvidence:
