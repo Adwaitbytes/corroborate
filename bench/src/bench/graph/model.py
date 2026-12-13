@@ -8,7 +8,13 @@ from typing import Literal, cast
 Direction = Literal["higher", "lower", "no difference", "unclear"]
 DIRECTIONS: tuple[Direction, ...] = ("higher", "lower", "no difference", "unclear")
 EntityKind = Literal["intervention", "outcome", "population", "condition", "other"]
-ENTITY_KINDS: tuple[EntityKind, ...] = ("intervention", "outcome", "population", "condition", "other")
+ENTITY_KINDS: tuple[EntityKind, ...] = (
+    "intervention",
+    "outcome",
+    "population",
+    "condition",
+    "other",
+)
 
 JsonObject = dict[str, object]
 
@@ -92,21 +98,31 @@ def finding_from_json(obj: JsonObject) -> Finding:
 def _objects(value: object) -> list[JsonObject]:
     if not isinstance(value, list):
         return []
-    return [cast(JsonObject, item) for item in cast(list[object], value) if isinstance(item, dict)]
+    return [
+        cast(JsonObject, item)
+        for item in cast(list[object], value)
+        if isinstance(item, dict)
+    ]
 
 
 def extraction_from_json(obj: JsonObject) -> ChunkExtraction:
     mentions: list[Mention] = []
     for item in _objects(obj.get("mentions")):
         kind = _str(item, "kind")
-        mentions.append(Mention(_str(item, "name"), cast(EntityKind, kind if kind in ENTITY_KINDS else "other")))
+        mentions.append(
+            Mention(
+                _str(item, "name"),
+                cast(EntityKind, kind if kind in ENTITY_KINDS else "other"),
+            )
+        )
     return ChunkExtraction(
         chunk_id=_str(obj, "chunk_id"),
         study_id=_str(obj, "study_id"),
         findings=tuple(finding_from_json(f) for f in _objects(obj.get("findings"))),
         mentions=tuple(mentions),
         triples=tuple(
-            Triple(_str(t, "subject"), _str(t, "relation"), _str(t, "object")) for t in _objects(obj.get("triples"))
+            Triple(_str(t, "subject"), _str(t, "relation"), _str(t, "object"))
+            for t in _objects(obj.get("triples"))
         ),
         dropped_quotes=_opt_int(obj.get("dropped_quotes")) or 0,
         parse_ok=obj.get("parse_ok") is True,
@@ -119,9 +135,16 @@ def write_extractions(path: Path, extractions: list[ChunkExtraction]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as handle:
         for extraction in extractions:
-            handle.write(json.dumps(asdict(extraction), ensure_ascii=False, sort_keys=True) + "\n")
+            handle.write(
+                json.dumps(asdict(extraction), ensure_ascii=False, sort_keys=True)
+                + "\n"
+            )
 
 
 def read_extractions(path: Path) -> list[ChunkExtraction]:
     with path.open(encoding="utf-8") as handle:
-        return [extraction_from_json(cast(JsonObject, json.loads(line))) for line in handle if line.strip()]
+        return [
+            extraction_from_json(cast(JsonObject, json.loads(line)))
+            for line in handle
+            if line.strip()
+        ]

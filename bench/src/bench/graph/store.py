@@ -1,0 +1,96 @@
+"""Opens the same SelfGraph API over HydraDB or an in-memory store, and bulk-loads GraphFacts into it."""
+
+import os
+import sys
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Literal
+
+from selfgraph import HydraDBStore, SQLiteStore, SyncSelfGraph
+from selfgraph.errors import SelfGraphError
+
+from bench.graph.build import GraphFacts
+from bench.graph.paths import HYDRA_TOKEN_FILE
+
+StoreKind = Literal["hydradb", "memory"]
+NAMESPACE = "medevidence-v1"
+SYNONYM_BATCH = 500
+
+
+def hydra_uri() -> str:
+    return os.environ.get(
+        "HYDRA_BOLT_URI",
+        f"bolt://127.0.0.1:{os.environ.get('HYDRA_BOLT_PORT', '7687')}",
+    )
+
+
+def open_graph(store: StoreKind, *, namespace: str = NAMESPACE) -> SyncSelfGraph:
+    if store == "hydradb":
+        token = (
+            os.environ.get("HYDRA_TOKEN")
+            or HYDRA_TOKEN_FILE.read_text(encoding="utf-8").strip()
+        )
+        backend = HydraDBStore(hydra_uri(), auth=("neo4j", token))
+    else:
+        backend = SQLiteStore(":memory:")
+    # Synonymy is modelled as SAME_AS edges, so SelfGraph's name-based merging stays off ("exact").
+    graph = SyncSelfGraph(backend, namespace=namespace, resolver="exact", level="light")
+    graph.initialize()
+    return graph
+
+
+@dataclass(frozen=True)
+class LoadStats:
+    studies: int
+    findings: int
+    synonym_edges: int
+    seconds: float
+    seconds_per_study: float
+
+
+def _with_retry[T](action: Callable[[], T], *, attempts: int = 5) -> T:
+    """A freshly started node accepts Bolt before it accepts writes (selfgraph#1405), so retry unreachable stores."""
+    for attempt in range(attempts):
+        try:
+            return action()
+        except SelfGraphError as error:
+            if (
+                getattr(error, "code", "") != "store_unreachable"
+                or attempt == attempts - 1
+            ):
+                raise
+            time.sleep(2.0 * (attempt + 1))
+    raise AssertionError("unreachable")
+
+
+def load_graph(
+    graph: SyncSelfGraph, facts: GraphFacts, *, verbose: bool = False
+) -> LoadStats:
+    started = time.perf_counter()
+    study_ids = sorted(facts.studies)
+    for index, study_id in enumerate(study_ids, 1):
+        study = facts.studies[study_id]
+        _with_retry(
+            lambda study=study: graph.insert.text(
+                study.content,
+                source_id=f"study:{study.study_id}",
+                event_time=study.date,
+                facts=facts.study_facts(study.study_id),
+            )
+        )
+        if verbose and index % 25 == 0:
+            rate = index / (time.perf_counter() - started)
+            print(f"  {index}/{len(study_ids)} studies ({rate:.2f}/s)", file=sys.stderr)
+    synonyms = facts.synonym_facts()["relations"]
+    for start in range(0, len(synonyms), SYNONYM_BATCH):
+        batch = {"entities": [], "relations": synonyms[start : start + SYNONYM_BATCH]}
+        _with_retry(lambda batch=batch: graph.insert.facts(batch))
+    elapsed = time.perf_counter() - started
+    return LoadStats(
+        studies=len(study_ids),
+        findings=len(facts.findings),
+        synonym_edges=len(synonyms),
+        seconds=round(elapsed, 1),
+        seconds_per_study=round(elapsed / max(len(study_ids), 1), 3),
+    )

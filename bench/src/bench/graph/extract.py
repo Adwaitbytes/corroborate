@@ -25,7 +25,13 @@ from bench.graph.model import (
     finding_from_json,
     write_extractions,
 )
-from bench.graph.paths import FINDINGS_JSONL, LLM_CACHE, PROMPTS_DIR, dataset_path, load_env
+from bench.graph.paths import (
+    FINDINGS_JSONL,
+    LLM_CACHE,
+    PROMPTS_DIR,
+    dataset_path,
+    load_env,
+)
 from bench.llm_cache import AnthropicBackend, CachedLLM, LLMRequest
 from bench.types import Chunk
 
@@ -48,11 +54,16 @@ def load_prompt() -> tuple[str, str]:
 
 def build_request(chunk: Chunk, system: str, user_template: str) -> LLMRequest:
     prompt = user_template.format(study_title=chunk.study_title, chunk_text=chunk.text)
-    return LLMRequest(model=EXTRACTION_MODEL, system=system, prompt=prompt, max_tokens=MAX_TOKENS)
+    return LLMRequest(
+        model=EXTRACTION_MODEL, system=system, prompt=prompt, max_tokens=MAX_TOKENS
+    )
 
 
 def cost_usd(input_tokens: int, output_tokens: int) -> float:
-    return (input_tokens * HAIKU_INPUT_USD_PER_MTOK + output_tokens * HAIKU_OUTPUT_USD_PER_MTOK) / 1_000_000
+    return (
+        input_tokens * HAIKU_INPUT_USD_PER_MTOK
+        + output_tokens * HAIKU_OUTPUT_USD_PER_MTOK
+    ) / 1_000_000
 
 
 def verbatim_span(quote: str, text: str) -> str | None:
@@ -86,7 +97,11 @@ def _items(obj: JsonObject, key: str) -> list[JsonObject]:
     value = obj.get(key)
     if not isinstance(value, list):
         return []
-    return [cast(JsonObject, item) for item in cast(list[object], value) if isinstance(item, dict)]
+    return [
+        cast(JsonObject, item)
+        for item in cast(list[object], value)
+        if isinstance(item, dict)
+    ]
 
 
 def _text(obj: JsonObject, key: str) -> str:
@@ -94,7 +109,9 @@ def _text(obj: JsonObject, key: str) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
-def parse_response(text: str, chunk: Chunk, input_tokens: int, output_tokens: int) -> ChunkExtraction:
+def parse_response(
+    text: str, chunk: Chunk, input_tokens: int, output_tokens: int
+) -> ChunkExtraction:
     parsed = _parse_json(text)
     findings: list[Finding] = []
     mentions: list[Mention] = []
@@ -122,9 +139,18 @@ def parse_response(text: str, chunk: Chunk, input_tokens: int, output_tokens: in
         for raw in _items(parsed, "entities"):
             name, kind = _text(raw, "name"), _text(raw, "type")
             if name:
-                mentions.append(Mention(name, cast(EntityKind, kind if kind in ENTITY_KINDS else "other")))
+                mentions.append(
+                    Mention(
+                        name,
+                        cast(EntityKind, kind if kind in ENTITY_KINDS else "other"),
+                    )
+                )
         for raw in _items(parsed, "triples"):
-            subject, relation, obj = _text(raw, "subject"), _text(raw, "relation"), _text(raw, "object")
+            subject, relation, obj = (
+                _text(raw, "subject"),
+                _text(raw, "relation"),
+                _text(raw, "object"),
+            )
             if subject and relation and obj:
                 triples.append(Triple(subject, relation, obj))
     return ChunkExtraction(
@@ -150,7 +176,9 @@ def extract_chunks(
 
     def run(chunk: Chunk) -> ChunkExtraction:
         response = llm.complete(build_request(chunk, system, user))
-        return parse_response(response.text, chunk, response.input_tokens, response.output_tokens)
+        return parse_response(
+            response.text, chunk, response.input_tokens, response.output_tokens
+        )
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(run, chunk): chunk for chunk in chunks}
@@ -167,20 +195,31 @@ def extract_chunks(
 
 def corpus_chunks() -> list[Chunk]:
     data = load_medevidence(dataset_path())
-    return [chunk for study_id in sorted(data.studies) for chunk in chunk_study(data.studies[study_id])]
+    return [
+        chunk
+        for study_id in sorted(data.studies)
+        for chunk in chunk_study(data.studies[study_id])
+    ]
 
 
 def estimate(chunks: list[Chunk]) -> float:
     """Upper-bound estimate: ~1.3 tokens per word of prompt, and a generous 1,500 output tokens per chunk."""
     system, user = load_prompt()
-    words = sum(len(build_request(c, system, user).prompt.split()) + len(system.split()) for c in chunks)
+    words = sum(
+        len(build_request(c, system, user).prompt.split()) + len(system.split())
+        for c in chunks
+    )
     return cost_usd(int(words * 1.3), 1_500 * len(chunks))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--estimate", action="store_true", help="print the cost estimate and exit")
-    parser.add_argument("--limit", type=int, default=0, help="extract only the first N chunks")
+    parser.add_argument(
+        "--estimate", action="store_true", help="print the cost estimate and exit"
+    )
+    parser.add_argument(
+        "--limit", type=int, default=0, help="extract only the first N chunks"
+    )
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--budget-usd", type=float, default=15.0)
     args = parser.parse_args()
@@ -188,11 +227,16 @@ def main() -> int:
     if args.limit:
         chunks = chunks[: args.limit]
     upper = estimate(chunks)
-    print(f"{len(chunks)} chunks; estimated upper-bound cost ${upper:.2f} ({EXTRACTION_MODEL})")
+    print(
+        f"{len(chunks)} chunks; estimated upper-bound cost ${upper:.2f} ({EXTRACTION_MODEL})"
+    )
     if args.estimate:
         return 0
     if upper > args.budget_usd:
-        print(f"estimate exceeds budget ${args.budget_usd:.2f}; refusing to run", file=sys.stderr)
+        print(
+            f"estimate exceeds budget ${args.budget_usd:.2f}; refusing to run",
+            file=sys.stderr,
+        )
         return 2
     load_env()
     llm = CachedLLM(LLM_CACHE, AnthropicBackend())
@@ -207,7 +251,9 @@ def main() -> int:
                 "failed": len(failures),
                 "parse_failures": sum(not e.parse_ok for e in extractions),
                 "findings": sum(len(e.findings) for e in extractions),
-                "dropped_non_verbatim_quotes": sum(e.dropped_quotes for e in extractions),
+                "dropped_non_verbatim_quotes": sum(
+                    e.dropped_quotes for e in extractions
+                ),
                 "mentions": sum(len(e.mentions) for e in extractions),
                 "triples": sum(len(e.triples) for e in extractions),
                 "input_tokens": tokens_in,

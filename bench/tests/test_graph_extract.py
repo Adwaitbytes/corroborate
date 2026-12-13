@@ -28,8 +28,17 @@ def _response(findings: list[dict[str, object]]) -> str:
     return json.dumps(
         {
             "findings": findings,
-            "entities": [{"name": "drainage", "type": "intervention"}, {"name": "x", "type": "bogus"}],
-            "triples": [{"subject": "drainage", "relation": "did not change", "object": "lymphocyst formation"}],
+            "entities": [
+                {"name": "drainage", "type": "intervention"},
+                {"name": "x", "type": "bogus"},
+            ],
+            "triples": [
+                {
+                    "subject": "drainage",
+                    "relation": "did not change",
+                    "object": "lymphocyst formation",
+                }
+            ],
         }
     )
 
@@ -52,27 +61,39 @@ def test_prompt_carries_only_the_chunk_and_title() -> None:
     system, user = load_prompt()
     request = build_request(CHUNK, system, user)
     assert CHUNK.text in request.prompt and CHUNK.study_title in request.prompt
-    assert "{chunk_text}" not in request.prompt and "{study_title}" not in request.prompt
+    assert (
+        "{chunk_text}" not in request.prompt and "{study_title}" not in request.prompt
+    )
     assert request.model == "claude-haiku-5-5"
 
 
 def test_verbatim_quote_is_kept() -> None:
     quote = "No difference in the incidence of postoperative lymphocyst formation"
-    result = parse_response(_response([_finding(quote)]), CHUNK, input_tokens=5, output_tokens=7)
+    result = parse_response(
+        _response([_finding(quote)]), CHUNK, input_tokens=5, output_tokens=7
+    )
     assert result.parse_ok and result.dropped_quotes == 0
     (finding,) = result.findings
-    assert finding.quote == quote and finding.finding_id == "s1:0#0" and finding.n == 234
+    assert (
+        finding.quote == quote and finding.finding_id == "s1:0#0" and finding.n == 234
+    )
     assert result.mentions[1].kind == "other"
     assert result.triples[0].relation == "did not change"
 
 
-def test_quote_differing_only_in_case_and_spacing_is_repaired_to_the_chunk_span() -> None:
-    result = parse_response(_response([_finding("no  difference in the INCIDENCE")]), CHUNK, 0, 0)
+def test_quote_differing_only_in_case_and_spacing_is_repaired_to_the_chunk_span() -> (
+    None
+):
+    result = parse_response(
+        _response([_finding("no  difference in the INCIDENCE")]), CHUNK, 0, 0
+    )
     assert result.findings[0].quote == "No difference in the incidence"
 
 
 def test_paraphrased_quote_is_dropped_and_counted() -> None:
-    result = parse_response(_response([_finding("drains made no difference")]), CHUNK, 0, 0)
+    result = parse_response(
+        _response([_finding("drains made no difference")]), CHUNK, 0, 0
+    )
     assert result.findings == () and result.dropped_quotes == 1
 
 
@@ -90,12 +111,19 @@ def test_fenced_json_is_accepted_and_garbage_is_flagged() -> None:
 
 
 def test_cost_uses_haiku_prices() -> None:
-    assert cost_usd(1_000_000, 1_000_000) == HAIKU_INPUT_USD_PER_MTOK + HAIKU_OUTPUT_USD_PER_MTOK
+    assert (
+        cost_usd(1_000_000, 1_000_000)
+        == HAIKU_INPUT_USD_PER_MTOK + HAIKU_OUTPUT_USD_PER_MTOK
+    )
 
 
 class _EchoBackend:
     def complete(self, request: LLMRequest) -> LLMResponse:
-        return LLMResponse(text=_response([_finding("lymphocyst formation")]), input_tokens=100, output_tokens=50)
+        return LLMResponse(
+            text=_response([_finding("lymphocyst formation")]),
+            input_tokens=100,
+            output_tokens=50,
+        )
 
 
 def test_extract_chunks_round_trips_through_jsonl(tmp_path: Path) -> None:

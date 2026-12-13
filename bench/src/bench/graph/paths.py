@@ -30,7 +30,9 @@ def dataset_path() -> Path:
         return Path(override)
     found = _search_up(REPO_ROOT, "data/raw/medEvidence.csv")
     if found is None:
-        raise FileNotFoundError("data/raw/medEvidence.csv not found; run scripts/fetch_data.sh")
+        raise FileNotFoundError(
+            "data/raw/medEvidence.csv not found; run scripts/fetch_data.sh"
+        )
     return found
 
 
