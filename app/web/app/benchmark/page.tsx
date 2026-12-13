@@ -71,12 +71,12 @@ function Pending() {
             </thead>
             <tbody className="divide-y">
               {PREREGISTERED_ARMS.map((arm) => (
-                <tr key={arm.name} className={arm.role === "primary system" ? "bg-accent/40" : undefined}>
+                <tr key={arm.name} className={arm.role === "Primary system" ? "bg-accent/40" : undefined}>
                   <td className="px-4 py-3 sm:px-5">
                     <p className="font-medium">{arm.name}</p>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">{arm.detail}</p>
                   </td>
-                  <td className="hidden px-4 py-3 text-[13px] text-muted-foreground capitalize sm:table-cell">{arm.role}</td>
+                  <td className="hidden px-4 py-3 text-[13px] text-muted-foreground sm:table-cell">{arm.role}</td>
                   <td className="px-4 py-3 text-right text-[13px] text-muted-foreground sm:px-5">Pending</td>
                 </tr>
               ))}

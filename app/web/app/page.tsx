@@ -7,7 +7,7 @@ export default function HomePage() {
         Check a clinical claim against the trials behind it.
       </h1>
       <p className="mt-4 max-w-[60ch] text-[16px] leading-relaxed text-muted-foreground sm:text-[17px]">
-        Corroborate walks an evidence graph of 329 randomised studies. Each verdict shows the studies, verbatim quotes and
+        Corroborate walks an evidence graph of 329 clinical studies. Each verdict shows the studies, verbatim quotes and
         publication dates it rests on, and it abstains when the evidence isn&apos;t there.
       </p>
       <div className="mt-10">

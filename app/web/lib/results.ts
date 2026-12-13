@@ -52,14 +52,14 @@ export function parseResults(raw: unknown): LoadedResults {
 
 /** Arms and hypotheses as frozen in PREREGISTRATION.md, shown while results are pending. */
 export const PREREGISTERED_ARMS = [
-  { name: "Closed-book", role: "control", detail: "No retrieval. Shows what the reader knows on its own." },
-  { name: "BM25", role: "baseline", detail: "Lexical retrieval." },
-  { name: "Dense retrieval", role: "baseline", detail: "Qwen3-Embedding-0.6B." },
-  { name: "Hybrid", role: "baseline", detail: "Reciprocal rank fusion of BM25 and dense, cross-fit tuned." },
-  { name: "Hybrid + reranker", role: "primary baseline", detail: "bge-reranker-v2-m3 on top of hybrid." },
-  { name: "HippoRAG 2", role: "baseline", detail: "Retrieval only, same extracted facts as Corroborate." },
-  { name: "HydraDB + SelfGraph", role: "primary system", detail: "Corroborate. Graph retrieval with finding aggregation and abstention." },
-  { name: "Oracle evidence", role: "ceiling", detail: "Each question is handed its relevant studies." },
+  { name: "Closed-book", role: "Control", detail: "No retrieval. Shows what the reader knows on its own." },
+  { name: "BM25", role: "Baseline", detail: "Lexical retrieval." },
+  { name: "Dense retrieval", role: "Baseline", detail: "Qwen3-Embedding-0.6B." },
+  { name: "Hybrid", role: "Baseline", detail: "Reciprocal rank fusion of BM25 and dense, cross-fit tuned." },
+  { name: "Hybrid + reranker", role: "Primary baseline", detail: "bge-reranker-v2-m3 on top of hybrid." },
+  { name: "HippoRAG 2", role: "Baseline", detail: "Retrieval only, same extracted facts as Corroborate." },
+  { name: "HydraDB + SelfGraph", role: "Primary system", detail: "Corroborate. Graph retrieval with finding aggregation and abstention." },
+  { name: "Oracle evidence", role: "Ceiling", detail: "Each question is handed its relevant studies." },
 ] as const;
 
 export const PREREGISTERED_HYPOTHESES = [

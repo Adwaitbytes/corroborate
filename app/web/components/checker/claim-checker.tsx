@@ -23,6 +23,7 @@ const EXAMPLES = [
 ] as const;
 
 const CURRENT_YEAR = new Date().getUTCFullYear();
+const CUTOFF_DEBOUNCE_MS = 250;
 
 type State =
   | { phase: "idle" }
@@ -37,16 +38,28 @@ export function ClaimChecker() {
   const [fullResult, setFullResult] = useState<CheckResponse | null>(null);
   const [cutoff, setCutoff] = useState<number | null>(null);
   const controller = useRef<AbortController | null>(null);
+  const cutoffTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inputId = useId();
   const hintId = useId();
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(
+    () => () => {
+      clearTimeout(cutoffTimer.current);
+      controller.current?.abort();
+    },
+    [],
+  );
 
   const run = useCallback(async (claim: string, cutoffYear: number | null, anchor: boolean) => {
     controller.current?.abort();
     const ctrl = new AbortController();
     controller.current = ctrl;
-    setState((prev) => ({ phase: "loading", claim, previous: prev.phase === "done" ? prev.result : null }));
+    setState((prev) => ({
+      phase: "loading",
+      claim,
+      // Keep the last answer on screen through back-to-back requests, so controls never unmount mid-drag.
+      previous: prev.phase === "done" ? prev.result : prev.phase === "loading" ? prev.previous : null,
+    }));
     try {
       const result = await checkClaim(claim, cutoffYear === null ? null : `${cutoffYear}-12-31`, ctrl.signal);
       if (anchor) setFullResult(result);
@@ -62,6 +75,7 @@ export function ClaimChecker() {
   }, []);
 
   const submit = (claim: string) => {
+    clearTimeout(cutoffTimer.current);
     const trimmed = claim.trim();
     if (trimmed.length < MIN_CLAIM_CHARS) return;
     setCutoff(null);
@@ -106,12 +120,12 @@ export function ClaimChecker() {
             className="min-h-28 resize-none border-0 bg-transparent px-4 pt-3.5 font-serif text-[18px] leading-[1.55] shadow-none placeholder:text-muted-foreground/70 focus-visible:ring-0 sm:px-5 sm:pt-4 md:text-[18px] dark:bg-transparent"
           />
           <div className="flex items-center justify-between gap-3 border-t border-border/70 px-3 py-2 sm:px-4">
-            <p id={hintId} className="text-xs text-muted-foreground tabular-nums">
-              Name an intervention, a comparator and an outcome.{" "}
-              <span className="hidden sm:inline">
-                {draft.length}/{MAX_CLAIM_CHARS}
-              </span>
+            <p id={hintId} className="text-xs text-muted-foreground">
+              Name an intervention, a comparator and an outcome.
             </p>
+            <span className="ml-auto hidden text-xs text-muted-foreground/80 tabular-nums sm:inline" aria-hidden>
+              {draft.length}/{MAX_CLAIM_CHARS}
+            </span>
             <Button type="submit" disabled={claimTooShort || busy} className="h-8 px-3">
               {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
               Check claim
@@ -167,7 +181,11 @@ export function ClaimChecker() {
                   cutoffYear={cutoff}
                   disabled={false}
                   onCutoffChange={setCutoff}
-                  onCutoffCommit={(year) => void run(activeClaim, year, false)}
+                  onCutoffCommit={(year) => {
+                    // Arrow-key nudges commit on every press; wait for the user to settle.
+                    clearTimeout(cutoffTimer.current);
+                    cutoffTimer.current = setTimeout(() => void run(activeClaim, year, false), CUTOFF_DEBOUNCE_MS);
+                  }}
                 />
               )}
               {shown.studies.length > 0 && <GraphPath studies={shown.studies} />}
