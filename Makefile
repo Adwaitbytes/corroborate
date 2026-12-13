@@ -2,6 +2,9 @@
 UV := cd bench && uv run
 RUNS ?= 3
 ARMS ?= closed_book bm25 dense hybrid hybrid_rerank oracle
+# Shared laptop: cap CPU threads used by torch and tokenizers.
+export OMP_NUM_THREADS ?= 4
+export TOKENIZERS_PARALLELISM ?= false
 
 .PHONY: data test tune eval report $(addprefix run-,$(ARMS))
 

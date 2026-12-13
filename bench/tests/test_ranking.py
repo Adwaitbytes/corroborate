@@ -11,6 +11,7 @@ from bench.ranking import (
     HybridConfig,
     hybrid_ranking,
     load_or_build_doc_embeddings,
+    load_or_build_query_embeddings,
     rrf_fuse,
     top_indices,
 )
@@ -22,8 +23,10 @@ class FakeEncoder:
 
     def __init__(self) -> None:
         self.document_calls = 0
+        self.query_calls = 0
 
     def encode_queries(self, texts: Sequence[str]) -> np.ndarray:
+        self.query_calls += 1
         return np.asarray([[1.0, 0.0] if "pain" in t else [0.0, 1.0] for t in texts])
 
     def encode_documents(self, texts: Sequence[str]) -> np.ndarray:
@@ -59,10 +62,35 @@ def test_bm25_query_with_no_known_terms_scores_zero() -> None:
 
 
 def test_dense_index_scores_by_inner_product() -> None:
-    encoder = FakeEncoder()
     docs = np.asarray([[0.0, 1.0], [1.0, 0.0]])
-    index = DenseIndex(docs, encoder)
+    index = DenseIndex(docs, {}, FakeEncoder)
     assert index.scores("pain question").tolist() == [0.0, 1.0]
+
+
+def test_dense_index_uses_precomputed_queries_without_loading_the_encoder() -> None:
+    loads: list[int] = []
+
+    def load() -> FakeEncoder:
+        loads.append(1)
+        return FakeEncoder()
+
+    docs = np.asarray([[0.0, 1.0], [1.0, 0.0]])
+    index = DenseIndex(docs, {"known": np.asarray([0.0, 1.0])}, load)
+    assert index.scores("known").tolist() == [1.0, 0.0]
+    assert loads == []
+    index.scores("pain claim")
+    index.scores("another pain claim")
+    assert loads == [1]
+
+
+def test_query_embeddings_are_cached_on_disk(tmp_path: Path) -> None:
+    encoder = FakeEncoder()
+    first = load_or_build_query_embeddings(["pain q", "other q"], encoder, tmp_path)
+    replay = FakeEncoder()
+    second = load_or_build_query_embeddings(["pain q", "other q"], replay, tmp_path)
+    assert replay.query_calls == 0
+    assert set(first) == {"pain q", "other q"}
+    assert all(np.array_equal(first[k], second[k]) for k in first)
 
 
 def test_doc_embeddings_are_cached_on_disk(tmp_path: Path) -> None:

@@ -3,7 +3,7 @@
 import hashlib
 import json
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -69,16 +69,27 @@ class BM25Index:
 
 
 class DenseIndex:
-    def __init__(self, doc_embeddings: NDArray[np.floating], encoder: TextEncoder) -> None:
+    """Scores against precomputed query vectors; the encoder is loaded only for unseen queries
+    (free-text claims), which keeps the embedder out of memory during benchmark runs."""
+
+    def __init__(
+        self,
+        doc_embeddings: NDArray[np.floating],
+        query_vectors: Mapping[str, NDArray[np.floating]],
+        load_encoder: Callable[[], TextEncoder],
+    ) -> None:
         self._docs = np.asarray(doc_embeddings, dtype=np.float64)
-        self._encoder = encoder
-        self._query_memo: dict[str, FloatArray] = {}
+        self._queries = {q: np.asarray(v, dtype=np.float64) for q, v in query_vectors.items()}
+        self._load_encoder = load_encoder
+        self._encoder: TextEncoder | None = None
 
     def scores(self, query: str) -> FloatArray:
-        vector = self._query_memo.get(query)
+        vector = self._queries.get(query)
         if vector is None:
+            if self._encoder is None:
+                self._encoder = self._load_encoder()
             vector = np.asarray(self._encoder.encode_queries([query])[0], dtype=np.float64)
-            self._query_memo[query] = vector
+            self._queries[query] = vector
         return self._docs @ vector
 
 
@@ -96,6 +107,22 @@ def load_or_build_doc_embeddings(
     cache_dir.mkdir(parents=True, exist_ok=True)
     np.save(path, embeddings)
     return embeddings
+
+
+def load_or_build_query_embeddings(
+    queries: Sequence[str], encoder: TextEncoder, cache_dir: Path
+) -> dict[str, NDArray[np.floating]]:
+    digest = hashlib.sha256(encoder.name.encode())
+    for query in queries:
+        digest.update(json.dumps(query).encode())
+    path = cache_dir / f"query_embeddings_{digest.hexdigest()[:16]}.npy"
+    if path.exists():
+        embeddings = np.load(path)
+    else:
+        embeddings = encoder.encode_queries(list(queries))
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        np.save(path, embeddings)
+    return {q: embeddings[i] for i, q in enumerate(queries)}
 
 
 def rrf_fuse(
