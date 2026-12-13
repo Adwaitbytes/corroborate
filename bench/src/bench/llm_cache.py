@@ -38,7 +38,9 @@ class LLMBackend(Protocol):
 class CachedLLM:
     """Wraps a backend; offline=True turns any cache miss into an error instead of a paid call."""
 
-    def __init__(self, path: Path, backend: LLMBackend, *, offline: bool = False) -> None:
+    def __init__(
+        self, path: Path, backend: LLMBackend, *, offline: bool = False
+    ) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(path, check_same_thread=False)
         self._db.execute(
@@ -50,7 +52,9 @@ class CachedLLM:
 
     def complete(self, request: LLMRequest) -> LLMResponse:
         key = request.key()
-        row = self._db.execute("SELECT response FROM responses WHERE key = ?", (key,)).fetchone()
+        row = self._db.execute(
+            "SELECT response FROM responses WHERE key = ?", (key,)
+        ).fetchone()
         if row is not None:
             stored = json.loads(row[0])
             return LLMResponse(**stored, cached=True)

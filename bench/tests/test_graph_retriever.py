@@ -1,10 +1,9 @@
-import hashlib
 from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
 
-import numpy as np
 import pytest
+from graph_fakes import BagOfWords
 
 from bench.chunking import chunk_study
 from bench.dataset import Question, Study
@@ -16,7 +15,7 @@ from bench.graph.build import (
     link_synonyms,
     normalize_name,
 )
-from bench.graph.embed import CachedEmbedder, Matrix
+from bench.graph.embed import CachedEmbedder
 from bench.graph.model import ChunkExtraction, Direction, Finding
 from bench.graph.retriever import (
     GraphConfig,
@@ -26,24 +25,6 @@ from bench.graph.retriever import (
 )
 from bench.graph.store import load_graph, open_graph
 from bench.types import Chunk
-
-
-class BagOfWords:
-    """Deterministic stand-in for the embedding model: hashed 5-letter word stems, L2-normalised."""
-
-    def __init__(self, _model: str = "") -> None:
-        pass
-
-    def encode(self, texts: list[str]) -> Matrix:
-        out = np.zeros((len(texts), 64), dtype=np.float32)
-        for row, text in enumerate(texts):
-            for word in tokens(text) or frozenset({text}):
-                out[row, int(hashlib.md5(word[:5].encode()).hexdigest(), 16) % 64] += (
-                    1.0
-                )
-        norms = np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
-        return (out / norms).astype(np.float32)
-
 
 STUDIES = {
     "111": Study(

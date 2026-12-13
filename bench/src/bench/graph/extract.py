@@ -86,11 +86,17 @@ def _parse_json(text: str) -> JsonObject | None:
     start, end = stripped.find("{"), stripped.rfind("}")
     if start < 0 or end <= start:
         return None
-    try:
-        value: object = json.loads(stripped[start : end + 1])
-    except json.JSONDecodeError:
-        return None
-    return cast(JsonObject, value) if isinstance(value, dict) else None
+    body = stripped[start : end + 1]
+    # Haiku sometimes closes the last flat object with one brace too many ('}}]}' or a final '}}'). Our schema
+    # never nests objects inside array items, so these repairs cannot change a well-formed answer.
+    candidates = (body, body.replace("}}]", "}]"), body[:-1] + "]}" if body.endswith("}}") else body)
+    for candidate in candidates:
+        try:
+            value: object = json.loads(candidate)
+        except json.JSONDecodeError:
+            continue
+        return cast(JsonObject, value) if isinstance(value, dict) else None
+    return None
 
 
 def _items(obj: JsonObject, key: str) -> list[JsonObject]:

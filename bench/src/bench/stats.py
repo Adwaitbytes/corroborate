@@ -34,7 +34,9 @@ def _check_paired(a: Sequence[object], b: Sequence[object]) -> None:
         raise ValueError("paired inputs are empty")
 
 
-def exact_mcnemar(a_correct: Sequence[bool], b_correct: Sequence[bool]) -> McNemarResult:
+def exact_mcnemar(
+    a_correct: Sequence[bool], b_correct: Sequence[bool]
+) -> McNemarResult:
     _check_paired(a_correct, b_correct)
     b = sum(1 for x, y in zip(a_correct, b_correct, strict=True) if x and not y)
     c = sum(1 for x, y in zip(a_correct, b_correct, strict=True) if y and not x)

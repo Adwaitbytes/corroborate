@@ -11,7 +11,9 @@ class FakeBackend:
 
     def complete(self, request: LLMRequest) -> LLMResponse:
         self.calls += 1
-        return LLMResponse(text=f"answer-{self.calls}", input_tokens=10, output_tokens=3)
+        return LLMResponse(
+            text=f"answer-{self.calls}", input_tokens=10, output_tokens=3
+        )
 
 
 def make_request(prompt: str = "q") -> LLMRequest:

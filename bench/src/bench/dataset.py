@@ -14,7 +14,9 @@ NUM_FOLDS = 5
 # Changing this salt would reshuffle folds; it is frozen by the preregistration.
 FOLD_SALT = "medevidence-prereg-2026-12-14"
 
-Answer = Literal["higher", "lower", "no difference", "uncertain effect", "insufficient data"]
+Answer = Literal[
+    "higher", "lower", "no difference", "uncertain effect", "insufficient data"
+]
 ANSWERS: tuple[Answer, ...] = (
     "higher",
     "lower",
@@ -69,7 +71,9 @@ def _parse_answer(raw: str) -> Answer:
 def load_medevidence(path: Path, *, expected_sha256: str = FILE_SHA256) -> MedEvidence:
     actual = hashlib.sha256(path.read_bytes()).hexdigest()
     if actual != expected_sha256:
-        raise ChecksumMismatch(f"{path} has sha256 {actual}, expected {expected_sha256}")
+        raise ChecksumMismatch(
+            f"{path} has sha256 {actual}, expected {expected_sha256}"
+        )
     csv.field_size_limit(1 << 30)
     questions: list[Question] = []
     studies: dict[str, Study] = {}

@@ -133,3 +133,9 @@ def test_extract_chunks_round_trips_through_jsonl(tmp_path: Path) -> None:
     path = tmp_path / "f.jsonl"
     write_extractions(path, extractions)
     assert read_extractions(path) == extractions
+
+
+def test_extra_closing_brace_from_the_model_is_repaired() -> None:
+    good = _response([])
+    assert parse_response(good[:-3] + "}}]}", CHUNK, 0, 0).parse_ok
+    assert parse_response(good[:-3] + "}}", CHUNK, 0, 0).parse_ok
