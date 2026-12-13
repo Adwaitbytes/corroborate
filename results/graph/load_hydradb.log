@@ -1,0 +1,23 @@
+329 studies, 4606 findings, 16441 synonym edges
+  25/329 studies (6.81/s, 0 already loaded)
+  50/329 studies (6.73/s, 0 already loaded)
+  75/329 studies (6.65/s, 0 already loaded)
+  100/329 studies (5.94/s, 0 already loaded)
+  125/329 studies (5.85/s, 0 already loaded)
+  150/329 studies (5.96/s, 0 already loaded)
+  175/329 studies (5.97/s, 0 already loaded)
+  200/329 studies (5.75/s, 0 already loaded)
+  225/329 studies (5.44/s, 0 already loaded)
+  250/329 studies (5.16/s, 0 already loaded)
+  275/329 studies (4.81/s, 0 already loaded)
+  300/329 studies (4.82/s, 0 already loaded)
+  325/329 studies (4.74/s, 0 already loaded)
+{
+  "studies": 329,
+  "findings": 4606,
+  "synonym_edges": 16441,
+  "seconds": 89.0,
+  "seconds_per_study": 0.271,
+  "store": "hydradb",
+  "namespace": "medevidence-v1"
+}

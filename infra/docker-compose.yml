@@ -1,0 +1,49 @@
+# Single plaintext HydraDB node for local development and the benchmark.
+# Ports bind to loopback only (admin on 19090 to avoid clashing with a local Prometheus); the auth token lives in a git-ignored file that `make hydra-up` creates.
+name: corroborate
+services:
+  # Docker creates named volumes owned by root, but graph-node runs as uid 10001 and
+  # otherwise fails its create-only probe with "Permission denied" and serves reads only.
+  hydradb-volume-init:
+    image: busybox:1.37
+    command: ["chown", "-R", "10001:10001", "/data"]
+    volumes:
+      - hydradb-store:/data
+
+  hydradb:
+    # 0.4.x can abort with a stack overflow on ordinary writes (hydradb#177); 0.5.0 is the floor.
+    image: ghcr.io/hydra-db/hydradb:0.5.0
+    container_name: corroborate-hydradb
+    restart: unless-stopped
+    # A clean stop releases SelfGraph's write lease; a kill leaves it stale for ~10 s.
+    stop_grace_period: 30s
+    # The benchmark shares a laptop with embedding jobs; these caps keep the host out of swap.
+    cpus: 2
+    mem_limit: 2560m
+    depends_on:
+      hydradb-volume-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${HYDRA_BOLT_PORT:-7687}:7687"
+      - "127.0.0.1:${HYDRA_HTTP_PORT:-8443}:8443"
+      - "127.0.0.1:${HYDRA_ADMIN_PORT:-19090}:9090"
+    environment:
+      CLOUD_PROVIDER: local
+      LOCAL_PATH: /data
+      GRAPH_NAMESPACE: default
+      GRAPH_ID: default
+      GRAPH_CELL_ID: cell-0
+      GRAPH_CELLS: cell-0
+      GRAPH_NODE_ID: node-0
+      GRAPH_ADVERTISED_BOLT_ADDR: 127.0.0.1:7687
+      GRAPH_BOLT_NODE_ADDRESSES: node-0=127.0.0.1:7687
+      GRAPH_AUTH_TOKEN_FILE: /run/secrets/auth-token
+      GRAPH_ALLOW_PLAINTEXT: "true"
+      # Usage reporting is on by default upstream; a benchmark box should not phone home.
+      GRAPH_USAGE_REPORT_ENABLED: "false"
+    volumes:
+      - hydradb-store:/data
+      - ./.hydradb/auth-token:/run/secrets/auth-token:ro
+
+volumes:
+  hydradb-store:

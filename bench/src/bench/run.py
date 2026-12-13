@@ -31,6 +31,32 @@ from bench.retrievers import (
 from bench.tuning import load_hybrid_configs, load_rerank_configs
 from bench.types import Retrieval, Retriever
 
+GRAPH_ARMS = (
+    "hydragraph",
+    "hydragraph_traversal_off",
+    "hydragraph_aggregation_off",
+    "hydragraph_vector_seed_off",
+    "hydragraph_abstention_off",
+    "hydragraph_memory",
+)
+
+
+# bench.graph pulls in selfgraph and torch, so graph arms import it only when selected.
+def _hipporag_arm(bench: Workbench, tuning: Path) -> Retriever:
+    from bench.graph.arms import build_hipporag_arm
+
+    return build_hipporag_arm()
+
+
+def _graph_arm(arm: str) -> Callable[[Workbench, Path], Retriever]:
+    def build(bench: Workbench, tuning: Path) -> Retriever:
+        from bench.graph.arms import build_graph_arm
+
+        return build_graph_arm(arm, tuning)
+
+    return build
+
+
 ARMS: dict[str, Callable[[Workbench, Path], Retriever]] = {
     "closed_book": lambda bench, tuning: ClosedBookRetriever(),
     "bm25": lambda bench, tuning: BM25Retriever(bench.corpus, bench.bm25),
@@ -46,6 +72,8 @@ ARMS: dict[str, Callable[[Workbench, Path], Retriever]] = {
         load_rerank_configs(tuning / "hybrid_rerank.json"),
     ),
     "oracle": lambda bench, tuning: OracleRetriever(bench.corpus),
+    "hipporag2": _hipporag_arm,
+    **{arm: _graph_arm(arm) for arm in GRAPH_ARMS},
 }
 
 

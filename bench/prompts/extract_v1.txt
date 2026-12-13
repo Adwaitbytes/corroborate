@@ -1,0 +1,30 @@
+=== SYSTEM ===
+You extract structured comparative findings from passages of clinical research papers. You never infer facts that the passage does not state. You answer with one JSON object and nothing else.
+=== USER ===
+Study title: {study_title}
+
+Passage:
+<passage>
+{chunk_text}
+</passage>
+
+Extract three things from the passage.
+
+1. "findings": every comparison between two groups, arms or conditions on a measured outcome that the passage reports a result for. One finding per (intervention, comparator, outcome). Fields:
+   - "intervention": the treatment, exposure or arm whose result is described (short noun phrase, e.g. "retroperitoneal drainage").
+   - "comparator": what it is compared with (e.g. "no drainage", "placebo", "usual care").
+   - "outcome": the measured outcome (e.g. "lymphocyst formation at 12 months").
+   - "population": who was studied, or "" if not stated.
+   - "direction": how the outcome in the intervention group compares with the comparator group: "higher", "lower", "no difference" (the passage says no significant or no meaningful difference), or "unclear" (a result is mentioned but its direction is not stated).
+   - "significant": true if the passage says the difference is statistically significant, false if it says it is not, null if it does not say.
+   - "effect": the reported effect in the passage's own words and numbers (e.g. "5.9% vs 0.9%, p=0.06"), or "".
+   - "n": total number of participants in the comparison as an integer, or null if not stated.
+   - "quote": the shortest span copied EXACTLY, character for character, from the passage that supports the finding. Do not paraphrase, shorten with ellipses or fix typos.
+   Do not report baseline characteristics as findings. If the passage reports no comparative results, return an empty list.
+
+2. "entities": the interventions, comparators, outcomes, populations and conditions mentioned in the passage. Fields: "name" (as written in the passage) and "type" (one of "intervention", "outcome", "population", "condition", "other").
+
+3. "triples": the factual statements of the passage as (subject, relation, object) triples, at most 20, using short noun phrases for subject and object and a short verb phrase for relation (e.g. {{"subject": "drainage", "relation": "did not reduce", "object": "lymphocyst formation"}}).
+
+Answer with exactly this JSON shape:
+{{"findings": [{{"intervention": "", "comparator": "", "outcome": "", "population": "", "direction": "no difference", "significant": null, "effect": "", "n": null, "quote": ""}}], "entities": [{{"name": "", "type": "intervention"}}], "triples": [{{"subject": "", "relation": "", "object": ""}}]}}

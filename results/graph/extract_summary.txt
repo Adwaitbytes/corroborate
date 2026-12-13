@@ -1,0 +1,13 @@
+1673 chunks; estimated upper-bound cost $1.42 (claude-haiku-5-5)
+{
+  "chunks": 1673,
+  "failed": 0,
+  "parse_failures": 2,
+  "findings": 4606,
+  "dropped_non_verbatim_quotes": 13,
+  "mentions": 23910,
+  "triples": 17419,
+  "input_tokens": 3250502,
+  "output_tokens": 3192466,
+  "cost_usd": 1.9213
+}
