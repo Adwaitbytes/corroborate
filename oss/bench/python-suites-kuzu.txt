@@ -1,0 +1,9 @@
+Full Python suite, SELFGRAPH_TEST_STORE=kuzu, -n 2, tests/test_import_cost.py deselected.
+
+fix A (before test_stream_scan was updated to clear the in-memory indexes):
+FAILED tests/test_stream_scan.py::test_whole_namespace_scans_read_kuzu_once
+1 failed, 2821 passed, 79 skipped, 22 warnings in 511.56s (0:08:31)
+After the update: tests/test_stream_scan.py 1 passed.
+
+fix B:
+2821 passed, 79 skipped, 22 warnings in 390.43s (0:06:30)
