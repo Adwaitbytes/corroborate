@@ -449,15 +449,23 @@ class HydraGraphRetriever:
             lines.append(f"  Study {study_id} ({date[:4]}): {direction}, {sig}")
         return tuple(lines)
 
-    def _abstain(self, parsed: ParsedQuestion, as_of: str | None) -> tuple[str, ...]:
-        terms = [t for t in (parsed.outcome, parsed.intervention, parsed.comparator) if t]
-        report = self._graph.check_answerable(" ".join(terms), terms=terms, as_of=as_of)
-        missing = ", ".join(report.missing) or "none"
+    def _abstain(self, parsed: ParsedQuestion) -> tuple[str, ...]:
+        """Which question terms the graph has no entity for, from the same matching the walk used.
+
+        Not SelfGraph's check_answerable: on HydraDB it scans the whole namespace and took minutes per call on
+        this graph (oss/FINDINGS.md #2), and this arm reaches here on every question without a full comparison.
+        """
+        terms = (
+            (parsed.outcome, OUTCOME),
+            (parsed.intervention, TREATMENT),
+            (parsed.comparator, TREATMENT),
+        )
+        missing = ", ".join(t for t, kind in terms if t and not self.match(t, kind)) or "none"
         return (
             (
                 f"Abstention check: the graph holds no finding comparing '{parsed.intervention}' with "
-                f"'{parsed.comparator}' on '{parsed.outcome}'. SelfGraph check_answerable verdict: {report.verdict}; "
-                f"missing terms: {missing}. The evidence may be insufficient."
+                f"'{parsed.comparator}' on '{parsed.outcome}'; missing terms: {missing}. "
+                "The evidence may be insufficient."
             ),
         )
 
@@ -475,7 +483,7 @@ class HydraGraphRetriever:
         if self.config.aggregation:
             notes += self._aggregate(parsed, exact, as_of)
         if self.config.abstention and not exact:
-            notes += self._abstain(parsed, as_of)
+            notes += self._abstain(parsed)
         return Retrieval(
             evidence=evidence,
             latency_ms=(time.perf_counter() - started) * 1000,

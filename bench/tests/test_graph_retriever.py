@@ -191,7 +191,14 @@ def test_as_of_hides_later_studies(retriever: HydraGraphRetriever) -> None:
 def test_abstention_note_when_nothing_matches(retriever: HydraGraphRetriever) -> None:
     q = _question("Is hair growth higher, lower, or the same when comparing minoxidil to sham?")
     result = retriever.retrieve(q, 6000)
-    assert any(n.startswith("Abstention check:") for n in result.notes)
+    (note,) = [n for n in result.notes if n.startswith("Abstention check:")]
+    assert "missing terms: hair growth, minoxidil, sham" in note
+    # Every term is in the graph, but no finding compares the arms on this outcome.
+    swapped = _question(
+        "Is lymphocyst formation higher, lower, or the same when comparing aspirin to placebo?"
+    )
+    (partial,) = [n for n in retriever.retrieve(swapped, 6000).notes if n.startswith("Abstention")]
+    assert "missing terms: none" in partial
     off = retriever.with_config(replace(retriever.config, abstention=False)).retrieve(q, 6000)
     assert not any(n.startswith("Abstention") for n in off.notes)
 
