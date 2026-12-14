@@ -1,14 +1,90 @@
-# Corroborate
+<a href="https://corroborate.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.png">
+    <img alt="Corroborate. Every clinical claim, traced to the trial behind it." src="docs/assets/banner-light.png" width="100%">
+  </picture>
+</a>
 
-**What works.** Every finding quote the graph stores is a verbatim span of its source study, up to case and whitespace (4,606 of 4,606; non-verbatim quotes are dropped at extraction). The API answers "as of" a date by keeping only studies published by then, and returns *insufficient data* without calling the model when nothing matches. The whole benchmark replays offline from a published cache with every preregistered comparison unchanged; the only differing records come from one duplicated benchmark question. A check costs about $0.002 in model calls, and HydraDB graph retrieval took 64 ms at p50 in the benchmark (local HydraDB on a laptop). **What does not:** on the preregistered benchmark it is not more accurate than a hybrid retriever with a reranker (0.567 versus 0.609), as the next sections show.
+<p align="center">
+  <a href="https://corroborate.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/live_demo-corroborate.vercel.app-1E3BD6?style=flat-square&labelColor=0A1868"></a>
+  <a href="results/parity.json"><img alt="Production parity 284 of 284" src="https://img.shields.io/badge/production_parity-284%2F284-1E3BD6?style=flat-square&labelColor=0A1868"></a>
+  <a href="#reproduce"><img alt="make verify passing" src="https://img.shields.io/badge/make_verify-passing-1E3BD6?style=flat-square&labelColor=0A1868"></a>
+  <a href="infra/docker-compose.yml"><img alt="HydraDB 0.5.0" src="https://img.shields.io/badge/HydraDB-0.5.0-1E3BD6?style=flat-square&labelColor=0A1868"></a>
+  <a href="PREREGISTRATION.md"><img alt="Preregistered" src="https://img.shields.io/badge/protocol-preregistered-1E3BD6?style=flat-square&labelColor=0A1868"></a>
+  <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-1E3BD6?style=flat-square&labelColor=0A1868"></a>
+</p>
+
+<p align="center">
+  <a href="https://corroborate.vercel.app"><b>Live app</b></a>
+  &nbsp;·&nbsp;
+  <a href="#judge-it-in-90-seconds"><b>Judge in 90 s</b></a>
+  &nbsp;·&nbsp;
+  <a href="#results"><b>Results</b></a>
+  &nbsp;·&nbsp;
+  <a href="#reproduce"><b>Reproduce</b></a>
+  &nbsp;·&nbsp;
+  <a href="docs/X_ARTICLE.md"><b>Article</b></a>
+  &nbsp;·&nbsp;
+  <a href="docs/GTM.md"><b>GTM</b></a>
+</p>
+
+<br>
 
 Corroborate checks a clinical claim such as "drug A lowers pain compared with placebo" against the trials behind it. It parses the claim into intervention, comparator and outcome, walks a SelfGraph evidence graph stored in HydraDB to every trial finding on that comparison, and answers with a verdict, the graph path to each study, a verbatim sentence from each study, the study dates, and an explicit "insufficient data" when nothing in the graph answers the claim. We tested it against the strongest fair baselines we could build on MedEvidence, under a preregistered protocol. It did not beat them. This README reports that result and what we learned from it.
 
-**Live demo:** https://corroborate.vercel.app
+<a href="https://corroborate.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screen-landing-dark.jpg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/screen-landing-light.jpg">
+    <img alt="The Corroborate landing page at corroborate.vercel.app" src="docs/assets/screen-landing-light.jpg" width="100%">
+  </picture>
+</a>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screen-verdict-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="docs/assets/screen-verdict-light.png">
+        <img alt="A checked claim on /check: the verdict, how the studies point, retriever, latency and cost" src="docs/assets/screen-verdict-light.png" width="100%">
+      </picture>
+      <p align="center"><sub><b>Verdict.</b> The claim, the verdict, how the studies point, and what the check cost.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screen-graph-path-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="docs/assets/screen-graph-path-light.png">
+        <img alt="The graph path from the claim's intervention, comparator and outcome to each study, then each study's verbatim quote" src="docs/assets/screen-graph-path-light.png" width="100%">
+      </picture>
+      <p align="center"><sub><b>Graph path and sources.</b> Every study reached through the graph, each with its date and a verbatim quote.</sub></p>
+    </td>
+  </tr>
+</table>
+
+> [!IMPORTANT]
+> **What works.** Every finding quote the graph stores is a verbatim span of its source study, up to case and whitespace (4,606 of 4,606; non-verbatim quotes are dropped at extraction). The API answers "as of" a date by keeping only studies published by then, and returns *insufficient data* without calling the model when nothing matches. The whole benchmark replays offline from a published cache with every preregistered comparison unchanged; the only differing records come from one duplicated benchmark question. A check costs about $0.002 in model calls, and HydraDB graph retrieval took 64 ms at p50 in the benchmark (local HydraDB on a laptop). **What does not:** on the preregistered benchmark it is not more accurate than a hybrid retriever with a reranker (0.567 versus 0.609), as the next sections show.
 
 Production parity and load-test results from the deployed backend are in [results/parity.json](results/parity.json) and [results/loadtest.json](results/loadtest.json); the numbers in this README come from the offline benchmark only.
 
 Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full results](results/RESULTS.md) · [post-hoc analysis](results/ANALYSIS.md) · [reproduce](docs/REPRODUCE.md) · [replay cache on Hugging Face](https://huggingface.co/datasets/Adwaitkeshari/corroborate-eval-cache) · [upstream issues](oss/FILED.md) · [go-to-market](docs/GTM.md) · [X article](docs/X_ARTICLE.md) · [walkthrough script](docs/WALKTHROUGH_SCRIPT.md) · [launch storyboard](docs/LAUNCH_VIDEO.md)
+
+<details>
+<summary><b>Contents</b></summary>
+
+- [Judge it in 90 seconds](#judge-it-in-90-seconds)
+- [Headline result, honestly](#headline-result-honestly)
+- [How it works](#how-it-works)
+- [Results](#results): [preregistered tests](#preregistered-tests), [ablations](#ablations-including-the-in-memory-control), [ceiling and floor](#ceiling-and-floor), [trust, latency and cost](#trust-latency-and-cost)
+- [Why the graph system lost](#why-the-graph-system-lost)
+- [What HydraDB and SelfGraph do in the product](#what-hydradb-and-selfgraph-do-in-the-product)
+- [Reproduce](#reproduce)
+- [Open-source contributions](#open-source-contributions)
+- [Limitations](#limitations)
+- [Preregistration and deviations](#preregistration-and-deviations)
+- [License and credits](#license-and-credits)
+
+</details>
 
 ## Judge it in 90 seconds
 
@@ -30,7 +106,8 @@ Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full re
 
 ## Headline result, honestly
 
-**The preregistered primary hypothesis (H1: our HydraDB + SelfGraph system is more accurate than hybrid retrieval with a cross-encoder reranker) is not supported.**
+> [!CAUTION]
+> **The preregistered primary hypothesis (H1: our HydraDB + SelfGraph system is more accurate than hybrid retrieval with a cross-encoder reranker) is not supported.**
 
 - Accuracy over all 284 MedEvidence questions, three reader runs: `hydragraph` 0.567 ± 0.007, `hybrid_rerank` 0.609 ± 0.009.
 - Preregistered test (run 1): difference -0.032, 95% cluster-bootstrap CI [-0.076, +0.012], exact McNemar p = 0.16 (12 questions only ours got right, 21 only the baseline got right).
@@ -38,6 +115,41 @@ Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full re
 - H2 (a larger gain on multi-study questions) and H3 (higher study recall) are not supported either. The deficit sits mostly in single-study questions (-0.062, Holm-adjusted p 0.424).
 
 **What it means.** With this reader (Claude Haiku), retrieval is not the bottleneck. A conventional hybrid retriever with a reranker already scores within noise of the oracle that hands the reader the gold studies (0.615; oracle minus baseline +0.006, 95% CI [-0.040, +0.050]). There was little room for any retriever to win. In the tuned configuration the graph supplies the passages of a single best-matched study and dense retrieval fills the rest of the budget, so the graph acts on the answer mainly through its notes. Those notes to the reader (a tally of finding directions, and an abstention hint) moved more answers away from the gold label than towards it: on the 133 questions where the tally appeared, accuracy was 0.629 with it and 0.659 without it (difference -0.030, 95% CI [-0.062, -0.006], exploratory), and the full system made 17 false "insufficient data" calls on run 1 against the baseline's 8. The graph retriever is fast and its provenance is real, but on this benchmark it does not make answers more accurate.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Ingest["Ingest, once"]
+    S[MedEvidence studies] --> C[400-word chunks]
+    C --> X["Haiku extraction per chunk:<br/>findings with verbatim quotes"]
+    X --> G[("HydraDB via SelfGraph<br/>Study, Finding, Treatment, Outcome<br/>SAME_AS synonym edges, event time = study date")]
+  end
+  subgraph Query["Per claim, no LLM in retrieval"]
+    Q[Claim or question] --> P["Rule-based parse:<br/>intervention, comparator, outcome"]
+    P --> M["Entity match:<br/>lexical + Qwen3 embedding"]
+    M --> W["Graph walk: synonym hop, findings on<br/>all three roles ranked first"]
+    G --> W
+    W --> E["Source chunks of the best-matched<br/>studies, each with its graph path"]
+    Q --> D[Dense fill of the remaining budget]
+    W --> N["Notes: finding tally,<br/>or abstention hint"]
+    E --> R["Frozen reader, claude-haiku-5-5:<br/>label, cited studies, rationale"]
+    D --> R
+    N --> R
+    R --> V["Verdict, graph path and verbatim<br/>quote per study, study dates"]
+    M -- "no study matches,<br/>or none by as_of" --> A["Insufficient data,<br/>no model call"]
+  end
+  subgraph Proof["Replay and parity"]
+    K[("LLM cache keyed by request hash,<br/>published on Hugging Face")] -. offline replay .-> R
+    V -. "deployed retriever vs committed run 1" .-> PR["Parity report, /api/parity"]
+  end
+  classDef store fill:#1E3BD6,stroke:#0A1868,color:#F2E8D5
+  classDef out fill:#F2E8D5,stroke:#1E3BD6,color:#0A1868
+  class G,K store
+  class V,A out
+```
+
+The baselines use the same chunks and reader: BM25, dense (Qwen3-Embedding-0.6B), their reciprocal-rank fusion, the fusion plus a `BAAI/bge-reranker-v2-m3` cross-encoder, and a HippoRAG 2 reimplementation over the same extracted facts.
 
 ## Results
 
@@ -54,7 +166,7 @@ All arms share the same chunks, the same 6,000-word evidence budget, the same fr
 | `hydragraph` | **ours**: HydraDB + SelfGraph | 0.567 ± 0.007 | 0.572 | 0.932 | 0.0021 | 3,511 | 5,989 |
 | `closed_book` | floor: no retrieval | 0.378 ± 0.013 | 0.364 | 0.000 | 0.0004 | 3,399 | 5,264 |
 
-## Preregistered tests
+### Preregistered tests
 
 Against the primary baseline `hybrid_rerank`. Exact McNemar on run 1 (b / c = questions only ours / only the baseline got right), paired bootstrap 95% CI resampling Cochrane reviews (10,000 resamples), Holm correction across the secondary family. The last row is exploratory and was not preregistered.
 
@@ -66,9 +178,12 @@ Against the primary baseline `hybrid_rerank`. Exact McNemar on run 1 (b / c = qu
 | H3 | study recall, all | 284 | 0.932 | 0.945 | -0.013 | [-0.040, +0.013] | n/a | n/a | n/a |
 | exploratory | accuracy, all, mean of 3 runs | 284 | 0.567 | 0.609 | -0.042 | [-0.077, -0.009] | n/a | n/a | n/a |
 
-## Ablations, including the in-memory control
+### Ablations, including the in-memory control
 
 Each ablation against the full system, run 1, Holm-corrected within this family. These comparisons against the full system are exploratory; [RESULTS.md](results/RESULTS.md) tests each ablation against the primary baseline inside the preregistered secondary family.
+
+<details>
+<summary><b>Ablation table and notes</b>: five variants of the graph arm, including the HydraDB versus in-memory store control</summary>
 
 | ablation | what changes | accuracy (mean ± sd) | study recall | Δ vs hydragraph, run 1 | 95% CI | McNemar p | Holm p |
 |---|---|---|---|---|---|---|---|
@@ -82,7 +197,9 @@ Each ablation against the full system, run 1, Holm-corrected within this family.
 - **Graph traversal off is the best graph variant.** Dropping synonym hops and the three-way finding intersection (which also removes the tally) scored higher than the full system on run 1 (+0.042, 95% CI [+0.013, +0.074], Holm p 0.038). This is exploratory and the three-run difference is smaller; we report it because it points the same way as the tally result.
 - **Vector seeding matters.** Lexical-only matching without the dense fill loses study recall and accuracy. The graph alone does not find enough of the evidence.
 
-## Ceiling and floor
+</details>
+
+### Ceiling and floor
 
 | comparison | Δ accuracy, run 1 | 95% CI | Δ accuracy, mean of 3 runs | 95% CI |
 |---|---|---|---|---|
@@ -92,9 +209,33 @@ Each ablation against the full system, run 1, Holm-corrected within this family.
 
 The oracle ceiling (the paper's setting, gold studies handed to the reader) is barely above the best retriever, while retrieval of any kind is far above closed-book. Better retrieval cannot buy much more accuracy from this reader on this benchmark.
 
+### Trust, latency and cost
+
+Means over three runs. Retrieval latency is measured on a laptop (Apple silicon, models on MPS); reader latency is the Anthropic API under each run's concurrency, so it also reflects API load at the time.
+
+<details>
+<summary><b>Citation, abstention, parse and latency table</b>: seven arms</summary>
+
+| arm | citation P | citation R | insufficient-data P | insufficient-data R | parse ok | retrieval p50 / p95 ms | reader p50 / p95 ms |
+|---|---|---|---|---|---|---|---|
+| `oracle` | 1.000 | 0.851 | 0.775 | 0.719 | 0.998 | 0 / 0 | 2,608 / 4,855 |
+| `hybrid_rerank` | 0.877 | 0.792 | 0.766 | 0.746 | 0.996 | 1,749 / 2,391 | 3,042 / 5,734 |
+| `bm25` | 0.871 | 0.746 | 0.679 | 0.781 | 0.998 | 1 / 1 | 3,063 / 5,741 |
+| `hipporag2` | 0.873 | 0.780 | 0.701 | 0.693 | 0.996 | 12 / 13 | 3,100 / 5,703 |
+| `hydragraph` | 0.890 | 0.751 | 0.601 | 0.728 | 0.996 | 64 / 366 | 3,425 / 5,841 |
+| `hydragraph_memory` | 0.889 | 0.750 | 0.601 | 0.728 | 0.996 | 156 / 803 | 3,425 / 5,841 |
+| `closed_book` | n/a | 0.000 | 0.218 | 0.316 | 1.000 | 0 / 0 | 3,399 / 5,264 |
+
+The graph retriever is much faster than reranking (no cross-encoder at query time), and HydraDB was faster than the in-memory store here. End-to-end latency is dominated by the reader call. Online cost per question is about the same for every retrieval arm ($0.0021 for ours), because the reader's input tokens dominate it.
+
+</details>
+
 ## Why the graph system lost
 
 Full detail, examples and slices are in [results/ANALYSIS.md](results/ANALYSIS.md). Everything in this section is post hoc and descriptive.
+
+<details>
+<summary><b>Error taxonomy of the discordant pairs</b></summary>
 
 **Error taxonomy of the discordant pairs.** Each question where exactly one of `hydragraph` and `hybrid_rerank` was right (run 1) is classified by the error of the arm that got it wrong, using fixed rules applied in order. Factors are not exclusive.
 
@@ -114,7 +255,12 @@ Full detail, examples and slices are in [results/ANALYSIS.md](results/ANALYSIS.m
 
 The largest group is "no difference" read as "uncertain effect". Retrieval misses explain a minority of losses on both sides: the losing arm lacked a relevant study in 7 of 21 and 5 of 12 pairs.
 
+</details>
+
 **The graph contributes little evidence.** Cross-fit tuning on study recall chose `max_studies = 1` in every fold (`results/tuning/hydragraph.json`): the graph adds the matched chunks of its single best study, and dense retrieval fills the rest of the 6,000 words. Pulling more graph studies used the budget on full-text chunks and lowered recall (deviation 2). So `hydragraph` sees nearly the same passages as a dense retriever, and differs mostly in the notes.
+
+<details>
+<summary><b>The graph tally, with two worked examples</b></summary>
 
 **The graph tally.** On questions where the graph matched findings on all of intervention, comparator and outcome, the reader saw a note such as "3 studies report findings ...: 1 no difference, 1 lower (significant), 1 higher".
 
@@ -133,25 +279,11 @@ The tally is built from every extracted finding, including secondary time points
 - **Question 4** (chromoscopy vs conventional endoscopy, lesions detected; gold *higher*). The tally read "1 no difference, 1 lower (significant), 1 higher"; `hydragraph` answered *uncertain effect*, `hybrid_rerank` *higher*.
 - **Question 81** (indoor residual spraying plus nets vs nets alone, malaria prevalence; gold *no difference*). The tally read "2 lower, 1 unclear, 1 higher"; `hydragraph` answered *uncertain effect*, `hybrid_rerank` *no difference*.
 
+</details>
+
 **Abstention.** The abstention note ("the graph holds no finding comparing ... The evidence may be insufficient") appeared on about half the questions, because exact matching of question terms to graph entities is strict. It lowered insufficient-data precision (0.601 versus 0.766 for the baseline): the reader abstained on answerable questions.
 
 **Extraction quality.** One Haiku call per chunk (1,673 calls, $1.92 once, $0.0068 per question amortised) produced 4,606 findings. Every kept quote is verbatim in its source chunk up to case and whitespace (13 non-verbatim quotes were dropped at extraction) and every relevant study has at least one finding. The weak link is not extraction coverage but matching a question's wording to the right findings and summarising them faithfully.
-
-## Trust, latency and cost
-
-Means over three runs. Retrieval latency is measured on a laptop (Apple silicon, models on MPS); reader latency is the Anthropic API under each run's concurrency, so it also reflects API load at the time.
-
-| arm | citation P | citation R | insufficient-data P | insufficient-data R | parse ok | retrieval p50 / p95 ms | reader p50 / p95 ms |
-|---|---|---|---|---|---|---|---|
-| `oracle` | 1.000 | 0.851 | 0.775 | 0.719 | 0.998 | 0 / 0 | 2,608 / 4,855 |
-| `hybrid_rerank` | 0.877 | 0.792 | 0.766 | 0.746 | 0.996 | 1,749 / 2,391 | 3,042 / 5,734 |
-| `bm25` | 0.871 | 0.746 | 0.679 | 0.781 | 0.998 | 1 / 1 | 3,063 / 5,741 |
-| `hipporag2` | 0.873 | 0.780 | 0.701 | 0.693 | 0.996 | 12 / 13 | 3,100 / 5,703 |
-| `hydragraph` | 0.890 | 0.751 | 0.601 | 0.728 | 0.996 | 64 / 366 | 3,425 / 5,841 |
-| `hydragraph_memory` | 0.889 | 0.750 | 0.601 | 0.728 | 0.996 | 156 / 803 | 3,425 / 5,841 |
-| `closed_book` | n/a | 0.000 | 0.218 | 0.316 | 1.000 | 0 / 0 | 3,399 / 5,264 |
-
-The graph retriever is much faster than reranking (no cross-encoder at query time), and HydraDB was faster than the in-memory store here. End-to-end latency is dominated by the reader call. Online cost per question is about the same for every retrieval arm ($0.0021 for ours), because the reader's input tokens dominate it.
 
 ## What HydraDB and SelfGraph do in the product
 
@@ -166,31 +298,6 @@ These are provenance and product features, not accuracy gains; the benchmark abo
 | Per-study effect tally | Studies grouped with their finding direction, counted by effect | `core.py` (`group_by_study`, `tally`) |
 
 A vector index returns passages ranked by similarity, and with date metadata it can filter them by date. It does not say which trial finding a passage supports, in which direction and with what significance, or that two differently worded interventions are the same node. Whether users value that is a product question this benchmark does not answer.
-
-## How it works
-
-```mermaid
-flowchart LR
-  subgraph Ingest["Ingest, once"]
-    S[MedEvidence studies] --> C[400-word chunks]
-    C --> X["Haiku extraction per chunk:<br/>findings with verbatim quotes"]
-    X --> G[("HydraDB via SelfGraph<br/>Study, Finding, Treatment, Outcome<br/>SAME_AS synonym edges, event time = study date")]
-  end
-  subgraph Query["Per question, no LLM in retrieval"]
-    Q[Claim or question] --> P["Rule-based parse:<br/>intervention, comparator, outcome"]
-    P --> M["Entity match:<br/>lexical + Qwen3 embedding"]
-    M --> W["Walk: synonym hop, findings on<br/>all three roles ranked first"]
-    G --> W
-    W --> E["Source chunks of the best-matched<br/>studies, each with its graph path"]
-    Q --> D[Dense fill of the remaining budget]
-    W --> N["Notes: finding tally,<br/>or abstention hint"]
-    E --> R["Frozen reader, claude-haiku-5-5:<br/>label, cited studies, rationale"]
-    D --> R
-    N --> R
-  end
-```
-
-The baselines use the same chunks and reader: BM25, dense (Qwen3-Embedding-0.6B), their reciprocal-rank fusion, the fusion plus a `BAAI/bge-reranker-v2-m3` cross-encoder, and a HippoRAG 2 reimplementation over the same extracted facts.
 
 ## Reproduce
 
@@ -207,13 +314,17 @@ make check                # lint, strict types, tests, and every README number a
 
 Needs `uv`, `zstd`, Docker for the HydraDB arms, and the open embedding and reranker models from Hugging Face. [docs/REPRODUCE.md](docs/REPRODUCE.md) records a run of this from a fresh clone and the field-by-field diff against the committed results (`scripts/compare_replay.py`).
 
-**One known gap.** MedEvidence contains one duplicated question (ids 228 and 229: same text, gold label and evidence). Their reader requests are byte-identical, so they share one cache entry, but during the live runs both were sent concurrently and the cache kept only the last response. A replay therefore gives both the same answer, while the committed results hold the two live answers. Every other record replays exactly. The effect is confined to question 228: its label changes in one cell (`closed_book` run 3, one more correct answer), and its citations or token counts in a few others. The preregistered comparisons use run 1, where no label changes. We kept the committed results as scored and document the difference rather than overwrite them.
+> [!NOTE]
+> **One known gap.** MedEvidence contains one duplicated question (ids 228 and 229: same text, gold label and evidence). Their reader requests are byte-identical, so they share one cache entry, but during the live runs both were sent concurrently and the cache kept only the last response. A replay therefore gives both the same answer, while the committed results hold the two live answers. Every other record replays exactly. The effect is confined to question 228: its label changes in one cell (`closed_book` run 3, one more correct answer), and its citations or token counts in a few others. The preregistered comparisons use run 1, where no label changes. We kept the committed results as scored and document the difference rather than overwrite them.
 
 ## Open-source contributions
 
 Building the graph arm on HydraDB surfaced performance problems in SelfGraph. Two are filed upstream with failing fixtures, measurements and fix branches: `check_answerable` reading the whole namespace on HydraDB, where one call took 485 s on our graph ([hydra-db/selfgraph#1597](https://github.com/hydra-db/selfgraph/issues/1597)), and time-travel (`as_of`) reads skipping the seed index ([hydra-db/selfgraph#1598](https://github.com/hydra-db/selfgraph/issues/1598)). A third problem we hit (evidence upserts timing out during bulk load) was already covered upstream, so we did not file a duplicate. A maintainer approved both issues after reproducing them on commit `c727aca6`; the fixes are open as [hydra-db/selfgraph#1623](https://github.com/hydra-db/selfgraph/pull/1623) (closes #1597) and [hydra-db/selfgraph#1624](https://github.com/hydra-db/selfgraph/pull/1624) (closes #1598), awaiting review and not merged. Details, repros and patches are in [oss/](oss/), filed issues in [oss/FILED.md](oss/FILED.md), and all findings in [oss/FINDINGS.md](oss/FINDINGS.md).
 
 ## Limitations
+
+<details>
+<summary><b>Ten limitations</b>: sample size, reader, corpus, design leakage, baselines, abstention, parsing, cache race, latency, post-hoc analysis</summary>
 
 - **Small N.** 284 questions from 100 Cochrane reviews. Confidence intervals are wide; a true difference of a few points either way cannot be ruled out.
 - **One reader, and a small one.** Claude Haiku was chosen for a $50 project budget (deviation 1). A stronger reader might use the graph's notes better, or might widen the gap between retrieval and the oracle. We did not test that.
@@ -226,12 +337,16 @@ Building the graph arm on HydraDB surfaced performance problems in SelfGraph. Tw
 - **Latency was measured on one laptop** and reader latency depends on API load at run time; treat latency comparisons as indicative.
 - **The post-hoc analysis is exploratory.** It was specified after the primary result was known and is not corrected for the number of things we looked at.
 
+</details>
+
 ## Preregistration and deviations
 
 The protocol, hypotheses, metrics and statistics were frozen in [PREREGISTRATION.md](PREREGISTRATION.md) before any retrieval system or reader was run. Five deviations are logged there with reasons and timing: the reader model (Haiku instead of Sonnet, for budget), the graph design revision using retrieval recall, the simplified abstention check, the HippoRAG 2 reimplementation, and two graph-arm outputs seen in a plumbing check. Per that log, answer accuracy was never used to tune, select or change a retriever, prompt or setting, and nothing was changed after the scored runs.
 
-## License
+## License and credits
 
 Code: MIT, see [LICENSE](LICENSE).
 
 MedEvidence (Zhang et al., ICLR 2026) is MIT-licensed. The replay cache on Hugging Face contains MedEvidence text and `claude-haiku-5-5` outputs and is released under MIT; see its dataset card.
+
+Banner and screenshot art: halftone statue artwork by [@alimdesigner_](https://x.com/alimdesigner_), shared for free use in projects, credit given; see [docs/assets/CREDITS.md](docs/assets/CREDITS.md). Built by Adwait Keshari.
