@@ -1283,7 +1283,9 @@ def render_markdown(a: Analysis) -> str:
         "## 3. The aggregation tally",
         "",
         f"Graph notes recovered for {tally.notes_recovered} of {tally.questions} `{a.primary}` "
-        f"run-1 answers. A tally of exactly matched findings was shown for "
+        "run-1 answers (an answer cannot be matched when the cache holds a different response to "
+        "the same request, which happens only for the duplicated question; see "
+        "`docs/REPRODUCE.md`). A tally of exactly matched findings was shown for "
         f"{_pct(tally.with_tally, tally.questions)} questions and the abstention note for "
         f"{_pct(tally.with_abstention_note, tally.questions)}.",
         "",

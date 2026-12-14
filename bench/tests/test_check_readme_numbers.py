@@ -89,3 +89,10 @@ def test_main_reports_failure(tmp_path: Path, capsys: pytest.CaptureFixture[str]
     readme.write_text("Accuracy was 0.999.\n")
     assert main(["--readme", str(readme), "--results", str(RESULTS)]) == 1
     assert "0.999" in capsys.readouterr().err
+
+
+def test_main_fails_cleanly_without_readme(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["--readme", str(tmp_path / "missing.md"), "--results", str(RESULTS)]) == 1
+    assert "does not exist" in capsys.readouterr().err

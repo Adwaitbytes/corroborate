@@ -42,7 +42,15 @@ ABLATIONS: dict[str, str] = {
     "hydragraph_abstention_off": "no abstention note",
     "hydragraph_memory": "same algorithm on an in-memory store instead of HydraDB",
 }
-TRUST_ARMS = ("oracle", "hybrid_rerank", "bm25", "hipporag2", "hydragraph", "closed_book")
+TRUST_ARMS = (
+    "oracle",
+    "hybrid_rerank",
+    "bm25",
+    "hipporag2",
+    "hydragraph",
+    "hydragraph_memory",
+    "closed_book",
+)
 ERROR_TYPES = (
     "parse failure",
     "false abstention",
@@ -506,6 +514,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("\n\n".join(render(summary, analysis) for render in TABLES))
         return 0
     readme = cast(Path, args.readme)
+    if not readme.is_file():
+        print(f"FAIL {readme} does not exist", file=sys.stderr)
+        return 1
     problems = check(readme.read_text(encoding="utf-8"), summary, analysis)
     for problem in problems:
         print(f"FAIL {problem}", file=sys.stderr)

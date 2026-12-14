@@ -119,7 +119,7 @@ Illustrative examples (chosen by a fixed rule, stated per example):
 
 ## 3. The aggregation tally
 
-Graph notes recovered for 283 of 284 `hydragraph` run-1 answers. A tally of exactly matched findings was shown for 133/284 (46.8%) questions and the abstention note for 150/284 (52.8%).
+Graph notes recovered for 283 of 284 `hydragraph` run-1 answers (an answer cannot be matched when the cache holds a different response to the same request, which happens only for the duplicated question; see `docs/REPRODUCE.md`). A tally of exactly matched findings was shown for 133/284 (46.8%) questions and the abstention note for 150/284 (52.8%).
 
 Tally label (post hoc: plurality over tallied studies; a significant or unqualified direction keeps it, a non-significant one counts as no difference, unclear counts as uncertain) against gold:
 
