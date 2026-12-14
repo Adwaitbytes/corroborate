@@ -13,3 +13,6 @@ research_notes/
 reports/
 .claude/
 infra/.hydradb/
+
+# Staged into the API image by infra/deploy.md (caches and scored results); never committed.
+app/api/deploy-assets/

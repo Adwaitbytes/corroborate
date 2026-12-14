@@ -10,6 +10,8 @@ dependencies = [
     "bench",
     "fastapi>=0.168.0",
     "pydantic>=2.14.4",
+    # Declared here only to pin the CPU wheel on Linux (the Fly image); bench brings it in anyway.
+    "torch>=2.15.0",
     "uvicorn[standard]>=0.56.0",
 ]
 
@@ -22,6 +24,12 @@ build-backend = "uv_build"
 
 [tool.uv.sources]
 bench = { path = "../../bench", editable = true }
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [dependency-groups]
 dev = [

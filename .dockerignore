@@ -11,3 +11,6 @@
 data/
 _ref/
 app/web/
+# Live benchmark caches; the API image takes a staged copy from app/api/deploy-assets/ instead.
+bench/.cache
+infra/.hydradb
