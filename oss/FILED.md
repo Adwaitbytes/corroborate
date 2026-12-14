@@ -5,11 +5,14 @@ main `c727aca`.
 
 | Draft | Issue | Status at filing | Fix branch (local) | PR body |
 |---|---|---|---|---|
-| A: `check_answerable` reads the whole namespace on HydraDB | https://github.com/hydra-db/selfgraph/issues/1597 | open, not yet `/approved` | `perf/answerable-index` 9001366 | `oss/pr-A.md` |
-| B: `as_of` / `known_at` reads skip the seed index | https://github.com/hydra-db/selfgraph/issues/1598 | open, not yet `/approved` | `perf/seed-index-as-of` 5628c3a | `oss/pr-B.md` |
+| A: `check_answerable` reads the whole namespace on HydraDB | https://github.com/hydra-db/selfgraph/issues/1597 | `/approved` (adityamishra-hydradb, option 1) | `perf/answerable-index` 9001366 | https://github.com/hydra-db/selfgraph/pull/1623 |
+| B: `as_of` / `known_at` reads skip the seed index | https://github.com/hydra-db/selfgraph/issues/1598 | `/approved` (adityamishra-hydradb, plan as proposed) | `perf/seed-index-as-of` 5628c3a | https://github.com/hydra-db/selfgraph/pull/1624 |
 
-No PR is open. CONTRIBUTING requires `/approved` on the issue first (usually from adityamishra-hydradb,
-arrry-hydraDB or jaywyawhare).
+Both issues were `/approved` by adityamishra-hydradb after reproducing on c727aca6 (A: go with option 1, #1477 stays
+separate; B: the proposed plan, both SDKs). Upstream main had not moved, so the branches stayed on c727aca6. Checks
+rerun before pushing (precheck, the HydraDB repro and suites on a capped HydraDB 0.5.0 node, Kuzu suites, TS vitest
+on Kuzu and HydraDB, `tsc`, ruff), all passing. Fork: https://github.com/Adwaitbytes/selfgraph. PRs opened from it:
+#1623 (closes #1597) and #1624 (closes #1598), bodies from `oss/pr-A.md` / `oss/pr-B.md` with the approval box ticked.
 
 ## Dedupe (done before filing)
 
@@ -52,7 +55,7 @@ A still fails with `assert 892 < 160`, B with `assert 5 == 1`. Rows per call at 
 `oss/fix-A.patch` and `oss/fix-B.patch` are the rebased commits (A needed one import line merged in
 `typescript/src/retrieval.ts`).
 
-## When an issue gets `/approved`
+## How the PRs were opened (kept for re-runs)
 
 Check first: `gh issue view 1597 -R hydra-db/selfgraph --comments` (and 1598). For A, open the PR only if the
 maintainer picks option 1 (in-process index); option 2 needs a different change. Follow the approval's scope text if
