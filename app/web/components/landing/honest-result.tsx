@@ -57,18 +57,21 @@ export function HonestResult() {
     <section aria-labelledby="honest-heading" className="relative isolate mt-28 overflow-hidden bg-[#0b1a7a] text-[#f2e8d5] sm:mt-40">
       <Image src={ruins} alt="" fill sizes="100vw" placeholder="blur" className="-z-20 object-cover object-[70%_center]" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0b1a7a] via-[#0b1a7a]/88 to-[#0b1a7a]/45" />
-      <div className="mx-auto grid max-w-[1240px] gap-14 px-5 py-32 sm:px-8 sm:py-44 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+      <div className="container-x section-y">
         <div className="reveal">
-          <p className="eyebrow text-[#f2e8d5]/70">The honest result</p>
-          <h2 id="honest-heading" className="display mt-5 text-[2.6rem] sm:text-[4rem]">
-            The graph did not win. <span className="text-[#f2e8d5]/55">We say so up front.</span>
+          <p className="eyebrow text-[#f2e8d5]/75">The honest result</p>
+          <h2 id="honest-heading" className="display mt-5 max-w-[22ch] text-d2">
+            The graph did not win. <span className="text-[#c9c2e0]">We say so up front.</span>
           </h2>
-          <p className="mt-7 max-w-[52ch] text-[16px] leading-relaxed text-[#f2e8d5]/80">
+        </div>
+        <div className="mt-14 grid gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+        <div className="reveal">
+          <p className="max-w-[52ch] text-lg text-[#f2e8d5]/85">
             The analysis plan was frozen before any system ran. On all 284 questions, HydraDB with SelfGraph scored 0.567
             and a tuned hybrid retriever with a reranker scored 0.609. The difference is not significant, and it points the
             wrong way for us.
           </p>
-          <p className="mt-4 max-w-[52ch] text-[16px] leading-relaxed text-[#f2e8d5]/80">
+          <p className="mt-4 max-w-[52ch] text-lg text-[#f2e8d5]/85">
             Retrieval is saturated on this benchmark: handing the reader the exact gold studies adds only 0.6 points over
             the best baseline. The bottleneck is reading the evidence, not finding it.
           </p>
@@ -79,7 +82,7 @@ export function HonestResult() {
                   href={item.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#f2e8d5]/30 px-3.5 py-1.5 font-mono text-[11.5px] tracking-[0.08em] uppercase transition-colors duration-150 hover:border-[#f2e8d5] hover:bg-[#f2e8d5]/8 focus-visible:ring-2 focus-visible:ring-[#f2e8d5] focus-visible:outline-none"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#f2e8d5]/30 px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-150 hover:border-[#f2e8d5] hover:bg-[#f2e8d5]/8 focus-visible:ring-2 focus-visible:ring-[#f2e8d5] focus-visible:outline-none"
                 >
                   {item.label}
                   <ArrowUpRight className="size-3" aria-hidden />
@@ -92,10 +95,10 @@ export function HonestResult() {
 
         <figure className="reveal self-center rounded-[10px] border border-border bg-card p-5 text-card-foreground shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)] sm:p-8">
           <div className="flex items-baseline justify-between gap-4">
-            <p className="eyebrow">Accuracy, 284 questions</p>
-            <p className="font-mono text-[11px] text-muted-foreground">Δ in points · 95% CI</p>
+            <p className="text-sm font-medium">Accuracy, 284 questions</p>
+            <p className="font-mono text-[12px] text-muted-foreground">Δ in points · 95% CI</p>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 border-b border-dashed border-foreground/20 pb-6">
+          <div className="mt-6 grid grid-cols-2 gap-4 border-b border-foreground/12 pb-6">
             <div>
               <p className="font-display text-[3rem] leading-none tracking-[-0.02em] text-primary">0.567</p>
               <p className="mt-2 text-[13px] text-muted-foreground">HydraDB + SelfGraph</p>
@@ -118,7 +121,7 @@ export function HonestResult() {
                     </span>
                   </p>
                 </div>
-                <p className="mt-0.5 text-[12.5px] text-muted-foreground">{row.note}</p>
+                <p className="mt-0.5 text-[13px] text-muted-foreground">{row.note}</p>
                 <div className="relative mt-3 h-5" aria-hidden>
                   <div className="absolute inset-x-0 top-1/2 h-px bg-foreground/10" />
                   <div className="absolute top-0 bottom-0 w-px bg-foreground/45" style={{ left: pos(0) }} />
@@ -134,18 +137,19 @@ export function HonestResult() {
               </li>
             ))}
           </ul>
-          <div className="relative mt-3 h-4 font-mono text-[10.5px] text-muted-foreground" aria-hidden>
+          <div className="relative mt-3 h-4 font-mono text-[12px] text-muted-foreground" aria-hidden>
             {TICKS.map((tick) => (
               <span key={tick} className="absolute -translate-x-1/2 tabular-nums" style={{ left: pos(tick) }}>
                 {signed(tick).replace(".0", "")}
               </span>
             ))}
           </div>
-          <figcaption className="mt-6 text-[12.5px] leading-relaxed text-muted-foreground">
+          <figcaption className="mt-6 text-[13px] leading-relaxed text-muted-foreground">
             Run 1, paired bootstrap with 10,000 resamples; p from McNemar&apos;s test. Intervals that cross zero are not
             a difference.
           </figcaption>
         </figure>
+        </div>
       </div>
     </section>
   );

@@ -14,22 +14,19 @@ const TIMELINE = [
 
 const cardClass =
   "relative mt-6 flex-1 overflow-hidden rounded-[10px] border border-[#1e2654] bg-[#0e1440] p-5 text-[#efe4cc] shadow-[0_24px_48px_-28px_rgba(11,26,122,0.55)] sm:p-6";
-const label = "font-mono text-[10px] tracking-[0.14em] text-[#efe4cc]/50 uppercase";
+const label = "text-[12px] font-medium text-[#efe4cc]/60";
 
 // Values in every card come from the same live API answer as the card above (MedEvidence question 0).
 export function Features() {
   return (
-    <section aria-labelledby="features-heading" className="mx-auto max-w-[1240px] px-5 pt-28 sm:px-8 sm:pt-40">
+    <section aria-labelledby="features-heading" className="container-x section-y pt-0!">
       <div className="reveal max-w-3xl">
-        <p className="eyebrow">What you get back</p>
-        <h2 id="features-heading" className="display mt-5 text-[2.6rem] sm:text-[4rem]">
-          An answer with its receipts, <span className="tail">every time.</span>
-        </h2>
+        <h2 id="features-heading" className="display text-d2">What you get back</h2>
       </div>
       <div className="mt-14 grid gap-12 md:grid-cols-3 md:gap-6">
         <article className="reveal flex flex-col">
-          <h3 className="text-[18px] font-medium tracking-[-0.01em]">A verdict, or a refusal</h3>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
+          <h3 className="text-lg font-medium tracking-[-0.01em]">A verdict, or a refusal</h3>
+          <p className="mt-2 text-base text-muted-foreground">
             Higher, lower, no difference or uncertain effect. When the graph holds nothing on the claim, the answer is
             insufficient data.
           </p>
@@ -43,7 +40,7 @@ export function Features() {
               {["Higher", "Lower", "No difference", "Uncertain", "Insufficient data"].map((v) => (
                 <span
                   key={v}
-                  className={`rounded-full border px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] uppercase ${v === "Uncertain" ? "border-[#8fa2ff] bg-[#8fa2ff]/15 text-[#c3ccff]" : "border-[#efe4cc]/12 text-[#efe4cc]/45"}`}
+                  className={`rounded-full border px-2.5 py-1 text-[12px] font-medium ${v === "Uncertain" ? "border-[#8fa2ff] bg-[#8fa2ff]/15 text-[#c3ccff]" : "border-[#efe4cc]/12 text-[#efe4cc]/45"}`}
                 >
                   {v}
                 </span>
@@ -53,14 +50,14 @@ export function Features() {
         </article>
 
         <article className="reveal flex flex-col [transition-delay:80ms]">
-          <h3 className="text-[18px] font-medium tracking-[-0.01em]">Every study accounted for</h3>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
+          <h3 className="text-lg font-medium tracking-[-0.01em]">Every study accounted for</h3>
+          <p className="mt-2 text-base text-muted-foreground">
             A tally of what each retrieved study says on the outcome, including the ones that say nothing.
           </p>
           <div className={cardClass} aria-hidden>
             <div className="flex items-baseline justify-between">
               <p className={label}>Tally</p>
-              <p className="font-mono text-[11px] text-[#efe4cc]/55">16 studies</p>
+              <p className="font-mono text-[12px] text-[#efe4cc]/55">16 studies</p>
             </div>
             <ul className="mt-4 space-y-2.5">
               {TALLY.map((row) => (
@@ -80,8 +77,8 @@ export function Features() {
         </article>
 
         <article className="reveal flex flex-col [transition-delay:160ms]">
-          <h3 className="text-[18px] font-medium tracking-[-0.01em]">Dated, so you know what was known</h3>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
+          <h3 className="text-lg font-medium tracking-[-0.01em]">Dated, so you know what was known</h3>
+          <p className="mt-2 text-base text-muted-foreground">
             Each study carries its publication date. Ask as of a past date and later trials drop out.
           </p>
           <div className={cardClass} aria-hidden>
@@ -95,7 +92,7 @@ export function Features() {
                       className={`size-[11px] rounded-full border border-[#8fa2ff] ${point.effect === "higher" ? "bg-[#8fa2ff]" : "bg-[#0e1440]"}`}
                     />
                     <span className="font-display text-[1.5rem] leading-none">{point.year}</span>
-                    <span className="font-mono text-[10px] text-[#efe4cc]/50">{point.id}</span>
+                    <span className="font-mono text-[12px] text-[#efe4cc]/50">{point.id}</span>
                   </li>
                 ))}
               </ol>

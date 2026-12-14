@@ -12,4 +12,5 @@ export const LINKS = {
   issue1598: "https://github.com/hydra-db/selfgraph/issues/1598",
   pr1623: "https://github.com/hydra-db/selfgraph/pull/1623",
   pr1624: "https://github.com/hydra-db/selfgraph/pull/1624",
+  upstream: "https://github.com/hydra-db/selfgraph/pulls?q=author%3AAdwaitbytes",
 } as const;

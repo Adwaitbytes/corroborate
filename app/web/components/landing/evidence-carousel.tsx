@@ -1,7 +1,8 @@
 "use client";
 
+import { Pause, Play } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 
 import caryatids from "@/public/caryatids.webp";
 import laurel from "@/public/hero-laurel.webp";
@@ -92,33 +93,34 @@ const CHIP: Record<Role, { label: string; className: string }> = {
   retrieved: { label: "Retrieved · Not cited", className: "border border-[#f2e8d5]/40 bg-[#070b26]/55 text-[#f2e8d5]" },
 };
 
-// Alternating heights give the staggered row its rhythm.
-const STAGGER = ["mt-10", "mt-4", "mt-0", "mt-6", "mt-12", "mt-2", "mt-8"] as const;
-const DRIFT_PX_PER_FRAME = 0.35;
 
 function Card({ study, index, copy = false }: { study: StudyCard; index: number; copy?: boolean }) {
   const chip = CHIP[study.role];
   return (
-    <li aria-hidden={copy || undefined} inert={copy} className={`w-[232px] shrink-0 sm:w-[260px] ${STAGGER[index % STAGGER.length]}`}>
-      <article className="group relative aspect-[3/4] overflow-hidden bg-[#0b1a7a] text-[#f2e8d5] shadow-[0_30px_50px_-30px_rgba(11,26,122,0.7)]">
+    <li
+      aria-hidden={copy || undefined}
+      inert={copy}
+      className={`mr-5 w-[232px] shrink-0 snap-start sm:w-[260px] ${index % 2 === 1 ? "translate-y-6" : ""} ${copy ? "motion-reduce:hidden" : ""}`}
+    >
+      <article className="group relative transition-transform duration-[320ms] ease-(--ease-out-quart) hover:-translate-y-1.5 motion-reduce:hover:translate-y-0 aspect-[3/4] overflow-hidden bg-[#0b1a7a] text-[#f2e8d5] shadow-[0_30px_50px_-30px_rgba(11,26,122,0.7)]">
         <Image
           src={study.art}
           alt=""
           fill
           sizes="260px"
-          quality={60}
+         
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           style={{ objectPosition: study.focus }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#070b26] via-[#070b26]/55 to-transparent" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3">
-          <span className={`px-2 py-1 font-mono text-[9.5px] tracking-[0.1em] uppercase ${chip.className}`}>
+          <span className={`px-2 py-1 text-[12px] font-medium ${chip.className}`}>
             {chip.label}
           </span>
         </div>
         <div className="absolute inset-x-0 bottom-0 p-4">
           <p className="line-clamp-3 text-[13px] leading-snug text-[#f2e8d5]/95">&ldquo;{study.quote}&rdquo;</p>
-          <p className="mt-3 flex justify-between font-mono text-[10.5px] tracking-[0.08em] text-[#f2e8d5]/70">
+          <p className="mt-3 flex justify-between text-[12px] font-medium text-[#f2e8d5]/70">
             <span>Study {study.id}</span>
             <span>{study.date}</span>
           </p>
@@ -129,71 +131,42 @@ function Card({ study, index, copy = false }: { study: StudyCard; index: number;
 }
 
 export function EvidenceCarousel() {
-  const scroller = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let paused = false;
-    let frame = 0;
-    let offset = el.scrollLeft;
-    const pause = () => {
-      paused = true;
-    };
-    const resume = () => {
-      paused = false;
-      offset = el.scrollLeft;
-    };
-    const tick = () => {
-      if (!paused) {
-        const half = el.scrollWidth / 2;
-        offset += DRIFT_PX_PER_FRAME;
-        if (offset >= half) offset -= half;
-        el.scrollLeft = offset;
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    el.addEventListener("pointerenter", pause);
-    el.addEventListener("pointerleave", resume);
-    el.addEventListener("focusin", pause);
-    el.addEventListener("focusout", resume);
-    el.addEventListener("touchstart", pause, { passive: true });
-    frame = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(frame);
-      el.removeEventListener("pointerenter", pause);
-      el.removeEventListener("pointerleave", resume);
-      el.removeEventListener("focusin", pause);
-      el.removeEventListener("focusout", resume);
-      el.removeEventListener("touchstart", pause);
-    };
-  }, []);
+  const [playing, setPlaying] = useState(true);
 
   return (
-    <section aria-labelledby="evidence-heading" className="pt-24 sm:pt-32">
-      <div className="reveal mx-auto flex max-w-[1240px] flex-col gap-4 px-5 sm:flex-row sm:items-end sm:justify-between sm:px-8">
-        <div>
-          <p className="eyebrow">One real answer, study by study</p>
-          <h2 id="evidence-heading" className="display mt-5 max-w-[18ch] text-[2.6rem] sm:text-[3.6rem]">
-            Every card is a trial, <span className="tail">quoted as published.</span>
-          </h2>
+    <section aria-labelledby="evidence-heading" className="section-y pt-0!">
+      <div className="reveal container-x flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <h2 id="evidence-heading" className="display max-w-[18ch] text-d2">
+          The studies behind one answer
+        </h2>
+        <div className="flex items-end gap-6">
+          <p className="max-w-[40ch] text-base text-muted-foreground">
+            Retrieved for the drainage question. Three were cited; the rest were read and set aside.
+          </p>
+          <button
+            type="button"
+            onClick={() => setPlaying((value) => !value)}
+            aria-pressed={!playing}
+            aria-label={playing ? "Pause the moving study cards" : "Play the moving study cards"}
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full ring-1 ring-foreground/25 transition-colors hover:ring-foreground/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:hidden"
+          >
+            {playing ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
+          </button>
         </div>
-        <p className="max-w-[40ch] text-[15px] leading-relaxed text-muted-foreground">
-          The studies retrieved for the drainage question. Three were cited; the rest were read and set aside.
-        </p>
       </div>
       <div
-        ref={scroller}
         tabIndex={0}
         role="region"
-        aria-label="Retrieved studies, scroll horizontally"
-        className="mt-10 overflow-x-auto [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&::-webkit-scrollbar]:hidden"
+        aria-label="Studies retrieved for one answer"
+        className="group/marquee mt-12 overflow-x-hidden pb-14 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:snap-x motion-reduce:snap-mandatory motion-reduce:overflow-x-auto"
       >
-        <ul className="flex w-max gap-5 px-5 pb-16 sm:px-8">
+        <ul
+          data-playing={playing}
+          className="flex w-max motion-reduce:px-(--gutter) [animation:marquee_90s_linear_infinite] will-change-transform group-focus-within/marquee:[animation-play-state:paused] group-hover/marquee:[animation-play-state:paused] data-[playing=false]:[animation-play-state:paused] motion-reduce:animate-none"
+        >
           {STUDIES.map((study, index) => (
             <Card key={study.id} study={study} index={index} />
           ))}
-          {/* A second, hidden copy lets the drift loop without a visible seam. */}
           {STUDIES.map((study, index) => (
             <Card key={`${study.id}-loop`} study={study} index={index} copy />
           ))}

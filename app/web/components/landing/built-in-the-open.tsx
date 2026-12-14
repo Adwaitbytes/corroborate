@@ -32,23 +32,21 @@ const ITEMS = [
 
 export function BuiltInTheOpen() {
   return (
-    <section aria-labelledby="open-heading" className="relative isolate overflow-hidden border-t border-dashed border-[#f2e8d5]/20 bg-[#0b1a7a] text-[#f2e8d5]">
+    <section aria-labelledby="open-heading" className="relative isolate overflow-hidden border-t border-[#f2e8d5]/15 bg-[#0b1a7a] text-[#f2e8d5]">
       <Image src={caryatids} alt="" fill sizes="100vw" placeholder="blur" className="-z-20 object-cover object-left" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#0b1a7a] via-[#0b1a7a]/80 to-[#0b1a7a]/20 max-md:bg-[#0b1a7a]/80" />
       <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-[#0b1a7a] to-transparent" />
-      <div className="mx-auto max-w-[1240px] px-5 py-32 sm:px-8 sm:py-44">
+      <div className="container-x section-y">
       <div className="reveal ml-auto max-w-2xl md:text-right">
-        <p className="eyebrow text-[#f2e8d5]/70">Built in the open</p>
-        <h2 id="open-heading" className="display mt-5 text-[2.6rem] sm:text-[4rem]">
-          Check our work, <span className="text-[#f2e8d5]/55">not our word.</span>
-        </h2>
+        <p className="eyebrow text-[#f2e8d5]/75">Built in the open</p>
+        <h2 id="open-heading" className="display mt-5 text-d2">Reproduce it yourself</h2>
       </div>
       <ul className="reveal mt-14 grid gap-px overflow-hidden rounded-[10px] border border-border bg-border text-card-foreground shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)] md:ml-auto md:max-w-[1000px] md:grid-cols-3">
         {ITEMS.map((item) => (
           <li key={item.title} className="flex flex-col bg-card p-6 sm:p-8">
-            <p className="eyebrow">{item.eyebrow}</p>
-            <h3 className="mt-6 font-display text-[1.9rem] leading-[1.05] tracking-[-0.015em]">{item.title}</h3>
-            <p className="mt-3 flex-1 text-[14.5px] leading-relaxed text-muted-foreground">{item.body}</p>
+            <p className="text-sm font-medium text-primary">{item.eyebrow}</p>
+            <h3 className="mt-6 font-display text-d3">{item.title}</h3>
+            <p className="mt-3 flex-1 text-base text-muted-foreground">{item.body}</p>
             <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
             <a
               href={item.href}
