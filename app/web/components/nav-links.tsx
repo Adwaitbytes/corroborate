@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/benchmark", label: "Benchmark" },
   { href: "/method", label: "Method" },
   { href: "/parity", label: "Parity" },
+  { href: "/for-teams", label: "For teams" },
 ] as const;
 
 export function NavLinks({ className }: { className?: string }) {

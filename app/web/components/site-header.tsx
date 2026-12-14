@@ -25,8 +25,8 @@ export function SiteHeader() {
           <Mark className="group-data-[overlay=true]/header:text-[#f2e8d5]" />
           <span className="font-display text-[24px] leading-none tracking-[-0.015em]">Corroborate</span>
         </Link>
-        <NavLinks className="mx-auto max-md:hidden" />
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
+        <NavLinks className="mx-auto max-lg:hidden" />
+        <div className="ml-auto flex items-center gap-1 lg:ml-0">
           <a
             href="https://github.com/Adwaitbytes/corroborate"
             target="_blank"
@@ -43,7 +43,7 @@ export function SiteHeader() {
             href="/check"
             className={cn(
               linkButton({ tone: "primary" }),
-              "ml-1 h-9 px-4 max-[400px]:hidden group-data-[overlay=true]/header:bg-[#f2e8d5] group-data-[overlay=true]/header:text-[#0e1440]",
+              "ml-1 h-9 px-4 whitespace-nowrap max-[400px]:hidden group-data-[overlay=true]/header:bg-[#f2e8d5] group-data-[overlay=true]/header:text-[#0e1440]",
             )}
           >
             Check a claim
@@ -51,7 +51,7 @@ export function SiteHeader() {
           </Link>
         </div>
       </div>
-      <NavLinks className="container-x border-t border-foreground/12 py-1 md:hidden group-data-[overlay=true]/header:hidden" />
+      <NavLinks className="container-x border-t border-foreground/12 py-1 lg:hidden group-data-[overlay=true]/header:hidden" />
     </HeaderShell>
   );
 }

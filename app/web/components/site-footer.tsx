@@ -17,6 +17,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Benchmark", href: "/benchmark" },
       { label: "Method", href: "/method" },
       { label: "Parity", href: "/parity" },
+      { label: "For teams", href: "/for-teams" },
     ],
   },
   {

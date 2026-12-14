@@ -1,6 +1,7 @@
 import { BuiltInTheOpen } from "@/components/landing/built-in-the-open";
 import { EvidenceCarousel } from "@/components/landing/evidence-carousel";
 import { Features } from "@/components/landing/features";
+import { ForTeams } from "@/components/landing/for-teams";
 import { Hero } from "@/components/landing/hero";
 import { HonestResult } from "@/components/landing/honest-result";
 import { HowItWorks } from "@/components/landing/how-it-works";
@@ -17,6 +18,7 @@ export default function LandingPage() {
       <HowItWorks />
       <Features />
       <HonestResult />
+      <ForTeams />
       <BuiltInTheOpen />
     </>
   );
