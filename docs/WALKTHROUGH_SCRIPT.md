@@ -12,7 +12,6 @@ Every number spoken below is from `results/summary.json`, `results/analysis.json
   - Claim A, for `as_of`: a multi-study comparison where moving `as_of` before the newest study removes that study from the list. Check that it actually does, on https://corroborate.vercel.app, the same day.
   - Claim B, for abstention: a comparison with no matching study in the corpus, so the API answers "insufficient data" without a model call.
   - Claim C, a real loss: MedEvidence question 4 (chromoscopy vs conventional endoscopy, lesions detected; gold *higher*), which `hydragraph` answered *uncertain effect* while `hybrid_rerank` answered *higher* (README, "Why the graph system lost").
-- **TODO (deploy):** `results/parity.json` and `results/loadtest.json` do not exist yet. If they still do not exist at recording time, record the 4:05 section with the fallback line, not with numbers.
 
 ---
 
@@ -84,7 +83,7 @@ And one it gets wrong. Chromoscopy against conventional endoscopy, lesions detec
 **Screen:** terminal, saved output of `curl 'https://<backend>/api/parity?wait=...'` and of `app/loadtest/loadtest.py` (300 requests, concurrency 20).
 
 **Adwait, if both result files exist (fill from them, then delete the fallback):**
-"The deployed backend reruns all 284 questions through `/api/parity`. TODO from `results/parity.json`: retrieval matches and verdict matches, out of 284. Load test, 300 requests at concurrency 20: TODO from `results/loadtest.json`: errors, p50, p95, p99."
+"The deployed backend reruns all 284 questions through `/api/parity`: 284 of 284 retrievals and 284 of 284 verdicts match the scored run, zero errors. Load test, 300 requests at concurrency 20: the first run on a fresh deployment lost 40 requests to stalls that never reached our API; the rerun answered all 300, p50 485 milliseconds, p99 764. I am showing you both runs."
 
 **Adwait, fallback if they do not exist:**
 "The app has a `/api/parity` endpoint that reruns all 284 questions against the deployed backend and compares retrieval and verdicts with the committed results, and a load-test script. I haven't published production numbers from them yet, so I'm not quoting any."

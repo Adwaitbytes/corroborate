@@ -108,13 +108,18 @@ def filter_as_of(retrieval: Retrieval, as_of: date | None) -> Retrieval:
 
 
 def parse_path(path: Iterable[str]) -> tuple[PathNode, ...]:
-    """Reads `kind:label` path elements; anything else becomes a generic node, never dropped."""
+    """Reads `kind:label` path elements; unknown elements become generic nodes.
+
+    A known kind with an empty label (an entity the extractor left blank) carries no
+    information, so it is dropped rather than drawn as a bare "comparator:" node.
+    """
     nodes: list[PathNode] = []
     for raw in path:
         kind, sep, label = raw.partition(":")
         normalized = kind.strip().lower()
-        if sep and normalized in _NODE_KINDS and label.strip():
-            nodes.append(PathNode(kind=cast(NodeKind, normalized), label=label.strip()))
+        if sep and normalized in _NODE_KINDS:
+            if label.strip():
+                nodes.append(PathNode(kind=cast(NodeKind, normalized), label=label.strip()))
         elif raw.strip():
             nodes.append(PathNode(kind="node", label=raw.strip()))
     return tuple(nodes)

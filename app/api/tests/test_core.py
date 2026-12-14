@@ -88,3 +88,8 @@ def test_reader_insufficient_data_is_an_abstention() -> None:
     ).check(CLAIM, None)
     assert result.abstained
     assert len(result.studies) == 2
+
+
+def test_parse_path_drops_known_kinds_with_empty_labels() -> None:
+    nodes = parse_path(("intervention:drain", "comparator:", "comparator:  ", "study:1 (2007)"))
+    assert [(n.kind, n.label) for n in nodes] == [("intervention", "drain"), ("study", "1 (2007)")]

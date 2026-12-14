@@ -57,6 +57,8 @@ HydraDB itself changed speed, not answers. The same retriever on an in-memory st
 
 Every model call is cached by a hash of its full request, and the cache is public. From a fresh clone, `make eval` replays all 13 arms × 3 runs offline in about 12 minutes, with no API key; a cache miss is an error. My recorded replay matched 11,050 of 11,076 records exactly and every statistical comparison. The other 26 are one question MedEvidence lists twice: both copies were sent at once and a cache race kept one answer. That race is now fixed, and the committed results stay as scored.
 
+The live product runs the same thing. Its `/api/parity` endpoint replays all 284 questions through HydraDB inside the deployed backend: 284 of 284 retrievals and verdicts match the scored run. A 300-request load test at concurrency 20 answered all 300 on the rerun (p50 485 ms, p99 764 ms); the first run on a fresh deployment lost 40 requests to platform stalls that never reached the API, and that run is published too.
+
 ## Fixes sent upstream
 
 Building on HydraDB surfaced two SelfGraph performance problems, filed with failing fixtures and ready fixes. `check_answerable` reads the whole namespace on HydraDB; one call took 485 s on our graph, and the fix takes a repeat check at 10,000 relations from about 75 s to 2.5 s ([#1597](https://github.com/hydra-db/selfgraph/issues/1597)). Time-travel reads skip the seed index; at 10,000 entities the fix takes `as_of` and `known_at` searches from 7.3 to 8.0 s down to 3.5 to 3.7 s, and from 40,004 rows read to 14 ([#1598](https://github.com/hydra-db/selfgraph/issues/1598)). Both wait for maintainer approval before a PR.
@@ -95,6 +97,6 @@ Chart style: one typeface, neutral greys for baselines, one accent for `hydragra
 
 - [ ] Recheck every number against `results/summary.json` and `results/analysis.json`
 - [ ] Confirm https://corroborate.vercel.app loads and the `as_of` and abstention examples in image 6 still behave as shown
-- [ ] If `results/parity.json` and `results/loadtest.json` exist by posting time, add one sentence with their numbers under "You can check all of it"; otherwise leave production numbers out
+- [x] Production numbers added under "You can check all of it" (parity 284/284; load test first run 260/300, rerun 300/300)
 - [ ] Check #1597 and #1598 status; if approved or merged, update the last sentence of "Fixes sent upstream"
 - [ ] Add the walkthrough video link once uploaded

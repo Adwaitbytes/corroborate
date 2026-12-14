@@ -49,7 +49,7 @@ Buyers in regulated review punish overclaiming, so this list is explicit.
 | `as_of`: the verdict as the evidence stood on a past date | Built |
 | Abstention: "insufficient data" returned without calling the model when no study matches | Built |
 | Deterministic replay: every model call cached by a hash of its full request; a fresh clone replays the full evaluation offline | Built, verified (section 7) |
-| `/api/parity`: rerun the 284 questions against the deployed backend and compare retrieval and verdicts with the committed results | Built. Production numbers pending, see TODO below |
+| `/api/parity`: rerun the 284 questions against the deployed backend and compare retrieval and verdicts with the committed results | Built and live: 284 of 284 retrieval and verdict matches on the deployed backend |
 | Reranked evidence selection with graph provenance attached (section 9) | Roadmap, a hypothesis to test |
 | Claim extraction from a promo PDF or slide deck | Roadmap (days 15 to 45) |
 | Retraction and expression-of-concern flags via Crossref + Retraction Watch | Roadmap (days 0 to 30) |
@@ -57,7 +57,7 @@ Buyers in regulated review punish overclaiming, so this list is explicit.
 | Immutable audit log export, corpus versioning, validation pack | Roadmap (days 30 to 60) |
 | PromoMats export connector | Roadmap (days 60 to 90) |
 
-> **TODO (deploy):** production parity and load-test figures go here from `results/parity.json` and `results/loadtest.json` once the deployed backend is verified. Neither file exists at the time of writing, so no production number is claimed.
+> **Live production check** (HydraDB running inside the deployed backend on Vercel): `/api/parity` replayed all 284 benchmark questions and matched the committed scored run on 284 of 284 retrievals and 284 of 284 verdicts, with 0 errors ([../results/parity.json](../results/parity.json)). Load test, 300 requests at concurrency 20 ([../results/loadtest.json](../results/loadtest.json)): the first run on a freshly deployed backend completed 260 of 300 (40 failed as connection errors or timeouts that never reached the API; p50 707 ms, p95 7,993 ms, p99 9,629 ms over successes). The rerun completed 300 of 300 with 0 errors (p50 485 ms, p95 633 ms, p99 764 ms). The web app now retries a stalled call once after 30 s.
 
 ## 4. Ideal customer profile and buyer titles
 
@@ -242,7 +242,7 @@ Each milestone has a pass line. If a line is missed, the listed decision follows
 | 0 to 21 | Reranker-plus-provenance arm (section 9, item 1) | Preregistered before scoring. Reader requests byte-identical to `hybrid_rerank` for all 284 questions, and a path plus verbatim quote attached to at least 90% of cited studies | If under 90%, the graph cannot back the reranker's citations; ship quotes and dates only and drop the path from the pitch. |
 | 0 to 30 | Retraction join and claim extraction | Crossref + Retraction Watch join live; claim extraction from PDF returns at least 90% of claims a human marks on 10 sample pieces | Ship without extraction (manual claim entry) and say so to design partners. |
 | 0 to 30 | Golden set | 300 labelled claims from public promotional-style statements; precision, recall and abstention precision per verdict published, with the same CI method as MedEvidence | No pilot pitch until this exists. |
-| 0 to 30 | Production parity and load test | `results/parity.json` and `results/loadtest.json` committed from the deployed backend: retrieval and verdict matches out of 284, and 300 requests at concurrency 20 with error count and p50 / p95 / p99 | No public latency or parity claim until both exist. |
+| 0 to 30 | Production parity and load test | `results/parity.json` and `results/loadtest.json` committed from the deployed backend: retrieval and verdict matches out of 284, and 300 requests at concurrency 20 with error count and p50 / p95 / p99 | Met on 15 Dec 2026: parity 284/284; load test first run 260/300, rerun 300/300. |
 | 15 to 45 | Design partners | 3 unpaid design partners (2 agencies, 1 mid-size biopharma) running real reference packs under NDA, weekly accuracy review | If fewer than 2 agree, the wedge is wrong: test the publisher-integrity ICP next. |
 | 30 to 60 | Trust pack | Audit log export, corpus versioning, intended-use statement, risk assessment, draft validation summary | Enterprise tier is not offered until done. |
 | 45 to 75 | Paid pilots | 2 paid pilots at $10k to $15k for 3 months, each with an agreed metric (hours saved per piece or Medical first-circulation approval) | If zero convert, keep the free design partners and find out whether the blocker is price, trust or workflow. |

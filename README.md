@@ -4,7 +4,7 @@ Corroborate checks a clinical claim such as "drug A lowers pain compared with pl
 
 **Live demo:** https://corroborate.vercel.app
 
-> **TODO (deploy):** production parity and load-test numbers will be summarised here from `results/parity.json` and `results/loadtest.json` once the deployed backend is verified. Until then, no production numbers are claimed.
+> **Live production check** (HydraDB running inside the deployed backend on Vercel): `/api/parity` replayed all 284 benchmark questions and matched the committed scored run on 284 of 284 retrievals and 284 of 284 verdicts, with 0 errors ([results/parity.json](results/parity.json)). Load test, 300 requests at concurrency 20 ([results/loadtest.json](results/loadtest.json)): the first run on a freshly deployed backend completed 260 of 300 (40 failed as connection errors or timeouts that never reached the API; p50 707 ms, p95 7,993 ms, p99 9,629 ms over successes). The rerun completed 300 of 300 with 0 errors (p50 485 ms, p95 633 ms, p99 764 ms). The web app now retries a stalled call once after 30 s.
 
 Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full results](results/RESULTS.md) · [post-hoc analysis](results/ANALYSIS.md) · [reproduce](docs/REPRODUCE.md) · [replay cache on Hugging Face](https://huggingface.co/datasets/Adwaitkeshari/corroborate-eval-cache) · [upstream issues](oss/FILED.md)
 
