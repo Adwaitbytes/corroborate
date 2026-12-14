@@ -1,0 +1,33 @@
+# Corroborate: technical walkthrough video
+
+The hackathon walkthrough for Corroborate, built by Adwait Keshari.
+
+**Narration: an AI clone of the author's own voice**, made by Adwait Keshari with Tabi (Mistral Voxtral) from his script (`voice/narration.txt`, the teleprompter's spoken lines). No presenter appears on screen, real or generated. The end card discloses the cloned voice. Captions are burned in from whisper.cpp word timings (`voice/align.py`), spelled as the script spells them. No music.
+
+**All footage is real.** Every product and repository shot is a screen recording of the live pages (corroborate.vercel.app, GitHub, Hugging Face), captured from Chrome's own screencast while a script drove the real page: real clicks, real typing, real API calls to corroborate-backend.vercel.app. The pointer is drawn from the real mouse position; zooms scale the live page. The `make verify` shot replays a real run of `make verify` on this machine (`assets/make-verify.cast`, an asciinema v2 recording made by `capture/record_cast.py`) sped up ×10 from its recorded timing, with a visible label (the real run took 75 s). Where a spoken line outlasts its footage, the last real frame holds. Numbers in captions and cards come from `results/*.json`.
+
+## Rebuild
+
+```sh
+npm install
+python3 capture/record_cast.py assets/make-verify.cast .. make verify   # optional: re-record the terminal run
+node capture/take-check.mjs                                             # /check: verdict, quotes, as-of, abstention
+node capture/take-pages.mjs benchmark readme prereg analysis parity hf prs gtm
+node capture/take-terminal.mjs
+for t in check benchmark readme prereg analysis parity hf prs gtm terminal; do capture/encode.sh $t; done
+whisper-cli -m ~/.cache/whisper/ggml-large-v3-turbo.bin -l en -ml 1 -sow -oj -of voice/words/narration -f <narration 16 kHz mono wav>
+python3 voice/align.py voice/words/narration.json voice/words/patch-86-112.json 86.6 111.6 > edit/captions.json
+node capture/stills.mjs edit/narrated.json                              # cards, caption pills, speed label
+python3 compose.py edit/narrated.json out/corroborate-walkthrough.mp4
+```
+
+Recordings use the Chrome for Testing build Playwright caches (`capture/browser.mjs`). `raw/`, `build/` and `out/` are git-ignored: recordings and renders are not committed.
+
+## Layout
+
+- `capture/rec.mjs`: screencast recorder, pointer, eased scroll, zoom-follow camera, timestamped marks.
+- `capture/take-*.mjs`: one script per take.
+- `capture/stills.mjs`: renders cards and caption pills (Instrument Serif, Geist, Geist Mono; ink, parchment, ultramarine).
+- `edit/narrated.json`: the cut list. The narration is the master clock: each segment ends on its spoken line; a take shorter than its line holds its last real frame, a longer one plays faster (labelled when visible).
+- `voice/words/patch-86-112.json`: whisper loops on 86 to 112 s of the full file, so that stretch is transcribed on its own and spliced in.
+- `compose.py`: trims and fits takes, burns in the caption track, normalises the voice to about −16 LUFS, encodes H.264 1080p30 with AAC audio.

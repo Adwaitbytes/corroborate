@@ -1,0 +1,532 @@
+[
+ {
+  "start": 0.03,
+  "end": 1.35,
+  "text": "I'm Adwait Keshari."
+ },
+ {
+  "start": 1.38,
+  "end": 4.09,
+  "text": "I built Corroborate for the HydraDB hackathon."
+ },
+ {
+  "start": 4.12,
+  "end": 5.46,
+  "text": "It checks a clinical claim"
+ },
+ {
+  "start": 5.49,
+  "end": 7.05,
+  "text": "against the trials behind it."
+ },
+ {
+  "start": 7.08,
+  "end": 8.62,
+  "text": "Before I ran anything, I"
+ },
+ {
+  "start": 8.65,
+  "end": 9.69,
+  "text": "wrote down a bet:"
+ },
+ {
+  "start": 9.72,
+  "end": 12.84,
+  "text": "a HydraDB and SelfGraph evidence graph would"
+ },
+ {
+  "start": 12.87,
+  "end": 15.67,
+  "text": "beat a tuned retriever with a reranker."
+ },
+ {
+  "start": 15.7,
+  "end": 16.67,
+  "text": "It didn't."
+ },
+ {
+  "start": 16.7,
+  "end": 18.65,
+  "text": "I'll show you the product, the proof,"
+ },
+ {
+  "start": 18.68,
+  "end": 20.13,
+  "text": "and who would pay for it."
+ },
+ {
+  "start": 20.16,
+  "end": 23.51,
+  "text": "Three parts: product, engineering, go-to-market."
+ },
+ {
+  "start": 23.54,
+  "end": 24.51,
+  "text": "Part one, the product."
+ },
+ {
+  "start": 24.54,
+  "end": 27.28,
+  "text": "Here's a real benchmark question."
+ },
+ {
+  "start": 27.31,
+  "end": 30.58,
+  "text": "Does adding ultrasound to mammography find more"
+ },
+ {
+  "start": 30.61,
+  "end": 32.97,
+  "text": "cancers in women with dense breasts?"
+ },
+ {
+  "start": 33.0,
+  "end": 36.57,
+  "text": "Verdict: higher. That matches the Cochrane review."
+ },
+ {
+  "start": 36.6,
+  "end": 37.48,
+  "text": "Five studies."
+ },
+ {
+  "start": 37.51,
+  "end": 38.96,
+  "text": "Each one has a verbatim"
+ },
+ {
+  "start": 38.99,
+  "end": 40.19,
+  "text": "quote and a date."
+ },
+ {
+  "start": 40.22,
+  "end": 41.74,
+  "text": "This is the graph path from"
+ },
+ {
+  "start": 41.77,
+  "end": 43.37,
+  "text": "the claim to each study."
+ },
+ {
+  "start": 43.4,
+  "end": 44.7,
+  "text": "Now I move the date back"
+ },
+ {
+  "start": 44.73,
+  "end": 46.49,
+  "text": "to the end of 2020."
+ },
+ {
+  "start": 46.52,
+  "end": 48.63,
+  "text": "The 2021 study drops out."
+ },
+ {
+  "start": 48.66,
+  "end": 50.81,
+  "text": "Four studies left. Still higher."
+ },
+ {
+  "start": 50.84,
+  "end": 52.09,
+  "text": "Back to 2011."
+ },
+ {
+  "start": 52.12,
+  "end": 53.46,
+  "text": "Nothing was published yet."
+ },
+ {
+  "start": 53.49,
+  "end": 55.83,
+  "text": "So it says insufficient data."
+ },
+ {
+  "start": 55.86,
+  "end": 57.76,
+  "text": "No model call. Zero cost."
+ },
+ {
+  "start": 57.79,
+  "end": 60.83,
+  "text": "And a claim the corpus can't answer."
+ },
+ {
+  "start": 60.86,
+  "end": 64.39,
+  "text": "Minoxidil isn't in these 329 studies."
+ },
+ {
+  "start": 64.42,
+  "end": 67.12,
+  "text": "It finds nine nearby studies, cites"
+ },
+ {
+  "start": 67.15,
+  "end": 69.95,
+  "text": "none, and says insufficient data."
+ },
+ {
+  "start": 69.98,
+  "end": 71.22,
+  "text": "A reviewer needs that"
+ },
+ {
+  "start": 71.25,
+  "end": 72.18,
+  "text": "more than a guess."
+ },
+ {
+  "start": 72.21,
+  "end": 74.98,
+  "text": "Part two, engineering. MedEvidence:"
+ },
+ {
+  "start": 75.01,
+  "end": 79.53,
+  "text": "284 questions from 100 Cochrane reviews."
+ },
+ {
+  "start": 79.56,
+  "end": 81.0,
+  "text": "The protocol was frozen in"
+ },
+ {
+  "start": 81.03,
+  "end": 82.65,
+  "text": "git before any system ran."
+ },
+ {
+  "start": 82.68,
+  "end": 86.75,
+  "text": "My graph: 56.7% on the preregistered run."
+ },
+ {
+  "start": 87.71,
+  "end": 89.72,
+  "text": "The reranker: 59.9."
+ },
+ {
+  "start": 89.75,
+  "end": 91.86,
+  "text": "Difference minus 3.2 points."
+ },
+ {
+  "start": 91.89,
+  "end": 96.86,
+  "text": "95% interval, minus 7.6 to plus 1.2."
+ },
+ {
+  "start": 96.89,
+  "end": 99.34,
+  "text": "McNemar p, 0.16."
+ },
+ {
+  "start": 99.37,
+  "end": 101.11,
+  "text": "Over all three runs"
+ },
+ {
+  "start": 101.14,
+  "end": 104.97,
+  "text": "it's 56.7 against 60.9."
+ },
+ {
+  "start": 105.0,
+  "end": 108.1,
+  "text": "So, if anything, slightly worse. Why?"
+ },
+ {
+  "start": 108.13,
+  "end": 109.59,
+  "text": "Retrieval was already saturated."
+ },
+ {
+  "start": 109.62,
+  "end": 111.38,
+  "text": "The oracle, handed the"
+ },
+ {
+  "start": 111.41,
+  "end": 113.99,
+  "text": "right studies, gets 61.5."
+ },
+ {
+  "start": 114.02,
+  "end": 115.92,
+  "text": "The reranker is within"
+ },
+ {
+  "start": 115.95,
+  "end": 117.17,
+  "text": "a point of it."
+ },
+ {
+  "start": 117.2,
+  "end": 118.63,
+  "text": "And the graph's hints"
+ },
+ {
+  "start": 118.66,
+  "end": 119.91,
+  "text": "to the model hurt."
+ },
+ {
+  "start": 119.94,
+  "end": 121.76,
+  "text": "Its tally of study results"
+ },
+ {
+  "start": 121.79,
+  "end": 123.14,
+  "text": "cost about 3 points on"
+ },
+ {
+  "start": 123.17,
+  "end": 125.53,
+  "text": "the questions where it appeared."
+ },
+ {
+  "start": 125.56,
+  "end": 126.81,
+  "text": "Everything a judge needs"
+ },
+ {
+  "start": 126.84,
+  "end": 127.75,
+  "text": "is on one table."
+ },
+ {
+  "start": 127.78,
+  "end": 133.11,
+  "text": "Baselines, statistics, ablations, error taxonomy."
+ },
+ {
+  "start": 133.14,
+  "end": 135.29,
+  "text": "Production matches the benchmark."
+ },
+ {
+  "start": 135.32,
+  "end": 137.41,
+  "text": "All 284 questions replayed through"
+ },
+ {
+  "start": 137.44,
+  "end": 139.49,
+  "text": "the deployed HydraDB graph:"
+ },
+ {
+  "start": 139.57,
+  "end": 143.31,
+  "text": "284 of 284, same studies, same verdict."
+ },
+ {
+  "start": 143.34,
+  "end": 146.13,
+  "text": "Load test, 300 requests at concurrency 20."
+ },
+ {
+  "start": 146.16,
+  "end": 147.98,
+  "text": "The first run lost 40 requests"
+ },
+ {
+  "start": 148.01,
+  "end": 149.69,
+  "text": "before they reached the API."
+ },
+ {
+  "start": 149.72,
+  "end": 151.51,
+  "text": "The rerun answered all 300."
+ },
+ {
+  "start": 151.54,
+  "end": 154.55,
+  "text": "p95 633 milliseconds."
+ },
+ {
+  "start": 154.58,
+  "end": 156.98,
+  "text": "This checks lint, types, all the tests,"
+ },
+ {
+  "start": 157.01,
+  "end": 159.32,
+  "text": "every number in the README, and rebuilds"
+ },
+ {
+  "start": 159.35,
+  "end": 161.33,
+  "text": "the results from the committed runs."
+ },
+ {
+  "start": 161.36,
+  "end": 164.37,
+  "text": "Verify pass. It also runs an audit:"
+ },
+ {
+  "start": 164.4,
+  "end": 166.31,
+  "text": "over seven thousand as-of checks, zero"
+ },
+ {
+  "start": 166.34,
+  "end": 168.4,
+  "text": "leaks, and every quote verbatim."
+ },
+ {
+  "start": 168.43,
+  "end": 171.37,
+  "text": "I also hit two SelfGraph performance bugs."
+ },
+ {
+  "start": 171.4,
+  "end": 173.37,
+  "text": "Both issues were approved by a maintainer."
+ },
+ {
+  "start": 173.4,
+  "end": 176.01,
+  "text": "This fix takes a repeat answerability check"
+ },
+ {
+  "start": 176.04,
+  "end": 178.63,
+  "text": "from about 75 seconds to 2.5."
+ },
+ {
+  "start": 178.66,
+  "end": 180.61,
+  "text": "This one takes time-travel reads"
+ },
+ {
+  "start": 180.64,
+  "end": 183.37,
+  "text": "from 40,004 rows to 14."
+ },
+ {
+  "start": 183.4,
+  "end": 185.37,
+  "text": "Both PRs are open, waiting for review."
+ },
+ {
+  "start": 185.4,
+  "end": 187.37,
+  "text": "Part three, go-to-market."
+ },
+ {
+  "start": 187.4,
+  "end": 189.42,
+  "text": "The buyer is the medical reviewer"
+ },
+ {
+  "start": 189.45,
+  "end": 191.69,
+  "text": "in pharma promotional review, and the"
+ },
+ {
+  "start": 191.72,
+  "end": 194.37,
+  "text": "agencies that build their reference packs."
+ },
+ {
+  "start": 194.4,
+  "end": 196.41,
+  "text": "FDA has sent more than 100 letters"
+ },
+ {
+  "start": 196.44,
+  "end": 199.4,
+  "text": "on promotional claims since September 2025."
+ },
+ {
+  "start": 199.43,
+  "end": 202.37,
+  "text": "I won't sell this on accuracy."
+ },
+ {
+  "start": 202.4,
+  "end": 204.37,
+  "text": "The benchmark says I can't."
+ },
+ {
+  "start": 204.4,
+  "end": 206.03,
+  "text": "I sell the audit trail:"
+ },
+ {
+  "start": 206.06,
+  "end": 208.07,
+  "text": "quotes, dates, the path,"
+ },
+ {
+  "start": 208.1,
+  "end": 210.66,
+  "text": "as-of, abstention, and replay."
+ },
+ {
+  "start": 210.69,
+  "end": 212.48,
+  "text": "The model costs about two tenths"
+ },
+ {
+  "start": 212.51,
+  "end": 213.63,
+  "text": "of a cent a check."
+ },
+ {
+  "start": 213.66,
+  "end": 216.12,
+  "text": "The price hypothesis is three dollars. Next:"
+ },
+ {
+  "start": 216.15,
+  "end": 218.63,
+  "text": "let the reranker pick the evidence,"
+ },
+ {
+  "start": 218.66,
+  "end": 220.63,
+  "text": "and the graph attach the proof."
+ },
+ {
+  "start": 220.66,
+  "end": 221.63,
+  "text": "That's a hypothesis."
+ },
+ {
+  "start": 221.66,
+  "end": 223.63,
+  "text": "It gets preregistered too."
+ },
+ {
+  "start": 223.66,
+  "end": 226.02,
+  "text": "The protocol, the code, every result"
+ },
+ {
+  "start": 226.05,
+  "end": 227.66,
+  "text": "and the cache are public."
+ },
+ {
+  "start": 227.69,
+  "end": 229.13,
+  "text": "If a number I said doesn't"
+ },
+ {
+  "start": 229.16,
+  "end": 230.45,
+  "text": "match the repo, tell me."
+ },
+ {
+  "start": 230.48,
+  "end": 231.58,
+  "text": "Thanks."
+ }
+]

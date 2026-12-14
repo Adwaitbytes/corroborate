@@ -1,0 +1,501 @@
+{
+ "lead": 1.5,
+ "voice": "voice/narration.m4a",
+ "captions": "edit/captions.json",
+ "cards": [
+  {
+   "id": "title",
+   "kicker": "HydraDB hackathon · Technical walkthrough",
+   "title": "Corroborate",
+   "size": 190,
+   "lede": "Checks a clinical claim against the trials behind it. Every verdict shows its studies, *verbatim quotes and dates*, and it abstains when the evidence isn't there.",
+   "foot": [
+    "Built by Adwait Keshari",
+    "corroborate.vercel.app"
+   ]
+  },
+  {
+   "id": "result",
+   "kicker": "The preregistered result, up front",
+   "title": "The graph *did not* win.",
+   "size": 140,
+   "rows": [
+    [
+     "H1",
+     "HydraDB + SelfGraph would beat tuned hybrid retrieval + a reranker. Not supported."
+    ],
+    [
+     "RUN 1",
+     "0.567 vs 0.599 · Δ −0.032 · 95% CI [−0.076, +0.012] · McNemar p = 0.16"
+    ],
+    [
+     "3×",
+     "Mean over three runs: 0.567 vs 0.609 · 284 MedEvidence questions"
+    ]
+   ],
+   "foot": [
+    "results/summary.json",
+    "PREREGISTRATION.md, frozen 14 Dec 2026"
+   ]
+  },
+  {
+   "id": "parts",
+   "kicker": "Three parts",
+   "title": "Product, proof, *and who pays*",
+   "size": 130,
+   "rows": [
+    [
+     "01",
+     "Product: the live checker at corroborate.vercel.app/check"
+    ],
+    [
+     "02",
+     "Engineering: preregistration, benchmark, verification, parity, open source"
+    ],
+    [
+     "03",
+     "Go-to-market: buyer, job, proposed pricing, 90-day plan"
+    ]
+   ]
+  },
+  {
+   "id": "ch1",
+   "kicker": "01 · Product",
+   "title": "Check a claim, *see the proof*",
+   "size": 130,
+   "lede": "The live app at corroborate.vercel.app/check"
+  },
+  {
+   "id": "ch2",
+   "kicker": "02 · Engineering",
+   "title": "Measured, *and reproducible*",
+   "size": 130,
+   "lede": "Preregistration, benchmark, analysis, make verify, production parity, open source"
+  },
+  {
+   "id": "ch3",
+   "kicker": "03 · Go-to-market",
+   "title": "Who pays, *and for what*",
+   "size": 130,
+   "lede": "corroborate.vercel.app/for-teams"
+  },
+  {
+   "id": "close",
+   "kicker": "Everything is public",
+   "title": "Corroborate",
+   "size": 150,
+   "rows": [
+    [
+     "APP",
+     "corroborate.vercel.app"
+    ],
+    [
+     "CODE",
+     "github.com/Adwaitbytes/corroborate"
+    ],
+    [
+     "API",
+     "corroborate-backend.vercel.app"
+    ],
+    [
+     "CACHE",
+     "huggingface.co/datasets/Adwaitkeshari/corroborate-eval-cache"
+    ]
+   ],
+   "foot": [
+    "Built by Adwait Keshari",
+    "MIT"
+   ],
+   "note": "Narration: AI clone of the author's voice (Tabi / Mistral Voxtral). All footage is real screen recording."
+  }
+ ],
+ "labels": [
+  {
+   "id": "verify",
+   "text": "×10 speed · real run, 75 s"
+  }
+ ],
+ "segments": [
+  {
+   "card": "title",
+   "until": 9.72
+  },
+  {
+   "card": "result",
+   "until": 20.16
+  },
+  {
+   "card": "parts",
+   "until": 23.54
+  },
+  {
+   "card": "ch1",
+   "until": 24.9
+  },
+  {
+   "take": "check",
+   "until": 33.0,
+   "ranges": [
+    [
+     4.9,
+     13.0
+    ]
+   ]
+  },
+  {
+   "take": "check",
+   "until": 36.6,
+   "ranges": [
+    [
+     13.0,
+     16.6
+    ]
+   ]
+  },
+  {
+   "take": "check",
+   "until": 38.4,
+   "ranges": [
+    [
+     19.9,
+     21.7
+    ]
+   ]
+  },
+  {
+   "take": "check",
+   "until": 40.22,
+   "ranges": [
+    [
+     27.8,
+     29.62
+    ]
+   ]
+  },
+  {
+   "take": "check",
+   "until": 43.4,
+   "ranges": [
+    [
+     36.1,
+     39.28
+    ]
+   ]
+  },
+  {
+   "take": "check",
+   "until": 46.52,
+   "ranges": [
+    [
+     43.8,
+     46.92
+    ]
+   ]
+  },
+  {
+   "take": "check",
+   "until": 50.84,
+   "ranges": [
+    [
+     53.7,
+     58.02
+    ]
+   ]
+  },
+  {
+   "take": "check",
+   "until": 53.49,
+   "ranges": [
+    [
+     61.4,
+     64.05
+    ]
+   ]
+  },
+  {
+   "take": "check",
+   "until": 57.79,
+   "ranges": [
+    [
+     69.8,
+     74.1
+    ]
+   ]
+  },
+  {
+   "take": "check",
+   "until": 64.42,
+   "ranges": [
+    [
+     77.3,
+     83.93
+    ]
+   ]
+  },
+  {
+   "take": "check",
+   "until": 72.21,
+   "ranges": [
+    [
+     86.9,
+     91.6
+    ],
+    [
+     94.3,
+     97.39
+    ]
+   ]
+  },
+  {
+   "card": "ch2",
+   "until": 73.82
+  },
+  {
+   "take": "benchmark",
+   "until": 79.56,
+   "ranges": [
+    [
+     0.4,
+     4.2
+    ]
+   ]
+  },
+  {
+   "take": "prereg",
+   "until": 82.68,
+   "ranges": [
+    [
+     0.5,
+     3.62
+    ]
+   ]
+  },
+  {
+   "take": "benchmark",
+   "until": 89.75,
+   "ranges": [
+    [
+     4.3,
+     11.37
+    ]
+   ]
+  },
+  {
+   "take": "benchmark",
+   "until": 99.37,
+   "ranges": [
+    [
+     13.9,
+     19.5
+    ]
+   ]
+  },
+  {
+   "take": "benchmark",
+   "until": 107.92,
+   "ranges": [
+    [
+     22.2,
+     29.5
+    ]
+   ]
+  },
+  {
+   "take": "analysis",
+   "until": 114.02,
+   "ranges": [
+    [
+     2.9,
+     9.0
+    ]
+   ]
+  },
+  {
+   "take": "analysis",
+   "until": 119.94,
+   "ranges": [
+    [
+     9.2,
+     15.12
+    ]
+   ]
+  },
+  {
+   "take": "analysis",
+   "until": 125.56,
+   "ranges": [
+    [
+     16.0,
+     21.62
+    ]
+   ]
+  },
+  {
+   "take": "readme",
+   "until": 133.14,
+   "ranges": [
+    [
+     3.9,
+     11.48
+    ]
+   ]
+  },
+  {
+   "take": "parity",
+   "until": 143.34,
+   "ranges": [
+    [
+     0.4,
+     9.0
+    ]
+   ]
+  },
+  {
+   "take": "parity",
+   "until": 154.58,
+   "ranges": [
+    [
+     13.0,
+     23.9
+    ]
+   ]
+  },
+  {
+   "take": "terminal",
+   "until": 162.46,
+   "ranges": [
+    [
+     0.3,
+     78.6
+    ]
+   ],
+   "label": "verify"
+  },
+  {
+   "take": "audit",
+   "until": 168.43,
+   "ranges": [
+    [
+     3.3,
+     7.0
+    ],
+    [
+     8.6,
+     10.9
+    ]
+   ]
+  },
+  {
+   "take": "prs",
+   "until": 173.4,
+   "ranges": [
+    [
+     0.4,
+     5.37
+    ]
+   ]
+  },
+  {
+   "take": "prs",
+   "until": 178.66,
+   "ranges": [
+    [
+     7.0,
+     12.26
+    ]
+   ]
+  },
+  {
+   "take": "prs",
+   "until": 183.4,
+   "ranges": [
+    [
+     15.5,
+     20.24
+    ]
+   ]
+  },
+  {
+   "take": "prs",
+   "until": 185.4,
+   "ranges": [
+    [
+     22.1,
+     24.1
+    ]
+   ]
+  },
+  {
+   "card": "ch3",
+   "until": 187.4
+  },
+  {
+   "take": "gtm",
+   "until": 194.4,
+   "ranges": [
+    [
+     0.4,
+     2.4
+    ],
+    [
+     4.9,
+     9.9
+    ]
+   ]
+  },
+  {
+   "take": "gtm",
+   "until": 199.43,
+   "ranges": [
+    [
+     14.6,
+     19.63
+    ]
+   ]
+  },
+  {
+   "take": "benchmark",
+   "until": 204.4,
+   "ranges": [
+    [
+     5.5,
+     10.47
+    ]
+   ]
+  },
+  {
+   "take": "gtm",
+   "until": 210.69,
+   "ranges": [
+    [
+     21.4,
+     27.0
+    ]
+   ]
+  },
+  {
+   "take": "gtm",
+   "until": 215.66,
+   "ranges": [
+    [
+     27.6,
+     32.57
+    ]
+   ]
+  },
+  {
+   "take": "gtm",
+   "until": 223.66,
+   "ranges": [
+    [
+     37.3,
+     45.3
+    ]
+   ]
+  },
+  {
+   "card": "close",
+   "until": 235.6
+  }
+ ]
+}
