@@ -1,0 +1,1873 @@
+{
+  "primary": "hydragraph",
+  "baseline": "hybrid_rerank",
+  "resamples": 10000,
+  "primary_vs_baseline": {
+    "arm": "hydragraph",
+    "baseline": "hybrid_rerank",
+    "subset": "all",
+    "n": 284,
+    "accuracy_arm": 0.5669014084507042,
+    "accuracy_baseline": 0.6091549295774648,
+    "delta_run1": -0.03169014084507042,
+    "ci_run1": [
+      -0.07598814589665653,
+      0.011561251590153315
+    ],
+    "mcnemar_b": 12,
+    "mcnemar_c": 21,
+    "p_value": 0.16275565745308995,
+    "p_holm": null,
+    "delta_mean_runs": -0.04225352112676056,
+    "ci_mean_runs": [
+      -0.07749077490774907,
+      -0.008978567728567727
+    ]
+  },
+  "headroom": {
+    "best_baseline": "hybrid_rerank",
+    "oracle_minus_best_baseline": {
+      "arm": "oracle",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "n": 284,
+      "accuracy_arm": 0.6150234741784038,
+      "accuracy_baseline": 0.6091549295774648,
+      "delta_run1": 0.007042253521126761,
+      "ci_run1": [
+        -0.04745762711864407,
+        0.05860805860805861
+      ],
+      "mcnemar_b": 25,
+      "mcnemar_c": 23,
+      "p_value": 0.8854334972865135,
+      "p_holm": null,
+      "delta_mean_runs": 0.005868544600938966,
+      "ci_mean_runs": [
+        -0.03978052126200274,
+        0.05016945373467111
+      ]
+    },
+    "oracle_minus_primary": {
+      "arm": "oracle",
+      "baseline": "hydragraph",
+      "subset": "all",
+      "n": 284,
+      "accuracy_arm": 0.6150234741784038,
+      "accuracy_baseline": 0.5669014084507042,
+      "delta_run1": 0.03873239436619718,
+      "ci_run1": [
+        -0.018351446718419172,
+        0.09634759136212623
+      ],
+      "mcnemar_b": 29,
+      "mcnemar_c": 18,
+      "p_value": 0.14386508844054896,
+      "p_holm": null,
+      "delta_mean_runs": 0.04812206572769954,
+      "ci_mean_runs": [
+        8.954268291434786e-19,
+        0.09713113655253774
+      ]
+    },
+    "best_baseline_minus_closed_book": {
+      "arm": "hybrid_rerank",
+      "baseline": "closed_book",
+      "subset": "all",
+      "n": 284,
+      "accuracy_arm": 0.6091549295774648,
+      "accuracy_baseline": 0.37793427230046944,
+      "delta_run1": 0.2112676056338028,
+      "ci_run1": [
+        0.13311629916845744,
+        0.2881944444444444
+      ],
+      "mcnemar_b": 87,
+      "mcnemar_c": 27,
+      "p_value": 1.5261651463770288e-08,
+      "p_holm": null,
+      "delta_mean_runs": 0.2312206572769953,
+      "ci_mean_runs": [
+        0.15731476316645754,
+        0.30238361762615495
+      ]
+    },
+    "recall": [
+      {
+        "arm": "bm25",
+        "study_recall": 0.8907566611791964,
+        "all_relevant_share": 0.7746478873239436,
+        "n_all_relevant": 220,
+        "accuracy_all_relevant": 0.5893939393939394,
+        "n_missing_relevant": 64,
+        "accuracy_missing_relevant": 0.5989583333333334,
+        "point_biserial_r": -0.008510284094172876
+      },
+      {
+        "arm": "dense",
+        "study_recall": 0.9249817084324127,
+        "all_relevant_share": 0.8591549295774648,
+        "n_all_relevant": 244,
+        "accuracy_all_relevant": 0.5942622950819673,
+        "n_missing_relevant": 40,
+        "accuracy_missing_relevant": 0.475,
+        "point_biserial_r": 0.08913901045805173
+      },
+      {
+        "arm": "hipporag2",
+        "study_recall": 0.937455033229681,
+        "all_relevant_share": 0.8697183098591549,
+        "n_all_relevant": 247,
+        "accuracy_all_relevant": 0.5951417004048583,
+        "n_missing_relevant": 37,
+        "accuracy_missing_relevant": 0.4774774774774775,
+        "point_biserial_r": 0.08426358258384234
+      },
+      {
+        "arm": "hybrid",
+        "study_recall": 0.9240747515395403,
+        "all_relevant_share": 0.8485915492957746,
+        "n_all_relevant": 241,
+        "accuracy_all_relevant": 0.5878284923928077,
+        "n_missing_relevant": 43,
+        "accuracy_missing_relevant": 0.5426356589147286,
+        "point_biserial_r": 0.03466294977688294
+      },
+      {
+        "arm": "hybrid_rerank",
+        "study_recall": 0.9450285043594902,
+        "all_relevant_share": 0.8626760563380281,
+        "n_all_relevant": 245,
+        "accuracy_all_relevant": 0.617687074829932,
+        "n_missing_relevant": 39,
+        "accuracy_missing_relevant": 0.5555555555555556,
+        "point_biserial_r": 0.04591141769029893
+      },
+      {
+        "arm": "hydragraph",
+        "study_recall": 0.9319528280795887,
+        "all_relevant_share": 0.8661971830985915,
+        "n_all_relevant": 246,
+        "accuracy_all_relevant": 0.573170731707317,
+        "n_missing_relevant": 38,
+        "accuracy_missing_relevant": 0.5263157894736842,
+        "point_biserial_r": 0.033383674554426895
+      },
+      {
+        "arm": "hydragraph_abstention_off",
+        "study_recall": 0.9319528280795887,
+        "all_relevant_share": 0.8661971830985915,
+        "n_all_relevant": 246,
+        "accuracy_all_relevant": 0.5867208672086721,
+        "n_missing_relevant": 38,
+        "accuracy_missing_relevant": 0.5526315789473685,
+        "point_biserial_r": 0.02466768764731775
+      },
+      {
+        "arm": "hydragraph_aggregation_off",
+        "study_recall": 0.9319528280795887,
+        "all_relevant_share": 0.8661971830985915,
+        "n_all_relevant": 246,
+        "accuracy_all_relevant": 0.5853658536585366,
+        "n_missing_relevant": 38,
+        "accuracy_missing_relevant": 0.5526315789473685,
+        "point_biserial_r": 0.02359374469678489
+      },
+      {
+        "arm": "hydragraph_memory",
+        "study_recall": 0.9319528280795887,
+        "all_relevant_share": 0.8661971830985915,
+        "n_all_relevant": 246,
+        "accuracy_all_relevant": 0.573170731707317,
+        "n_missing_relevant": 38,
+        "accuracy_missing_relevant": 0.5263157894736842,
+        "point_biserial_r": 0.033383674554426895
+      },
+      {
+        "arm": "hydragraph_traversal_off",
+        "study_recall": 0.9378018108651912,
+        "all_relevant_share": 0.8697183098591549,
+        "n_all_relevant": 247,
+        "accuracy_all_relevant": 0.611336032388664,
+        "n_missing_relevant": 37,
+        "accuracy_missing_relevant": 0.44144144144144143,
+        "point_biserial_r": 0.12276562520605827
+      },
+      {
+        "arm": "hydragraph_vector_seed_off",
+        "study_recall": 0.7224244456638823,
+        "all_relevant_share": 0.6126760563380281,
+        "n_all_relevant": 174,
+        "accuracy_all_relevant": 0.6130268199233717,
+        "n_missing_relevant": 110,
+        "accuracy_missing_relevant": 0.4,
+        "point_biserial_r": 0.21624692092414702
+      }
+    ]
+  },
+  "confusion": {
+    "hydragraph": {
+      "higher": {
+        "higher": 31,
+        "lower": 0,
+        "no difference": 7,
+        "uncertain effect": 7,
+        "insufficient data": 8
+      },
+      "lower": {
+        "higher": 0,
+        "lower": 40,
+        "no difference": 6,
+        "uncertain effect": 9,
+        "insufficient data": 1
+      },
+      "no difference": {
+        "higher": 4,
+        "lower": 7,
+        "no difference": 48,
+        "uncertain effect": 30,
+        "insufficient data": 5
+      },
+      "uncertain effect": {
+        "higher": 5,
+        "lower": 6,
+        "no difference": 14,
+        "uncertain effect": 14,
+        "insufficient data": 4
+      },
+      "insufficient data": {
+        "higher": 0,
+        "lower": 2,
+        "no difference": 5,
+        "uncertain effect": 3,
+        "insufficient data": 28
+      }
+    },
+    "hybrid_rerank": {
+      "higher": {
+        "higher": 34,
+        "lower": 0,
+        "no difference": 6,
+        "uncertain effect": 10,
+        "insufficient data": 3
+      },
+      "lower": {
+        "higher": 0,
+        "lower": 40,
+        "no difference": 5,
+        "uncertain effect": 9,
+        "insufficient data": 2
+      },
+      "no difference": {
+        "higher": 4,
+        "lower": 8,
+        "no difference": 52,
+        "uncertain effect": 26,
+        "insufficient data": 4
+      },
+      "uncertain effect": {
+        "higher": 4,
+        "lower": 9,
+        "no difference": 13,
+        "uncertain effect": 16,
+        "insufficient data": 1
+      },
+      "insufficient data": {
+        "higher": 0,
+        "lower": 3,
+        "no difference": 3,
+        "uncertain effect": 4,
+        "insufficient data": 28
+      }
+    },
+    "oracle": {
+      "higher": {
+        "higher": 39,
+        "lower": 0,
+        "no difference": 4,
+        "uncertain effect": 8,
+        "insufficient data": 2
+      },
+      "lower": {
+        "higher": 1,
+        "lower": 38,
+        "no difference": 3,
+        "uncertain effect": 12,
+        "insufficient data": 2
+      },
+      "no difference": {
+        "higher": 4,
+        "lower": 8,
+        "no difference": 50,
+        "uncertain effect": 26,
+        "insufficient data": 6
+      },
+      "uncertain effect": {
+        "higher": 4,
+        "lower": 9,
+        "no difference": 13,
+        "uncertain effect": 17,
+        "insufficient data": 0
+      },
+      "insufficient data": {
+        "higher": 0,
+        "lower": 2,
+        "no difference": 3,
+        "uncertain effect": 5,
+        "insufficient data": 28
+      }
+    }
+  },
+  "taxonomy": {
+    "primary": "hydragraph",
+    "baseline": "hybrid_rerank",
+    "run": 1,
+    "primary_wins": 12,
+    "baseline_wins": 21,
+    "notes_recovered": 33,
+    "loser_errors": {
+      "hydragraph": {
+        "parse failure": 2,
+        "false abstention": 1,
+        "missed abstention": 2,
+        "direction flip": 0,
+        "no difference vs uncertain": 3,
+        "missed effect": 3,
+        "spurious effect": 1
+      },
+      "hybrid_rerank": {
+        "parse failure": 0,
+        "false abstention": 4,
+        "missed abstention": 2,
+        "direction flip": 0,
+        "no difference vs uncertain": 8,
+        "missed effect": 5,
+        "spurious effect": 2
+      }
+    },
+    "flags": {
+      "hydragraph": {
+        "loser missing a relevant study": 5,
+        "winner missing a relevant study": 5,
+        "graph tally shown": 5,
+        "graph tally contradicts gold": 2,
+        "abstention note shown": 7
+      },
+      "hybrid_rerank": {
+        "loser missing a relevant study": 7,
+        "winner missing a relevant study": 5,
+        "graph tally shown": 10,
+        "graph tally contradicts gold": 7,
+        "abstention note shown": 11
+      }
+    },
+    "cases": [
+      {
+        "question_id": "101",
+        "gold": "higher",
+        "primary_label": "higher",
+        "baseline_label": "uncertain effect",
+        "winner": "hydragraph",
+        "loser_error": "missed effect",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "115",
+        "gold": "no difference",
+        "primary_label": "no difference",
+        "baseline_label": "insufficient data",
+        "winner": "hydragraph",
+        "loser_error": "false abstention",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "120",
+        "gold": "no difference",
+        "primary_label": "uncertain effect",
+        "baseline_label": "no difference",
+        "winner": "hybrid_rerank",
+        "loser_error": "no difference vs uncertain",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "153",
+        "gold": "higher",
+        "primary_label": "uncertain effect",
+        "baseline_label": "higher",
+        "winner": "hybrid_rerank",
+        "loser_error": "missed effect",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": true,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "162",
+        "gold": "no difference",
+        "primary_label": "insufficient data",
+        "baseline_label": "no difference",
+        "winner": "hybrid_rerank",
+        "loser_error": "false abstention",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "17",
+        "gold": "uncertain effect",
+        "primary_label": "no difference",
+        "baseline_label": "uncertain effect",
+        "winner": "hybrid_rerank",
+        "loser_error": "no difference vs uncertain",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": true,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "172",
+        "gold": "uncertain effect",
+        "primary_label": "no difference",
+        "baseline_label": "uncertain effect",
+        "winner": "hybrid_rerank",
+        "loser_error": "no difference vs uncertain",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": true,
+        "tally_label": "no difference",
+        "tally_contradicts_gold": true,
+        "abstention_note": false
+      },
+      {
+        "question_id": "189",
+        "gold": "insufficient data",
+        "primary_label": "no difference",
+        "baseline_label": "insufficient data",
+        "winner": "hybrid_rerank",
+        "loser_error": "missed abstention",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": true,
+        "tally_label": "no difference",
+        "tally_contradicts_gold": true,
+        "abstention_note": false
+      },
+      {
+        "question_id": "19",
+        "gold": "lower",
+        "primary_label": "lower",
+        "baseline_label": "uncertain effect",
+        "winner": "hydragraph",
+        "loser_error": "missed effect",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": true,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "192",
+        "gold": "lower",
+        "primary_label": "uncertain effect",
+        "baseline_label": "lower",
+        "winner": "hybrid_rerank",
+        "loser_error": "missed effect",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": true,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "20",
+        "gold": "higher",
+        "primary_label": "higher",
+        "baseline_label": "uncertain effect",
+        "winner": "hydragraph",
+        "loser_error": "missed effect",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": true,
+        "tally_present": true,
+        "tally_label": "higher",
+        "tally_contradicts_gold": false,
+        "abstention_note": false
+      },
+      {
+        "question_id": "211",
+        "gold": "uncertain effect",
+        "primary_label": "higher",
+        "baseline_label": "uncertain effect",
+        "winner": "hybrid_rerank",
+        "loser_error": "spurious effect",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": true,
+        "tally_label": "tie",
+        "tally_contradicts_gold": true,
+        "abstention_note": false
+      },
+      {
+        "question_id": "214",
+        "gold": "higher",
+        "primary_label": "insufficient data",
+        "baseline_label": "higher",
+        "winner": "hybrid_rerank",
+        "loser_error": "false abstention",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": true,
+        "tally_label": "higher",
+        "tally_contradicts_gold": false,
+        "abstention_note": false
+      },
+      {
+        "question_id": "217",
+        "gold": "higher",
+        "primary_label": "uncertain effect",
+        "baseline_label": "higher",
+        "winner": "hybrid_rerank",
+        "loser_error": "missed effect",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": true,
+        "tally_present": true,
+        "tally_label": "tie",
+        "tally_contradicts_gold": true,
+        "abstention_note": false
+      },
+      {
+        "question_id": "239",
+        "gold": "insufficient data",
+        "primary_label": "no difference",
+        "baseline_label": "insufficient data",
+        "winner": "hybrid_rerank",
+        "loser_error": "missed abstention",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": true,
+        "tally_label": "no difference",
+        "tally_contradicts_gold": true,
+        "abstention_note": false
+      },
+      {
+        "question_id": "246",
+        "gold": "insufficient data",
+        "primary_label": "insufficient data",
+        "baseline_label": "lower",
+        "winner": "hydragraph",
+        "loser_error": "missed abstention",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": true,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "247",
+        "gold": "insufficient data",
+        "primary_label": "insufficient data",
+        "baseline_label": "uncertain effect",
+        "winner": "hydragraph",
+        "loser_error": "missed abstention",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": true,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "251",
+        "gold": "no difference",
+        "primary_label": "no difference",
+        "baseline_label": "insufficient data",
+        "winner": "hydragraph",
+        "loser_error": "parse failure",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": true,
+        "tally_label": "no difference",
+        "tally_contradicts_gold": false,
+        "abstention_note": false
+      },
+      {
+        "question_id": "264",
+        "gold": "higher",
+        "primary_label": "insufficient data",
+        "baseline_label": "higher",
+        "winner": "hybrid_rerank",
+        "loser_error": "false abstention",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "271",
+        "gold": "uncertain effect",
+        "primary_label": "uncertain effect",
+        "baseline_label": "no difference",
+        "winner": "hydragraph",
+        "loser_error": "no difference vs uncertain",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "274",
+        "gold": "no difference",
+        "primary_label": "uncertain effect",
+        "baseline_label": "no difference",
+        "winner": "hybrid_rerank",
+        "loser_error": "no difference vs uncertain",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "282",
+        "gold": "no difference",
+        "primary_label": "uncertain effect",
+        "baseline_label": "no difference",
+        "winner": "hybrid_rerank",
+        "loser_error": "no difference vs uncertain",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": true,
+        "tally_label": "no difference",
+        "tally_contradicts_gold": false,
+        "abstention_note": false
+      },
+      {
+        "question_id": "4",
+        "gold": "higher",
+        "primary_label": "uncertain effect",
+        "baseline_label": "higher",
+        "winner": "hybrid_rerank",
+        "loser_error": "missed effect",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": true,
+        "tally_label": "tie",
+        "tally_contradicts_gold": true,
+        "abstention_note": false
+      },
+      {
+        "question_id": "41",
+        "gold": "lower",
+        "primary_label": "lower",
+        "baseline_label": "insufficient data",
+        "winner": "hydragraph",
+        "loser_error": "parse failure",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": true,
+        "tally_label": "tie",
+        "tally_contradicts_gold": true,
+        "abstention_note": false
+      },
+      {
+        "question_id": "50",
+        "gold": "no difference",
+        "primary_label": "uncertain effect",
+        "baseline_label": "no difference",
+        "winner": "hybrid_rerank",
+        "loser_error": "no difference vs uncertain",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": true,
+        "tally_label": "no difference",
+        "tally_contradicts_gold": false,
+        "abstention_note": false
+      },
+      {
+        "question_id": "59",
+        "gold": "no difference",
+        "primary_label": "uncertain effect",
+        "baseline_label": "no difference",
+        "winner": "hybrid_rerank",
+        "loser_error": "no difference vs uncertain",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "67",
+        "gold": "no difference",
+        "primary_label": "no difference",
+        "baseline_label": "uncertain effect",
+        "winner": "hydragraph",
+        "loser_error": "no difference vs uncertain",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": true,
+        "tally_label": "tie",
+        "tally_contradicts_gold": true,
+        "abstention_note": false
+      },
+      {
+        "question_id": "75",
+        "gold": "no difference",
+        "primary_label": "insufficient data",
+        "baseline_label": "no difference",
+        "winner": "hybrid_rerank",
+        "loser_error": "false abstention",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "77",
+        "gold": "lower",
+        "primary_label": "uncertain effect",
+        "baseline_label": "lower",
+        "winner": "hybrid_rerank",
+        "loser_error": "missed effect",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "81",
+        "gold": "no difference",
+        "primary_label": "uncertain effect",
+        "baseline_label": "no difference",
+        "winner": "hybrid_rerank",
+        "loser_error": "no difference vs uncertain",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": true,
+        "tally_present": true,
+        "tally_label": "tie",
+        "tally_contradicts_gold": true,
+        "abstention_note": false
+      },
+      {
+        "question_id": "87",
+        "gold": "uncertain effect",
+        "primary_label": "uncertain effect",
+        "baseline_label": "lower",
+        "winner": "hydragraph",
+        "loser_error": "spurious effect",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      },
+      {
+        "question_id": "9",
+        "gold": "no difference",
+        "primary_label": "no difference",
+        "baseline_label": "uncertain effect",
+        "winner": "hydragraph",
+        "loser_error": "no difference vs uncertain",
+        "loser_missing_relevant": false,
+        "winner_missing_relevant": true,
+        "tally_present": true,
+        "tally_label": "no difference",
+        "tally_contradicts_gold": false,
+        "abstention_note": false
+      },
+      {
+        "question_id": "99",
+        "gold": "uncertain effect",
+        "primary_label": "higher",
+        "baseline_label": "uncertain effect",
+        "winner": "hybrid_rerank",
+        "loser_error": "spurious effect",
+        "loser_missing_relevant": true,
+        "winner_missing_relevant": false,
+        "tally_present": false,
+        "tally_label": null,
+        "tally_contradicts_gold": false,
+        "abstention_note": true
+      }
+    ],
+    "examples": [
+      {
+        "question_id": "17",
+        "question": "Is head circumference gain higher, lower, or the same when comparing high protein concentration to low protein concentration?",
+        "gold": "uncertain effect",
+        "primary_label": "no difference",
+        "baseline_label": "uncertain effect",
+        "loser_error": "no difference vs uncertain",
+        "graph_note": "Abstention check: the graph holds no finding comparing 'high protein concentration' with 'low protein concentration' on 'head circumference gain'; missing terms: low protein concentration. The evidence may be insufficient.",
+        "primary_rationale": "Head circumference gain did not differ significantly between higher- and lower-protein fortifier groups in 28727654 (1.04 vs 0.96 cm/week, P=0.125) and 29772833 (1.1 vs 1.1 cm/week, adjusted difference 0.007 cm/week). Study 26488118 comp...",
+        "why_chosen": "lowest question id among hydragraph losses of type 'no difference vs uncertain'"
+      },
+      {
+        "question_id": "4",
+        "question": "Is the number of people with at least one neoplastic lesion detected higher, lower, or the same when comparing chromoscopy to conventional endoscopy?",
+        "gold": "higher",
+        "primary_label": "uncertain effect",
+        "baseline_label": "higher",
+        "loser_error": "missed effect",
+        "graph_note": "Graph aggregate: 3 studies report findings on 'number of people with at least one neoplastic lesion detected' for 'chromoscopy' vs 'conventional endoscopy': 1 no difference, 1 lower (significant), 1 higher.",
+        "primary_rationale": "Four trials report the proportion of patients with at least one adenoma under chromoscopy versus conventional colonoscopy. The large trial 21159889 found a significantly higher proportion with chromoscopy (46.2% vs 36.3%), while 16767577...",
+        "why_chosen": "lowest question id among hydragraph losses of type 'missed effect'"
+      },
+      {
+        "question_id": "81",
+        "question": "Is malaria parasite prevalence higher, lower, or the same when comparing pyrethroid‐like indoor residual spraying (IRS) plus insecticide‐treated nets (ITNs) to insecticide‐treated nets (ITNs) alone?",
+        "gold": "no difference",
+        "primary_label": "uncertain effect",
+        "baseline_label": "no difference",
+        "loser_error": "no difference vs uncertain",
+        "graph_note": "Graph aggregate: 4 studies report findings on 'malaria parasite prevalence' for 'pyrethroid‐like indoor residual spraying (IRS) plus insecticide‐treated nets (ITNs)' vs 'insecticide‐treated nets (ITNs) alone': 2 lower, 1 unclear, 1 higher.",
+        "primary_rationale": "In the factorial trial 29655496, adding pirimiphos-methyl IRS to standard nets lowered malaria infection prevalence at 9 months (OR 0.33), but the IRS effect was not significant at 16 or 21 months (ORs 0.59 and 0.58). In the Eritrean com...",
+        "why_chosen": "lowest question id among hydragraph losses where the tally contradicts gold"
+      },
+      {
+        "question_id": "9",
+        "question": "Is the overall risk of postoperative pancreatic fistula higher, lower, or the same when comparing Pancreatojejunostomy (PJ) to Pancreatogastrostomy (PG)?",
+        "gold": "no difference",
+        "primary_label": "no difference",
+        "baseline_label": "uncertain effect",
+        "loser_error": "no difference vs uncertain",
+        "graph_note": "Graph aggregate: 9 studies report findings on 'overall risk of postoperative pancreatic fistula' for 'Pancreatojejunostomy (PJ)' vs 'Pancreatogastrostomy (PG)': 4 no difference, 3 higher (significant), 1 higher, 1 lower.",
+        "primary_rationale": "The largest trial, RECOPANC (n=320), found grade B/C fistula of 22% after PJ versus 20% after PG (P=0.617), and two earlier RCTs (15910726, 16327486) also reported no significant difference. The Montreal trial (25799130) found fistula nu...",
+        "why_chosen": "lowest question id among hydragraph wins"
+      }
+    ],
+    "all_errors": {
+      "hydragraph": {
+        "parse failure": 1,
+        "false abstention": 17,
+        "missed abstention": 10,
+        "direction flip": 0,
+        "no difference vs uncertain": 44,
+        "missed effect": 29,
+        "spurious effect": 22
+      },
+      "hybrid_rerank": {
+        "parse failure": 2,
+        "false abstention": 8,
+        "missed abstention": 10,
+        "direction flip": 0,
+        "no difference vs uncertain": 39,
+        "missed effect": 30,
+        "spurious effect": 25
+      },
+      "hydragraph_aggregation_off": {
+        "parse failure": 1,
+        "false abstention": 14,
+        "missed abstention": 10,
+        "direction flip": 0,
+        "no difference vs uncertain": 41,
+        "missed effect": 28,
+        "spurious effect": 24
+      },
+      "oracle": {
+        "parse failure": 2,
+        "false abstention": 8,
+        "missed abstention": 10,
+        "direction flip": 1,
+        "no difference vs uncertain": 39,
+        "missed effect": 27,
+        "spurious effect": 25
+      },
+      "closed_book": {
+        "parse failure": 0,
+        "false abstention": 44,
+        "missed abstention": 25,
+        "direction flip": 1,
+        "no difference vs uncertain": 27,
+        "missed effect": 47,
+        "spurious effect": 30
+      }
+    }
+  },
+  "tally": {
+    "questions": 284,
+    "notes_recovered": 283,
+    "with_tally": 133,
+    "with_abstention_note": 150,
+    "tally_vs_gold": {
+      "higher": {
+        "higher": 15,
+        "lower": 2,
+        "no difference": 5,
+        "uncertain effect": 0,
+        "insufficient data": 0,
+        "tie": 4
+      },
+      "lower": {
+        "higher": 2,
+        "lower": 14,
+        "no difference": 4,
+        "uncertain effect": 0,
+        "insufficient data": 0,
+        "tie": 10
+      },
+      "no difference": {
+        "higher": 4,
+        "lower": 9,
+        "no difference": 32,
+        "uncertain effect": 0,
+        "insufficient data": 0,
+        "tie": 12
+      },
+      "uncertain effect": {
+        "higher": 1,
+        "lower": 0,
+        "no difference": 11,
+        "uncertain effect": 0,
+        "insufficient data": 0,
+        "tie": 2
+      },
+      "insufficient data": {
+        "higher": 1,
+        "lower": 0,
+        "no difference": 4,
+        "uncertain effect": 0,
+        "insufficient data": 0,
+        "tie": 1
+      }
+    },
+    "tally_agrees_with_gold": 61,
+    "reader_matches_tally": 67,
+    "tally_contradicts_gold": 72,
+    "primary_wrong_when_tally_contradicts": 39,
+    "ablation_wrong_when_tally_contradicts": 36,
+    "tally_study_precision": 0.6242766005923901,
+    "tally_study_recall": 0.738682745825603,
+    "primary_vs_aggregation_off_with_tally": {
+      "arm": "hydragraph",
+      "baseline": "hydragraph_aggregation_off",
+      "subset": "questions with a graph tally",
+      "n": 133,
+      "accuracy_arm": 0.6290726817042607,
+      "accuracy_baseline": 0.6591478696741855,
+      "delta_run1": -0.03759398496240601,
+      "ci_run1": [
+        -0.08843537414965986,
+        0.0
+      ],
+      "mcnemar_b": 1,
+      "mcnemar_c": 6,
+      "p_value": 0.125,
+      "p_holm": null,
+      "delta_mean_runs": -0.03007518796992481,
+      "ci_mean_runs": [
+        -0.06249999999999999,
+        -0.005915429599640149
+      ]
+    },
+    "identical_without_tally": true
+  },
+  "extraction": {
+    "chunks": 1673,
+    "chunks_parsed": 1671,
+    "chunks_with_findings": 1051,
+    "findings": 4606,
+    "findings_per_chunk": 2.7531380753138075,
+    "studies": 329,
+    "studies_with_findings": 329,
+    "findings_per_study_mean": 14.0,
+    "findings_per_study_median": 6.0,
+    "quotes_dropped_not_verbatim": 13,
+    "quotes_kept_verbatim_checked": 4606,
+    "quote_verbatim_rate": 1.0,
+    "directions": {
+      "higher": 1679,
+      "lower": 1454,
+      "no difference": 1284,
+      "unclear": 189
+    },
+    "significance_stated_share": 0.6695614415979158,
+    "relevant_studies_with_findings_share": 1.0,
+    "ingest_input_tokens": 3250502,
+    "ingest_output_tokens": 3192466,
+    "ingest_cost_usd": 1.9212832,
+    "ingest_cost_per_question_usd": 0.006765081690140845
+  },
+  "slices": [
+    {
+      "dimension": "studies",
+      "value": "multi-study",
+      "n": 155,
+      "small": false,
+      "preregistered": true,
+      "accuracy": {
+        "hydragraph": 0.6021505376344086,
+        "hybrid_rerank": 0.6301075268817204,
+        "hydragraph_aggregation_off": 0.6172043010752688,
+        "hipporag2": 0.6129032258064516,
+        "oracle": 0.6344086021505376,
+        "closed_book": 0.4473118279569892
+      }
+    },
+    {
+      "dimension": "studies",
+      "value": "single-study",
+      "n": 129,
+      "small": false,
+      "preregistered": true,
+      "accuracy": {
+        "hydragraph": 0.5245478036175711,
+        "hybrid_rerank": 0.5839793281653747,
+        "hydragraph_aggregation_off": 0.5374677002583979,
+        "hipporag2": 0.5400516795865633,
+        "oracle": 0.5917312661498708,
+        "closed_book": 0.29457364341085274
+      }
+    },
+    {
+      "dimension": "fulltext_required",
+      "value": "abstract suffices",
+      "n": 216,
+      "small": false,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.6157407407407407,
+        "hybrid_rerank": 0.6558641975308641,
+        "hydragraph_aggregation_off": 0.6296296296296297,
+        "hipporag2": 0.6296296296296297,
+        "oracle": 0.66820987654321,
+        "closed_book": 0.39969135802469136
+      }
+    },
+    {
+      "dimension": "fulltext_required",
+      "value": "full text required",
+      "n": 68,
+      "small": false,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.4117647058823529,
+        "hybrid_rerank": 0.46078431372549017,
+        "hydragraph_aggregation_off": 0.4264705882352941,
+        "hipporag2": 0.4215686274509804,
+        "oracle": 0.446078431372549,
+        "closed_book": 0.3088235294117647
+      }
+    },
+    {
+      "dimension": "evidence_certainty",
+      "value": "low",
+      "n": 65,
+      "small": false,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.4153846153846154,
+        "hybrid_rerank": 0.46153846153846156,
+        "hydragraph_aggregation_off": 0.4358974358974359,
+        "hipporag2": 0.4256410256410257,
+        "oracle": 0.4153846153846154,
+        "closed_book": 0.3025641025641026
+      }
+    },
+    {
+      "dimension": "evidence_certainty",
+      "value": "very low",
+      "n": 61,
+      "small": false,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.3989071038251366,
+        "hybrid_rerank": 0.43715846994535523,
+        "hydragraph_aggregation_off": 0.4098360655737705,
+        "hipporag2": 0.4098360655737705,
+        "oracle": 0.5191256830601093,
+        "closed_book": 0.28961748633879786
+      }
+    },
+    {
+      "dimension": "evidence_certainty",
+      "value": "not graded",
+      "n": 58,
+      "small": false,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.7183908045977011,
+        "hybrid_rerank": 0.7528735632183907,
+        "hydragraph_aggregation_off": 0.7528735632183907,
+        "hipporag2": 0.7068965517241379,
+        "oracle": 0.7298850574712644,
+        "closed_book": 0.3563218390804598
+      }
+    },
+    {
+      "dimension": "evidence_certainty",
+      "value": "moderate",
+      "n": 57,
+      "small": false,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.631578947368421,
+        "hybrid_rerank": 0.6608187134502923,
+        "hydragraph_aggregation_off": 0.6257309941520467,
+        "hipporag2": 0.6432748538011696,
+        "oracle": 0.6374269005847953,
+        "closed_book": 0.41520467836257313
+      }
+    },
+    {
+      "dimension": "evidence_certainty",
+      "value": "high",
+      "n": 43,
+      "small": false,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.7441860465116279,
+        "hybrid_rerank": 0.813953488372093,
+        "hydragraph_aggregation_off": 0.751937984496124,
+        "hipporag2": 0.7984496124031009,
+        "oracle": 0.868217054263566,
+        "closed_book": 0.5968992248062016
+      }
+    },
+    {
+      "dimension": "specialty",
+      "value": "Surgery",
+      "n": 55,
+      "small": false,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.4909090909090909,
+        "hybrid_rerank": 0.4909090909090909,
+        "hydragraph_aggregation_off": 0.5212121212121212,
+        "hipporag2": 0.49696969696969695,
+        "oracle": 0.503030303030303,
+        "closed_book": 0.4666666666666667
+      }
+    },
+    {
+      "dimension": "specialty",
+      "value": "Public Health, Epidemiology & Health Systems",
+      "n": 50,
+      "small": false,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.62,
+        "hybrid_rerank": 0.7,
+        "hydragraph_aggregation_off": 0.62,
+        "hipporag2": 0.5933333333333334,
+        "oracle": 0.68,
+        "closed_book": 0.4066666666666666
+      }
+    },
+    {
+      "dimension": "specialty",
+      "value": "Psychiatry & Neurology",
+      "n": 41,
+      "small": false,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.43089430894308944,
+        "hybrid_rerank": 0.4878048780487805,
+        "hydragraph_aggregation_off": 0.43089430894308944,
+        "hipporag2": 0.4959349593495935,
+        "oracle": 0.5121951219512195,
+        "closed_book": 0.21951219512195122
+      }
+    },
+    {
+      "dimension": "specialty",
+      "value": "Pediatrics & Neonatology",
+      "n": 35,
+      "small": false,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.5238095238095237,
+        "hybrid_rerank": 0.5619047619047619,
+        "hydragraph_aggregation_off": 0.5333333333333333,
+        "hipporag2": 0.5523809523809523,
+        "oracle": 0.6666666666666666,
+        "closed_book": 0.3523809523809524
+      }
+    },
+    {
+      "dimension": "specialty",
+      "value": "Internal Medicine & Subspecialties",
+      "n": 26,
+      "small": true,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.5769230769230769,
+        "hybrid_rerank": 0.6025641025641025,
+        "hydragraph_aggregation_off": 0.6025641025641025,
+        "hipporag2": 0.6025641025641025,
+        "oracle": 0.5512820512820513,
+        "closed_book": 0.3333333333333333
+      }
+    },
+    {
+      "dimension": "specialty",
+      "value": "Emergency Medicine & Critical Care",
+      "n": 18,
+      "small": true,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.6481481481481481,
+        "hybrid_rerank": 0.7037037037037037,
+        "hydragraph_aggregation_off": 0.6851851851851852,
+        "hipporag2": 0.6111111111111112,
+        "oracle": 0.7407407407407408,
+        "closed_book": 0.462962962962963
+      }
+    },
+    {
+      "dimension": "specialty",
+      "value": "Family Medicine & Preventive Care",
+      "n": 18,
+      "small": true,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.4074074074074074,
+        "hybrid_rerank": 0.3888888888888889,
+        "hydragraph_aggregation_off": 0.42592592592592593,
+        "hipporag2": 0.4074074074074074,
+        "oracle": 0.5,
+        "closed_book": 0.2222222222222222
+      }
+    },
+    {
+      "dimension": "specialty",
+      "value": "Obstetrics & Gynecology",
+      "n": 17,
+      "small": true,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.7058823529411765,
+        "hybrid_rerank": 0.8235294117647058,
+        "hydragraph_aggregation_off": 0.7058823529411765,
+        "hipporag2": 0.7058823529411765,
+        "oracle": 0.6470588235294118,
+        "closed_book": 0.35294117647058826
+      }
+    },
+    {
+      "dimension": "specialty",
+      "value": "Oncology & Hematology",
+      "n": 17,
+      "small": true,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.9215686274509803,
+        "hybrid_rerank": 0.9411764705882353,
+        "hydragraph_aggregation_off": 0.9411764705882353,
+        "hipporag2": 0.9411764705882353,
+        "oracle": 0.9019607843137255,
+        "closed_book": 0.6862745098039216
+      }
+    },
+    {
+      "dimension": "specialty",
+      "value": "Other",
+      "n": 4,
+      "small": true,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.6666666666666666,
+        "hybrid_rerank": 0.75,
+        "hydragraph_aggregation_off": 0.6666666666666666,
+        "hipporag2": 0.75,
+        "oracle": 0.75,
+        "closed_book": 0.25
+      }
+    },
+    {
+      "dimension": "specialty",
+      "value": "Dentistry & Oral Health",
+      "n": 3,
+      "small": true,
+      "preregistered": false,
+      "accuracy": {
+        "hydragraph": 0.8888888888888888,
+        "hybrid_rerank": 1.0,
+        "hydragraph_aggregation_off": 0.8888888888888888,
+        "hipporag2": 1.0,
+        "oracle": 0.8888888888888888,
+        "closed_book": 0.1111111111111111
+      }
+    }
+  ],
+  "trust": [
+    {
+      "arm": "bm25",
+      "citation_precision": 0.8705651311382208,
+      "citation_recall": 0.7456659146799991,
+      "insufficient_precision": 0.6792420327304048,
+      "insufficient_recall": 0.7807017543859649,
+      "parse_rate": 0.9976525821596244,
+      "cost_per_question_usd": 0.0019603823943661973,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 0.5376874996727565,
+      "retrieval_ms_p95": 0.7233661995996953,
+      "retrieval_ms_p99": 0.8717880298354432,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3062.885354500395,
+      "reader_ms_p95": 5740.800805951585,
+      "reader_ms_p99": 8181.430789009176
+    },
+    {
+      "arm": "closed_book",
+      "citation_precision": null,
+      "citation_recall": 0.0,
+      "insufficient_precision": 0.21832224238757814,
+      "insufficient_recall": 0.31578947368421056,
+      "parse_rate": 1.0,
+      "cost_per_question_usd": 0.00036108438967136154,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 4.2000465327873826e-05,
+      "retrieval_ms_p95": 8.300048648379743e-05,
+      "retrieval_ms_p99": 0.00012500095181167126,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3399.284250001074,
+      "reader_ms_p95": 5264.176347400826,
+      "reader_ms_p99": 7851.690227591098
+    },
+    {
+      "arm": "dense",
+      "citation_precision": 0.8643264705814069,
+      "citation_recall": 0.7786517082291731,
+      "insufficient_precision": 0.6492018334123597,
+      "insufficient_recall": 0.6315789473684211,
+      "parse_rate": 1.0,
+      "cost_per_question_usd": 0.0020536563380281693,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 0.49608349945629016,
+      "retrieval_ms_p95": 0.5426356519819818,
+      "retrieval_ms_p99": 0.5694524204955088,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3112.083353998969,
+      "reader_ms_p95": 5620.2606956512645,
+      "reader_ms_p99": 8168.655358918042
+    },
+    {
+      "arm": "hipporag2",
+      "citation_precision": 0.873022034119943,
+      "citation_recall": 0.7796666361807207,
+      "insufficient_precision": 0.7013654769752331,
+      "insufficient_recall": 0.6929824561403509,
+      "parse_rate": 0.9964788732394366,
+      "cost_per_question_usd": 0.0020697106807511735,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 12.233916499098996,
+      "retrieval_ms_p95": 13.096547251734592,
+      "retrieval_ms_p99": 14.399061251460811,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3100.1463749998948,
+      "reader_ms_p95": 5703.325472800133,
+      "reader_ms_p99": 8092.975844250217
+    },
+    {
+      "arm": "hybrid",
+      "citation_precision": 0.86873176982394,
+      "citation_recall": 0.7751351543605066,
+      "insufficient_precision": 0.7056136275648471,
+      "insufficient_recall": 0.7105263157894738,
+      "parse_rate": 0.9964788732394366,
+      "cost_per_question_usd": 0.0020106079812206574,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 0.36212499981047586,
+      "retrieval_ms_p95": 0.43759009840869106,
+      "retrieval_ms_p99": 0.5046655000114699,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3074.870041500617,
+      "reader_ms_p95": 5702.271062200089,
+      "reader_ms_p99": 8349.748022828977
+    },
+    {
+      "arm": "hybrid_rerank",
+      "citation_precision": 0.8769648624365605,
+      "citation_recall": 0.7921823872528098,
+      "insufficient_precision": 0.7663848058584901,
+      "insufficient_recall": 0.7456140350877193,
+      "parse_rate": 0.9964788732394366,
+      "cost_per_question_usd": 0.0019733228873239435,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 1749.030082997706,
+      "retrieval_ms_p95": 2390.9242902493124,
+      "retrieval_ms_p99": 2468.1871997193957,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3042.442771002243,
+      "reader_ms_p95": 5733.612951901881,
+      "reader_ms_p99": 8513.827808249518
+    },
+    {
+      "arm": "hydragraph",
+      "citation_precision": 0.8895268272838445,
+      "citation_recall": 0.7510980021543402,
+      "insufficient_precision": 0.6014801110083257,
+      "insufficient_recall": 0.7280701754385964,
+      "parse_rate": 0.9964788732394366,
+      "cost_per_question_usd": 0.002112266549295775,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 64.49270799930673,
+      "retrieval_ms_p95": 365.78392324936397,
+      "retrieval_ms_p99": 587.742049141345,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3424.9745205015643,
+      "reader_ms_p95": 5841.250157848475,
+      "reader_ms_p99": 7867.031112999068
+    },
+    {
+      "arm": "hydragraph_abstention_off",
+      "citation_precision": 0.8709293871995807,
+      "citation_recall": 0.7652607564579395,
+      "insufficient_precision": 0.6502526441326931,
+      "insufficient_recall": 0.6842105263157894,
+      "parse_rate": 0.9964788732394366,
+      "cost_per_question_usd": 0.002095650117370892,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 60.13141650009857,
+      "retrieval_ms_p95": 360.80493125014056,
+      "retrieval_ms_p99": 591.0210832498262,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3905.8917085003486,
+      "reader_ms_p95": 11396.614566149936,
+      "reader_ms_p99": 19347.473876589793
+    },
+    {
+      "arm": "hydragraph_aggregation_off",
+      "citation_precision": 0.8821280256014021,
+      "citation_recall": 0.7560382497002216,
+      "insufficient_precision": 0.6320303480125351,
+      "insufficient_recall": 0.7368421052631579,
+      "parse_rate": 0.9964788732394366,
+      "cost_per_question_usd": 0.0020820642018779343,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 61.00356299975829,
+      "retrieval_ms_p95": 343.3518187976004,
+      "retrieval_ms_p99": 627.9978353883433,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3182.1601250012463,
+      "reader_ms_p95": 5696.96866264894,
+      "reader_ms_p99": 7862.3066554977795
+    },
+    {
+      "arm": "hydragraph_memory",
+      "citation_precision": 0.8893751540493229,
+      "citation_recall": 0.7499242932341524,
+      "insufficient_precision": 0.6014801110083257,
+      "insufficient_recall": 0.7280701754385964,
+      "parse_rate": 0.9964788732394366,
+      "cost_per_question_usd": 0.0021122847417840377,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 155.58037549999426,
+      "retrieval_ms_p95": 803.4441500003594,
+      "retrieval_ms_p99": 1214.5172987493795,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3424.9745205015643,
+      "reader_ms_p95": 5841.250157848475,
+      "reader_ms_p99": 7867.031112999068
+    },
+    {
+      "arm": "hydragraph_traversal_off",
+      "citation_precision": 0.8838717102610746,
+      "citation_recall": 0.7521175029977848,
+      "insufficient_precision": 0.6452872854352966,
+      "insufficient_recall": 0.7807017543859649,
+      "parse_rate": 0.9953051643192489,
+      "cost_per_question_usd": 0.002097330281690141,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 36.67791700001999,
+      "retrieval_ms_p95": 125.92700180002781,
+      "retrieval_ms_p99": 195.16824339010338,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3303.066271000489,
+      "reader_ms_p95": 5863.0934436001435,
+      "reader_ms_p99": 7752.69749975995
+    },
+    {
+      "arm": "hydragraph_vector_seed_off",
+      "citation_precision": 0.8694228980111333,
+      "citation_recall": 0.620469534377985,
+      "insufficient_precision": 0.4136825649983545,
+      "insufficient_recall": 0.8157894736842105,
+      "parse_rate": 0.9953051643192489,
+      "cost_per_question_usd": 0.0017679252347417842,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 59.48187499996038,
+      "retrieval_ms_p95": 475.28701875000763,
+      "retrieval_ms_p99": 697.4530572198902,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 3074.0093959999513,
+      "reader_ms_p95": 5421.662585200066,
+      "reader_ms_p99": 6198.009584659933
+    },
+    {
+      "arm": "oracle",
+      "citation_precision": 1.0,
+      "citation_recall": 0.8512562750238807,
+      "insufficient_precision": 0.7750257997936015,
+      "insufficient_recall": 0.7192982456140351,
+      "parse_rate": 0.9976525821596244,
+      "cost_per_question_usd": 0.0010863481220657278,
+      "retrieval_ms_n": 284,
+      "retrieval_ms_p50": 0.003499999365885742,
+      "retrieval_ms_p95": 0.013231251978140787,
+      "retrieval_ms_p99": 0.03166866958054017,
+      "reader_ms_n": 852,
+      "reader_ms_p50": 2607.929874500769,
+      "reader_ms_p95": 4855.478391152064,
+      "reader_ms_p99": 7497.875007408008
+    }
+  ],
+  "variance": [
+    {
+      "arm": "bm25",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.5950704225352113,
+        0.602112676056338,
+        0.5774647887323944
+      ],
+      "accuracy_sd": 0.012695603082619664,
+      "pairwise_label_agreement": 0.9107981220657276,
+      "same_label_all_runs": 0.8661971830985915,
+      "correct_all_runs": 0.545774647887324,
+      "correct_no_run": 0.3591549295774648,
+      "reader_cache_hits": 362,
+      "reader_calls": 852
+    },
+    {
+      "arm": "closed_book",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.3873239436619718,
+        0.3626760563380282,
+        0.38380281690140844
+      ],
+      "accuracy_sd": 0.013330770764789357,
+      "pairwise_label_agreement": 0.7711267605633804,
+      "same_label_all_runs": 0.6690140845070423,
+      "correct_all_runs": 0.27816901408450706,
+      "correct_no_run": 0.5105633802816901,
+      "reader_cache_hits": 675,
+      "reader_calls": 852
+    },
+    {
+      "arm": "dense",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.573943661971831,
+        0.5809859154929577,
+        0.5774647887323944
+      ],
+      "accuracy_sd": 0.0035211267605633756,
+      "pairwise_label_agreement": 0.8908450704225354,
+      "same_label_all_runs": 0.8415492957746479,
+      "correct_all_runs": 0.5176056338028169,
+      "correct_no_run": 0.3591549295774648,
+      "reader_cache_hits": 162,
+      "reader_calls": 852
+    },
+    {
+      "arm": "hipporag2",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.5669014084507042,
+        0.5809859154929577,
+        0.5915492957746479
+      ],
+      "accuracy_sd": 0.012365790789733246,
+      "pairwise_label_agreement": 0.897887323943662,
+      "same_label_all_runs": 0.8485915492957746,
+      "correct_all_runs": 0.5246478873239436,
+      "correct_no_run": 0.3732394366197183,
+      "reader_cache_hits": 0,
+      "reader_calls": 852
+    },
+    {
+      "arm": "hybrid",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.5774647887323944,
+        0.5845070422535211,
+        0.5809859154929577
+      ],
+      "accuracy_sd": 0.0035211267605633756,
+      "pairwise_label_agreement": 0.8779342723004695,
+      "same_label_all_runs": 0.8204225352112676,
+      "correct_all_runs": 0.5211267605633803,
+      "correct_no_run": 0.36619718309859156,
+      "reader_cache_hits": 135,
+      "reader_calls": 852
+    },
+    {
+      "arm": "hybrid_rerank",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.5985915492957746,
+        0.6126760563380281,
+        0.6161971830985915
+      ],
+      "accuracy_sd": 0.009316025743185167,
+      "pairwise_label_agreement": 0.9014084507042254,
+      "same_label_all_runs": 0.852112676056338,
+      "correct_all_runs": 0.5598591549295775,
+      "correct_no_run": 0.34507042253521125,
+      "reader_cache_hits": 360,
+      "reader_calls": 852
+    },
+    {
+      "arm": "hydragraph",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.5669014084507042,
+        0.5598591549295775,
+        0.573943661971831
+      ],
+      "accuracy_sd": 0.007042253521126751,
+      "pairwise_label_agreement": 0.9061032863849765,
+      "same_label_all_runs": 0.8626760563380281,
+      "correct_all_runs": 0.5246478873239436,
+      "correct_no_run": 0.397887323943662,
+      "reader_cache_hits": 2,
+      "reader_calls": 852
+    },
+    {
+      "arm": "hydragraph_abstention_off",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.573943661971831,
+        0.5880281690140845,
+        0.5845070422535211
+      ],
+      "accuracy_sd": 0.007329809857275106,
+      "pairwise_label_agreement": 0.8990610328638499,
+      "same_label_all_runs": 0.852112676056338,
+      "correct_all_runs": 0.5316901408450704,
+      "correct_no_run": 0.36971830985915494,
+      "reader_cache_hits": 399,
+      "reader_calls": 852
+    },
+    {
+      "arm": "hydragraph_aggregation_off",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.5845070422535211,
+        0.5633802816901409,
+        0.5950704225352113
+      ],
+      "accuracy_sd": 0.016135829911816318,
+      "pairwise_label_agreement": 0.897887323943662,
+      "same_label_all_runs": 0.8485915492957746,
+      "correct_all_runs": 0.5316901408450704,
+      "correct_no_run": 0.3767605633802817,
+      "reader_cache_hits": 453,
+      "reader_calls": 852
+    },
+    {
+      "arm": "hydragraph_memory",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.5669014084507042,
+        0.5598591549295775,
+        0.573943661971831
+      ],
+      "accuracy_sd": 0.007042253521126751,
+      "pairwise_label_agreement": 0.9061032863849765,
+      "same_label_all_runs": 0.8626760563380281,
+      "correct_all_runs": 0.5246478873239436,
+      "correct_no_run": 0.397887323943662,
+      "reader_cache_hits": 852,
+      "reader_calls": 852
+    },
+    {
+      "arm": "hydragraph_traversal_off",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.6091549295774648,
+        0.573943661971831,
+        0.5845070422535211
+      ],
+      "accuracy_sd": 0.018069019152981963,
+      "pairwise_label_agreement": 0.9072769953051644,
+      "same_label_all_runs": 0.8626760563380281,
+      "correct_all_runs": 0.5316901408450704,
+      "correct_no_run": 0.35563380281690143,
+      "reader_cache_hits": 473,
+      "reader_calls": 852
+    },
+    {
+      "arm": "hydragraph_vector_seed_off",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.5211267605633803,
+        0.5422535211267606,
+        0.528169014084507
+      ],
+      "accuracy_sd": 0.010757219941210937,
+      "pairwise_label_agreement": 0.9107981220657276,
+      "same_label_all_runs": 0.8697183098591549,
+      "correct_all_runs": 0.4859154929577465,
+      "correct_no_run": 0.4295774647887324,
+      "reader_cache_hits": 0,
+      "reader_calls": 852
+    },
+    {
+      "arm": "oracle",
+      "runs": 3,
+      "accuracy_per_run": [
+        0.6056338028169014,
+        0.6232394366197183,
+        0.6161971830985915
+      ],
+      "accuracy_sd": 0.008861308022618239,
+      "pairwise_label_agreement": 0.9342723004694835,
+      "same_label_all_runs": 0.9014084507042254,
+      "correct_all_runs": 0.5809859154929577,
+      "correct_no_run": 0.35563380281690143,
+      "reader_cache_hits": 0,
+      "reader_calls": 852
+    }
+  ],
+  "ablations": [
+    {
+      "arm": "hydragraph_abstention_off",
+      "baseline": "hydragraph",
+      "subset": "all",
+      "n": 284,
+      "accuracy_arm": 0.5821596244131456,
+      "accuracy_baseline": 0.5669014084507042,
+      "delta_run1": 0.007042253521126761,
+      "ci_run1": [
+        -0.027491408934707903,
+        0.04489910570969959
+      ],
+      "mcnemar_b": 10,
+      "mcnemar_c": 8,
+      "p_value": 0.8145294189453125,
+      "p_holm": 1.0,
+      "delta_mean_runs": 0.015258215962441313,
+      "ci_mean_runs": [
+        -0.004001214574898773,
+        0.036545207730504056
+      ]
+    },
+    {
+      "arm": "hydragraph_aggregation_off",
+      "baseline": "hydragraph",
+      "subset": "all",
+      "n": 284,
+      "accuracy_arm": 0.5809859154929577,
+      "accuracy_baseline": 0.5669014084507042,
+      "delta_run1": 0.017605633802816902,
+      "ci_run1": [
+        0.0,
+        0.04128535142922131
+      ],
+      "mcnemar_b": 6,
+      "mcnemar_c": 1,
+      "p_value": 0.125,
+      "p_holm": 0.375,
+      "delta_mean_runs": 0.01408450704225352,
+      "ci_mean_runs": [
+        0.0028359854580130004,
+        0.02921704992893921
+      ]
+    },
+    {
+      "arm": "hydragraph_memory",
+      "baseline": "hydragraph",
+      "subset": "all",
+      "n": 284,
+      "accuracy_arm": 0.5669014084507042,
+      "accuracy_baseline": 0.5669014084507042,
+      "delta_run1": 0.0,
+      "ci_run1": [
+        0.0,
+        0.0
+      ],
+      "mcnemar_b": 0,
+      "mcnemar_c": 0,
+      "p_value": 1.0,
+      "p_holm": 1.0,
+      "delta_mean_runs": 0.0,
+      "ci_mean_runs": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "arm": "hydragraph_traversal_off",
+      "baseline": "hydragraph",
+      "subset": "all",
+      "n": 284,
+      "accuracy_arm": 0.5892018779342724,
+      "accuracy_baseline": 0.5669014084507042,
+      "delta_run1": 0.04225352112676056,
+      "ci_run1": [
+        0.013375704174490848,
+        0.07380073800738007
+      ],
+      "mcnemar_b": 15,
+      "mcnemar_c": 3,
+      "p_value": 0.007537841796875,
+      "p_holm": 0.037689208984375,
+      "delta_mean_runs": 0.022300469483568074,
+      "ci_mean_runs": [
+        -0.0009962725557167023,
+        0.046019900497512436
+      ]
+    },
+    {
+      "arm": "hydragraph_vector_seed_off",
+      "baseline": "hydragraph",
+      "subset": "all",
+      "n": 284,
+      "accuracy_arm": 0.5305164319248826,
+      "accuracy_baseline": 0.5669014084507042,
+      "delta_run1": -0.045774647887323945,
+      "ci_run1": [
+        -0.09333463035019454,
+        -0.0030766871165644207
+      ],
+      "mcnemar_b": 15,
+      "mcnemar_c": 28,
+      "p_value": 0.0659940344557981,
+      "p_holm": 0.2639761378231924,
+      "delta_mean_runs": -0.0363849765258216,
+      "ci_mean_runs": [
+        -0.07773949744797799,
+        0.0036768097460386302
+      ]
+    }
+  ]
+}
