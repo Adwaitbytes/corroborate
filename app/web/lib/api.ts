@@ -108,8 +108,48 @@ async function request<T>(path: string, schema: z.ZodType<T>, init: RequestInit)
   return parsed.data;
 }
 
+// On Vercel's Container Runtime (Beta) a request can stall on the platform without ever reaching the
+// API: in the first load test against a fresh deployment, two batches of 20 requests hung until the
+// client gave up, while a health check sent during the stall was answered and three reruns answered all
+// 900. So each call gets one retry after a deadline that covers the slowest real answer we measured (a
+// free-text claim on a new instance, about 17 s).
+const ATTEMPT_TIMEOUT_MS = 30_000;
+
+async function requestWithRetry<T>(path: string, schema: z.ZodType<T>, init: RequestInit): Promise<T> {
+  const attempt = async (): Promise<T> => {
+    const deadline = AbortSignal.timeout(ATTEMPT_TIMEOUT_MS);
+    const signal = init.signal ? AbortSignal.any([init.signal, deadline]) : deadline;
+    try {
+      return await request(path, schema, { ...init, signal });
+    } catch (error) {
+      if (deadline.aborted && !init.signal?.aborted) throw new StalledError();
+      throw error;
+    }
+  };
+  try {
+    return await attempt();
+  } catch (error) {
+    if (!(error instanceof StalledError)) throw error;
+  }
+  try {
+    return await attempt();
+  } catch (error) {
+    if (error instanceof StalledError) {
+      throw new ApiError("network", "The Corroborate API did not answer in time. Try again in a moment.");
+    }
+    throw error;
+  }
+}
+
+class StalledError extends Error {
+  constructor() {
+    super("request passed its deadline");
+    this.name = "StalledError";
+  }
+}
+
 export function checkClaim(claim: string, asOf: string | null, signal?: AbortSignal): Promise<CheckResponse> {
-  return request("/api/check", checkResponseSchema, {
+  return requestWithRetry("/api/check", checkResponseSchema, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(asOf ? { claim, as_of: asOf } : { claim }),
@@ -124,5 +164,5 @@ const PARITY_WAIT_S = 5;
 export function fetchParity(rerun: boolean, signal?: AbortSignal): Promise<ParityResponse> {
   const query = new URLSearchParams({ wait: String(PARITY_WAIT_S) });
   if (rerun) query.set("rerun", "true");
-  return request(`/api/parity?${query.toString()}`, parityResponseSchema, { method: "GET", signal });
+  return requestWithRetry(`/api/parity?${query.toString()}`, parityResponseSchema, { method: "GET", signal });
 }
