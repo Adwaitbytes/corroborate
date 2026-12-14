@@ -112,40 +112,32 @@ Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full re
 
 ```mermaid
 flowchart TB
-  subgraph Ingest["Ingest, once"]
-    direction LR
-    S[MedEvidence studies] --> C[400-word chunks]
-    C --> X["Haiku extraction per chunk:<br/>findings with verbatim quotes"]
-    X --> G[("HydraDB via SelfGraph<br/>Study, Finding, Treatment, Outcome<br/>SAME_AS synonym edges<br/>event time = study date")]
+  subgraph ingest["Ingest, once"]
+    S["MedEvidence studies,<br/>400-word chunks"] --> X["Haiku extraction per chunk:<br/>findings with verbatim quotes"]
   end
-  subgraph Query["Per claim, no LLM in retrieval"]
+  subgraph query["Per claim, no LLM in retrieval"]
     Q[Claim or question] --> P["Rule-based parse:<br/>intervention, comparator, outcome"]
     P --> M["Entity match:<br/>lexical + Qwen3 embedding"]
-    M --> W["Graph walk: synonym hop, findings on<br/>all three roles ranked first"]
-    M -- "no study matches,<br/>or none by as_of" --> A["Insufficient data,<br/>no model call"]
-    W --> E["Source chunks of the best-matched<br/>studies, each with its graph path"]
-    W --> N["Notes: finding tally,<br/>or abstention hint"]
-    Q --> D[Dense fill of the remaining budget]
-    E --> R["Frozen reader, claude-haiku-5-5:<br/>label, cited studies, rationale"]
-    D --> R
-    N --> R
-    R --> V["Verdict, graph path and verbatim<br/>quote per study, study dates"]
   end
-  G --> W
-  subgraph Proof["Replay and parity"]
-    direction LR
-    K[("LLM cache keyed by request hash,<br/>published on Hugging Face")]
-    PR["Parity report, /api/parity:<br/>deployed retriever vs committed run 1"]
-  end
-  K -. offline replay .-> R
-  V -.-> PR
+  X --> G[("HydraDB via SelfGraph<br/>Study, Finding, Treatment, Outcome<br/>SAME_AS synonym edges<br/>event time = study date")]
+  G --> W["Graph walk: synonym hop, findings on<br/>all three roles ranked first"]
+  M --> W
+  M -- "no study matches,<br/>or none by as_of" --> A["Insufficient data,<br/>no model call"]
+  W --> E["Source chunks of the best-matched<br/>studies, each with its graph path"]
+  W --> N["Notes: finding tally,<br/>or abstention hint"]
+  Q --> D[Dense fill of the remaining budget]
+  E --> R["Frozen reader, claude-haiku-5-5:<br/>label, cited studies, rationale"]
+  D --> R
+  N --> R
+  K[("LLM cache keyed by request hash,<br/>published on Hugging Face")] -. offline replay .-> R
+  R --> V["Verdict, graph path and verbatim<br/>quote per study, study dates"]
+  V -. "/api/parity: deployed retriever<br/>vs committed run 1" .-> PR[Parity report]
   classDef store fill:#1E3BD6,stroke:#0A1868,color:#F2E8D5
   classDef out fill:#F2E8D5,stroke:#1E3BD6,color:#0A1868
   class G,K store
   class V,A out
-  style Ingest fill:transparent,stroke:#1E3BD6
-  style Query fill:transparent,stroke:#1E3BD6
-  style Proof fill:transparent,stroke:#1E3BD6,stroke-dasharray:4 4
+  style ingest fill:transparent,stroke:#1E3BD6
+  style query fill:transparent,stroke:#1E3BD6
 ```
 
 The baselines use the same chunks and reader: BM25, dense (Qwen3-Embedding-0.6B), their reciprocal-rank fusion, the fusion plus a `BAAI/bge-reranker-v2-m3` cross-encoder, and a HippoRAG 2 reimplementation over the same extracted facts.
