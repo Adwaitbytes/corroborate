@@ -1,4 +1,5 @@
 import { BuiltInTheOpen } from "@/components/landing/built-in-the-open";
+import { EvidenceCarousel } from "@/components/landing/evidence-carousel";
 import { Features } from "@/components/landing/features";
 import { Hero } from "@/components/landing/hero";
 import { HonestResult } from "@/components/landing/honest-result";
@@ -12,6 +13,7 @@ export default function LandingPage() {
       <RevealRoot />
       <Hero />
       <ProofBand />
+      <EvidenceCarousel />
       <HowItWorks />
       <Features />
       <HonestResult />

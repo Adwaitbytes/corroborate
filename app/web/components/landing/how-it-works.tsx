@@ -75,7 +75,7 @@ export function HowItWorks() {
         ))}
       </ol>
       <div className="reveal mt-10 flex justify-center">
-        <Link href="/check" className={linkButton({ tone: "primary" })}>
+        <Link href="/check" className={linkButton({ tone: "ink" })}>
           Try it on this question
           <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
         </Link>

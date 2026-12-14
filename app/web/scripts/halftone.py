@@ -1,9 +1,9 @@
 """Turn a public bust photograph into the site's ultramarine-and-parchment halftone art.
 
-Usage: python scripts/halftone.py SOURCE.jpg OUT_DIR
+Usage: python app/web/scripts/halftone.py SOURCE.jpg OUT_DIR
 
 Source used on the site: "Term of an unknown Greek", bust of Hippocrates?,
-Wellcome Collection M0015717, CC BY 4.0 (see app/web/public/CREDITS.md).
+Wellcome Collection M0015717, CC BY 4.0 (see public/CREDITS.md).
 """
 
 from __future__ import annotations

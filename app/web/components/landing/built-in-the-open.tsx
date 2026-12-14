@@ -15,11 +15,11 @@ const ITEMS = [
   },
   {
     eyebrow: "Upstream",
-    title: "SelfGraph fixes, filed",
-    body: "Two problems we hit while building the graph, reported to the SelfGraph maintainers with reproductions.",
-    cta: "Issue #1597",
-    href: LINKS.issue1597,
-    extra: { label: "Issue #1598", href: LINKS.issue1598 },
+    title: "SelfGraph fixes, approved",
+    body: "Two slow reads we hit on HydraDB, filed as issues #1597 and #1598. A HydraDB maintainer reproduced both and approved the fixes. Our PRs are open, awaiting review.",
+    cta: "PR #1623",
+    href: LINKS.pr1623,
+    extra: { label: "PR #1624", href: LINKS.pr1624 },
   },
   {
     eyebrow: "Licence",

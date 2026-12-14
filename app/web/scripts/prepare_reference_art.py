@@ -1,8 +1,8 @@
 """Recolour and size the designer-supplied reference art for the site.
 
-Usage: python scripts/prepare_reference_art.py REFS_DIR OUT_DIR
+Usage: python app/web/scripts/prepare_reference_art.py REFS_DIR OUT_DIR
 
-Inputs (see app/web/public/CREDITS.md): halftone-1/3/6.jpg by @alimdesigner_, footer-7.jpg by Yasir Noori.
+Inputs (see public/CREDITS.md): halftone-1/3/6.jpg by @alimdesigner_, footer-7.jpg by Yasir Noori.
 """
 
 from __future__ import annotations

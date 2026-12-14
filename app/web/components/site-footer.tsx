@@ -35,6 +35,8 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Replay cache", href: LINKS.cache, external: true },
       { label: "SelfGraph #1597", href: LINKS.issue1597, external: true },
       { label: "SelfGraph #1598", href: LINKS.issue1598, external: true },
+      { label: "PR #1623 (open)", href: LINKS.pr1623, external: true },
+      { label: "PR #1624 (open)", href: LINKS.pr1624, external: true },
     ],
   },
 ];
