@@ -2,20 +2,33 @@
 UV := cd bench && uv run
 RUNS ?= 3
 ARMS ?= closed_book bm25 dense hybrid hybrid_rerank oracle hipporag2 hydragraph
+# Preregistered ablations of hydragraph; hydragraph_memory runs the same algorithm on an in-memory store.
+ABLATIONS ?= hydragraph_traversal_off hydragraph_aggregation_off hydragraph_vector_seed_off hydragraph_abstention_off hydragraph_memory
+EVAL_ARMS ?= $(ARMS) $(ABLATIONS)
 # Shared laptop: cap CPU threads used by torch and tokenizers.
 export OMP_NUM_THREADS ?= 4
 export TOKENIZERS_PARALLELISM ?= false
 
-.PHONY: data test tune eval report $(addprefix run-,$(ARMS)) hydra-up hydra-down hydra-logs graph-extract graph-load graph-recall
+.PHONY: data cache test check check-readme tune eval report analysis $(addprefix run-,$(EVAL_ARMS)) hydra-up hydra-down hydra-logs graph-extract graph-load graph-recall
 
 data:
 	scripts/fetch_data.sh
+
+# Published replay cache (LLM responses, reader latencies, embeddings) at a pinned revision, sha256-checked.
+cache:
+	scripts/fetch_cache.sh
 
 test:
 	$(UV) ruff check
 	$(UV) ruff format --check
 	$(UV) pyright
 	$(UV) pytest -q
+
+# Tests plus the check that every number in the README matches results/summary.json and results/analysis.json.
+check: test check-readme
+
+check-readme:
+	$(UV) python ../scripts/check_readme_numbers.py
 
 # Cross-fit retrieval tuning on study recall; writes results/tuning/*.json.
 tune:
@@ -25,13 +38,19 @@ tune:
 run-%:
 	$(UV) python -m bench.run --arm $* --runs $(RUNS)
 
-# Offline replay of every arm from the LLM cache, then the report. Any cache miss fails.
+# Offline replay of every arm and ablation from the LLM cache, then the report and analysis. Any cache
+# miss fails. Graph arms other than hydragraph_memory read HydraDB (`make hydra-up graph-load`). The
+# subshell keeps each iteration's `cd bench` from compounding.
 eval:
-	@for arm in $(ARMS); do $(UV) python -m bench.run --arm $$arm --runs $(RUNS) --offline || exit 1; done
-	$(MAKE) report
+	@for arm in $(EVAL_ARMS); do ($(UV) python -m bench.run --arm $$arm --runs $(RUNS) --offline) || exit 1; done
+	$(MAKE) report analysis
 
 report:
 	$(UV) python -m bench.report
+
+# Post-hoc analysis (results/ANALYSIS.md, results/analysis.json); reads the LLM cache, makes no calls.
+analysis:
+	$(UV) python -m bench.analysis
 
 # Graph system: HydraDB in Docker, cached Haiku extraction, SelfGraph bulk load, recall check.
 COMPOSE := docker compose -f infra/docker-compose.yml
