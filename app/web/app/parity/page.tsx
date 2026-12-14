@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { HalftoneHero } from "@/components/ui/halftone-hero";
-import { Eyebrow, INK_ACCENT, InkPanel, SectionHeading } from "@/components/ui/panel";
+import { Eyebrow, InkPanel, SectionHeading } from "@/components/ui/panel";
 import { ParityPanel } from "@/components/parity-panel";
 import { LOADTEST, type LoadRun, PARITY, formatMs } from "@/lib/results";
 import { cn } from "@/lib/utils";
@@ -32,26 +32,24 @@ export default function ParityPage() {
       <HalftoneHero
         image="ruins"
         eyebrow="Parity · production deployment"
-        title={`${report.both_match} of ${report.total}.`}
-        tail="The deployment is the benchmark."
+        title={`${report.both_match} of ${report.total} questions reproduced in production.`}
       >
         Every benchmark question replayed through the deployed HydraDB graph retriever, compared with the committed scored
         run: the same studies and the same verdict, question by question.
       </HalftoneHero>
 
-      <div className="mx-auto max-w-[1240px] space-y-24 px-5 pt-16 pb-28 sm:px-8 sm:pt-20">
+      <div className="container-x section-y space-y-24">
         <InkPanel aria-labelledby="recorded-heading" className="overflow-hidden">
           <div className="p-6 sm:p-10">
             <Eyebrow tone="ink">Recorded run · {report.retriever} against {PARITY.baseline}</Eyebrow>
-            <h2 id="recorded-heading" className="mt-4 font-display text-[2.75rem] leading-[0.95] tracking-[-0.02em] sm:text-[3.75rem]">
+            <h2 id="recorded-heading" className="mt-4 font-display text-d2">
               {report.errors === 0 && report.both_match === report.total ? "No mismatches" : "Mismatches found"}
-              <span className={INK_ACCENT}>.</span>
             </h2>
           </div>
           <dl className="grid gap-px border-t border-parchment/12 bg-parchment/12 sm:grid-cols-3">
             {stats.map(([term, value]) => (
               <div key={term} className="bg-ink px-6 py-6 dark:bg-card sm:px-10">
-                <dt className="font-mono text-[10.5px] tracking-[0.12em] text-parchment/60 uppercase">{term}</dt>
+                <dt className="text-[12px] font-medium tracking-[0.08em] text-parchment/60 uppercase">{term}</dt>
                 <dd className="mt-3 font-display text-[3rem] leading-none tabular-nums">
                   {value}
                   <span className="text-[1.5rem] text-parchment/50"> / {report.total}</span>
@@ -67,7 +65,7 @@ export default function ParityPage() {
               </div>
             ))}
           </dl>
-          <p className="border-t border-parchment/12 px-6 py-4 font-mono text-[11px] leading-relaxed text-parchment/60 sm:px-10">
+          <p className="border-t border-parchment/12 px-6 py-4 font-mono text-[12px] leading-relaxed text-parchment/60 sm:px-10">
             {report.errors} errors · finished {report.finished_at ? STAMP.format(new Date(report.finished_at)) : "n/a"}
             {report.duration_ms !== null ? ` · ${formatMs(report.duration_ms)}` : ""} · {PARITY.deployment}
           </p>
@@ -111,7 +109,7 @@ function LoadCard({ title, run, max }: { title: string; run: LoadRun; max: numbe
     ["p99", lat.p99],
   ];
   return (
-    <article className={cn("flex flex-col rounded-xl border p-6 sm:p-8", clean ? "bg-card" : "border-dashed border-caution-border bg-caution-surface")}>
+    <article className={cn("flex flex-col rounded-xl border p-6 sm:p-8", clean ? "bg-card" : "border-caution-border bg-caution-surface")}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <Eyebrow className={cn(!clean && "text-caution")}>{title}</Eyebrow>
@@ -121,7 +119,7 @@ function LoadCard({ title, run, max }: { title: string; run: LoadRun; max: numbe
           </p>
           <p className="mt-2 text-[14px] text-muted-foreground">answered</p>
         </div>
-        <dl className="text-right font-mono text-[11.5px] tabular-nums">
+        <dl className="text-right font-mono text-[12px] tabular-nums">
           <dt className="sr-only">Throughput</dt>
           <dd>{run.throughput_rps.toFixed(2)} req/s</dd>
           <dt className="sr-only">Duration</dt>
@@ -129,7 +127,7 @@ function LoadCard({ title, run, max }: { title: string; run: LoadRun; max: numbe
         </dl>
       </div>
       {!clean && (
-        <p className="mt-4 font-mono text-[11.5px] text-caution">
+        <p className="mt-4 font-mono text-[12px] text-caution">
           {run.errors} never reached the API ·{" "}
           {Object.entries(run.error_breakdown)
             .map(([kind, n]) => `${n} ${kind}`)
@@ -138,7 +136,7 @@ function LoadCard({ title, run, max }: { title: string; run: LoadRun; max: numbe
       )}
       <dl className="mt-8 space-y-3">
         {bars.map(([term, ms]) => (
-          <div key={term} className="grid grid-cols-[2.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 font-mono text-[11.5px] tabular-nums">
+          <div key={term} className="grid grid-cols-[2.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 font-mono text-[12px] tabular-nums">
             <dt className="text-muted-foreground uppercase">{term}</dt>
             <span className="relative h-2" aria-hidden>
               <span className="absolute inset-0 rounded-full bg-foreground/8" />
@@ -148,7 +146,7 @@ function LoadCard({ title, run, max }: { title: string; run: LoadRun; max: numbe
           </div>
         ))}
       </dl>
-      <p className="mt-4 font-mono text-[10.5px] tracking-[0.08em] text-muted-foreground uppercase">
+      <p className="text-[12px] font-medium tracking-[0.08em] mt-4 text-muted-foreground uppercase">
         Latency of successful requests · shared scale to {formatMs(max)}
       </p>
     </article>

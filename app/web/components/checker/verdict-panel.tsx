@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 import { TallyBar } from "@/components/checker/tally-bar";
 import { Eyebrow, INK_ACCENT, InkPanel } from "@/components/ui/panel";
 import type { CheckResponse } from "@/lib/api";
@@ -28,17 +32,17 @@ export function VerdictPanel({ result, claim, asOfLabel, edited }: Props) {
     return (
       <section
         aria-labelledby="verdict-heading"
-        className="relative overflow-hidden rounded-xl border border-dashed border-caution-border bg-caution-surface"
+        className="relative overflow-hidden rounded-xl border border-caution-border bg-caution-surface"
       >
-        <div className="grid gap-8 p-6 sm:p-9 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="grid gap-8 p-6 sm:p-8">
           <div className="min-w-0">
             <ClaimChecked claim={claim} edited={edited} tone="caution" />
             <Eyebrow className="mt-8 text-caution">Corroborate abstained</Eyebrow>
             <h2
               id="verdict-heading"
-              className="mt-3 font-display text-[3.25rem] leading-[0.95] tracking-[-0.02em] text-caution sm:text-[4.5rem]"
+              className="mt-3 font-display text-d2 text-caution"
             >
-              No verdict<span className="text-caution/55">.</span>
+              No verdict
             </h2>
             <p className="mt-2 font-display text-[1.6rem] leading-tight text-foreground/80 italic">Insufficient data</p>
             <p className="mt-5 max-w-[60ch] text-[15px] leading-relaxed text-foreground/85">
@@ -48,7 +52,7 @@ export function VerdictPanel({ result, claim, asOfLabel, edited }: Props) {
               <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-foreground/75">{result.rationale}</p>
             )}
           </div>
-          <dl className="grid content-start gap-x-6 gap-y-4 border-t border-dashed border-caution-border pt-5 font-mono text-[12px] sm:grid-cols-2 md:w-60 md:grid-cols-1 md:border-t-0 md:border-l md:pt-0 md:pl-6">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-caution-border pt-5">
             <Fact term="Studies found" value={String(result.tally.studies)} />
             {run.map(([term, value]) => (
               <Fact key={term} term={term} value={value} />
@@ -62,8 +66,8 @@ export function VerdictPanel({ result, claim, asOfLabel, edited }: Props) {
   const Icon = meta.icon;
   return (
     <InkPanel aria-labelledby="verdict-heading" className="overflow-hidden">
-      <div className="grid md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <div className="min-w-0 p-6 sm:p-9">
+      <div>
+        <div className="min-w-0 p-6 sm:p-8">
           <ClaimChecked claim={claim} edited={edited} tone="ink" />
           <Eyebrow tone="ink" className="mt-8 flex items-center gap-2">
             <Icon className={cn("size-3.5", INK_ACCENT)} strokeWidth={2.25} aria-hidden />
@@ -71,31 +75,26 @@ export function VerdictPanel({ result, claim, asOfLabel, edited }: Props) {
           </Eyebrow>
           <h2
             id="verdict-heading"
-            className="mt-3 font-display text-[3.5rem] leading-[0.92] tracking-[-0.025em] text-balance motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-500 sm:text-[5rem]"
+            className="mt-3 font-display text-d2 text-balance motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-500"
           >
             {meta.label}
-            <span className={INK_ACCENT}>.</span>
           </h2>
           <p className="mt-3 max-w-[48ch] text-[15px] leading-relaxed text-parchment/75">{meta.sentence}</p>
-          {result.rationale && (
-            <p className="mt-6 max-w-[60ch] border-t border-parchment/15 pt-5 text-[15px] leading-[1.7] text-parchment/90">
-              {result.rationale}
-            </p>
-          )}
+          {result.rationale && <Rationale text={result.rationale} />}
         </div>
-        <div className="flex flex-col border-t border-parchment/12 p-6 sm:p-9 md:border-t-0 md:border-l">
+        <div className="border-t border-parchment/12 p-6 sm:p-8">
           <TallyBar tally={result.tally} />
           {result.tally.studies > 0 && (
-            <p className="mt-6 border-t border-parchment/12 pt-4 font-mono text-[12px] text-parchment/70 tabular-nums">
+            <p className="mt-6 border-t border-parchment/12 pt-4 text-[14px] text-parchment/70 tabular-nums">
               {result.tally.cited} of {result.tally.studies} cited in the verdict
             </p>
           )}
         </div>
       </div>
-      <dl className="grid grid-cols-2 gap-px border-t border-parchment/12 bg-parchment/12 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-px border-t border-parchment/12 bg-parchment/12">
         {run.map(([term, value]) => (
-          <div key={term} className="min-w-0 bg-ink px-6 py-4 dark:bg-card sm:px-9">
-            <dt className="font-mono text-[10.5px] tracking-[0.14em] text-parchment/55 uppercase">{term}</dt>
+          <div key={term} className="min-w-0 bg-ink px-6 py-4 dark:bg-card sm:px-8">
+            <dt className="text-[12px] font-medium tracking-[0.08em] text-parchment/55 uppercase">{term}</dt>
             <dd className="mt-1.5 truncate font-mono text-[13px] text-parchment tabular-nums" title={value}>
               {value}
             </dd>
@@ -119,7 +118,7 @@ function ClaimChecked({ claim, edited, tone }: { claim: string; edited: boolean;
         “{claim}”
       </p>
       {edited && (
-        <p className={cn("mt-2 font-mono text-[11px]", tone === "ink" ? INK_ACCENT : "text-caution")}>
+        <p className={cn("mt-2 text-[13px]", tone === "ink" ? INK_ACCENT : "text-caution")}>
           Edited since this check. Check again to update the verdict.
         </p>
       )}
@@ -130,10 +129,33 @@ function ClaimChecked({ claim, edited, tone }: { claim: string; edited: boolean;
 function Fact({ term, value }: { term: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[10.5px] tracking-[0.14em] text-caution/80 uppercase">{term}</dt>
-      <dd className="mt-1 truncate text-[13px] text-foreground tabular-nums" title={value}>
+      <dt className="text-[12px] font-medium tracking-[0.08em] text-caution uppercase">{term}</dt>
+      <dd className="mt-1 truncate font-mono text-[13px] text-foreground tabular-nums" title={value}>
         {value}
       </dd>
+    </div>
+  );
+}
+
+// Long rationales would push the tally out of the sticky rail, so they start clamped.
+const RATIONALE_CLAMP_CHARS = 360;
+
+function Rationale({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > RATIONALE_CLAMP_CHARS;
+  return (
+    <div className="mt-6 border-t border-parchment/15 pt-5">
+      <p className={cn("max-w-[60ch] text-[15px] leading-[1.7] text-parchment/90", long && !open && "line-clamp-6")}>{text}</p>
+      {long && (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className={cn("mt-2 rounded-sm text-[14px] font-medium underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-parchment/60 focus-visible:outline-none", INK_ACCENT)}
+        >
+          {open ? "Show less" : "Read the full rationale"}
+        </button>
+      )}
     </div>
   );
 }

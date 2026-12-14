@@ -37,13 +37,13 @@ export function CiChart({ rows, caption, axisLabel }: { rows: CiRow[]; caption: 
                 key={row.key}
                 role="row"
                 className={cn(
-                  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 border-b border-dashed py-3 sm:grid-cols-[11rem_minmax(0,1fr)_10.5rem]",
+                  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 border-b py-3 sm:grid-cols-[11rem_minmax(0,1fr)_10.5rem]",
                   row.emphasis && "border-solid border-foreground/25",
                 )}
               >
                 <div role="rowheader" className="min-w-0">
                   <p className={cn("truncate", row.emphasis ? "font-medium text-foreground" : "text-foreground/80")}>{row.label}</p>
-                  {row.sublabel && <p className="truncate font-mono text-[10.5px] text-muted-foreground">{row.sublabel}</p>}
+                  {row.sublabel && <p className="truncate font-mono text-[12px] text-muted-foreground">{row.sublabel}</p>}
                 </div>
                 <div role="cell" className="relative order-last col-span-2 h-6 sm:order-none sm:col-span-1" aria-hidden>
                   {ticks.map((t) => (
@@ -73,7 +73,7 @@ export function CiChart({ rows, caption, axisLabel }: { rows: CiRow[]; caption: 
                     style={{ left: `${x(row.delta)}%` }}
                   />
                 </div>
-                <p role="cell" className="text-right font-mono text-[11.5px] whitespace-nowrap text-muted-foreground tabular-nums">
+                <p role="cell" className="text-right font-mono text-[12px] whitespace-nowrap text-muted-foreground tabular-nums">
                   <span className={cn(row.emphasis && "text-foreground")}>{signed(row.delta)}</span>{" "}
                   [{signed(row.low)}, {signed(row.high)}]
                 </p>
@@ -88,7 +88,7 @@ export function CiChart({ rows, caption, axisLabel }: { rows: CiRow[]; caption: 
           {ticks.map((t) => (
             <span
               key={t}
-              className="absolute -translate-x-1/2 font-mono text-[10.5px] text-muted-foreground tabular-nums"
+              className="absolute -translate-x-1/2 font-mono text-[12px] text-muted-foreground tabular-nums"
               style={{ left: `${x(t)}%` }}
             >
               {t === 0 ? "0" : signed(t, 2)}
@@ -96,7 +96,7 @@ export function CiChart({ rows, caption, axisLabel }: { rows: CiRow[]; caption: 
           ))}
         </div>
       </div>
-      <p className="mt-2 font-mono text-[10.5px] tracking-[0.08em] text-muted-foreground uppercase sm:pl-[calc(11rem+1rem)]">
+      <p className="text-[12px] font-medium tracking-[0.08em] mt-2 text-muted-foreground uppercase sm:pl-[calc(11rem+1rem)]">
         {axisLabel} · open dot: CI includes zero
       </p>
     </figure>

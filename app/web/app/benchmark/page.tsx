@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { CiChart, type CiRow } from "@/app/benchmark/ci-chart";
 import { HalftoneHero } from "@/components/ui/halftone-hero";
-import { Eyebrow, INK_ACCENT, InkPanel, SectionHeading } from "@/components/ui/panel";
+import { Eyebrow, InkPanel, SectionHeading } from "@/components/ui/panel";
 import {
   type ArmGroup,
   type ArmRow,
@@ -54,20 +54,19 @@ export default function BenchmarkPage() {
       <HalftoneHero
         image="colonnade"
         eyebrow={`Benchmark · ${primary.n} questions · ${anyArm?.runs ?? 0} reader runs per arm`}
-        title="Measured, not claimed."
-        tail="Including where we lost."
+        title="Measured on every question, including where we lost."
       >
         All {primary.n} MedEvidence questions, answered from one pooled corpus. Every arm uses the same reader, prompt and
         context budget, and the analysis plan was frozen before any system ran.
       </HalftoneHero>
 
-      <div className="mx-auto max-w-[1240px] space-y-24 px-5 pt-16 pb-28 sm:px-8 sm:pt-20">
+      <div className="container-x section-y space-y-24">
         <InkPanel aria-labelledby="primary-heading" className="overflow-hidden">
           <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="p-6 sm:p-10">
               <Eyebrow tone="ink">Preregistered primary comparison · H1</Eyebrow>
-              <h2 id="primary-heading" className="mt-4 font-display text-[2.75rem] leading-[0.95] tracking-[-0.02em] sm:text-[3.75rem]">
-                Not supported<span className={INK_ACCENT}>.</span>
+              <h2 id="primary-heading" className="mt-4 font-display text-d2">
+                Not supported
               </h2>
               <p className="mt-4 max-w-[48ch] text-[15px] leading-relaxed text-parchment/80">
                 {system.name} was not more accurate than {baseline.name.toLowerCase()} on all {primary.n} questions. The
@@ -79,12 +78,12 @@ export default function BenchmarkPage() {
                   [baseline.name, pct(primary.accuracy_baseline)],
                 ].map(([term, value]) => (
                   <div key={term} className="bg-ink px-4 py-4 dark:bg-card">
-                    <dt className="font-mono text-[10.5px] tracking-[0.12em] text-parchment/60 uppercase">{term}</dt>
+                    <dt className="text-[12px] font-medium tracking-[0.08em] text-parchment/60 uppercase">{term}</dt>
                     <dd className="mt-2 font-display text-[2.25rem] leading-none tabular-nums">{value}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 font-mono text-[11px] text-parchment/55">Accuracy on run 1, as the plan specifies</p>
+              <p className="mt-3 text-[13px] text-parchment/65">Accuracy on run 1, as the plan specifies</p>
             </div>
             <div className="flex flex-col justify-between gap-8 border-t border-parchment/12 p-6 sm:p-10 lg:border-t-0 lg:border-l">
               <dl className="grid grid-cols-3 gap-4">
@@ -94,13 +93,13 @@ export default function BenchmarkPage() {
                   ["McNemar p", formatP(primary.p_value)],
                 ].map(([term, value]) => (
                   <div key={term} className="min-w-0">
-                    <dt className="font-mono text-[10.5px] tracking-[0.12em] text-parchment/60 uppercase">{term}</dt>
+                    <dt className="text-[12px] font-medium tracking-[0.08em] text-parchment/60 uppercase">{term}</dt>
                     <dd className="mt-2 font-mono text-[15px] text-parchment tabular-nums sm:text-[17px]">{value}</dd>
                   </div>
                 ))}
               </dl>
               <PrimaryInterval delta={primary.delta} low={primary.ci_low} high={primary.ci_high} />
-              <p className="font-mono text-[11px] leading-relaxed text-parchment/55">
+              <p className="text-[13px] leading-relaxed text-parchment/65">
                 Exact McNemar, b / c = {primary.mcnemar_b} / {primary.mcnemar_c}. CI from a paired bootstrap over Cochrane
                 reviews, {SUMMARY.resamples.toLocaleString("en-GB")} resamples.
               </p>
@@ -134,7 +133,7 @@ export default function BenchmarkPage() {
           <div className="mt-8 overflow-x-auto rounded-xl border bg-card">
             <table className="w-full min-w-[760px] text-left text-[14px]">
               <thead>
-                <tr className="border-b font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">
+                <tr className="text-[12px] font-medium tracking-[0.08em] border-b text-muted-foreground uppercase">
                   <th scope="col" className="px-6 py-3.5 font-normal">Arm</th>
                   <th scope="col" className="w-[30%] px-4 py-3.5 font-normal">Accuracy ± sd</th>
                   <th scope="col" className="px-4 py-3.5 text-right font-normal">Macro-F1</th>
@@ -152,7 +151,7 @@ export default function BenchmarkPage() {
                       <th
                         scope="rowgroup"
                         colSpan={6}
-                        className="border-b border-dashed bg-secondary/40 px-6 pt-5 pb-2 text-left font-mono text-[10.5px] font-normal tracking-[0.12em] text-muted-foreground uppercase"
+                        className="text-[12px] font-medium tracking-[0.08em] border-b bg-secondary/40 px-6 pt-5 pb-2 text-left text-muted-foreground uppercase"
                       >
                         {label}
                       </th>
@@ -216,7 +215,7 @@ function PrimaryInterval({ delta, low, high }: { delta: number; low: number; hig
             className={cn("absolute inset-y-0 w-px", t === 0 ? "bg-parchment/60" : "border-l border-dashed border-parchment/15")}
             style={{ left: `${x(t)}%` }}
           >
-            <span className="absolute -bottom-5 -translate-x-1/2 font-mono text-[10px] text-parchment/55 tabular-nums">
+            <span className="absolute -bottom-5 -translate-x-1/2 font-mono text-[12px] text-parchment/55 tabular-nums">
               {t === 0 ? "0" : signed(t, 2)}
             </span>
           </span>
@@ -230,7 +229,7 @@ function PrimaryInterval({ delta, low, high }: { delta: number; low: number; hig
           style={{ left: `${x(delta)}%` }}
         />
       </div>
-      <figcaption className="mt-7 font-mono text-[10.5px] tracking-[0.12em] text-parchment/55 uppercase">
+      <figcaption className="text-[12px] font-medium tracking-[0.08em] mt-7 text-parchment/55 uppercase">
         Δ accuracy with 95% CI · zero is no difference
       </figcaption>
     </figure>
@@ -243,7 +242,7 @@ function ArmTableRow({ row, top }: { row: ArmRow; top: number }) {
     <tr className={cn("border-b last:border-b-0", primary && "bg-accent/50")}>
       <th scope="row" className="px-6 py-4 text-left font-normal">
         <p className={cn("text-[15px]", primary ? "font-semibold" : "font-medium")}>{row.meta.name}</p>
-        <p className="mt-0.5 max-w-[34ch] text-[12.5px] leading-snug text-muted-foreground">{row.meta.detail}</p>
+        <p className="mt-0.5 max-w-[34ch] text-[13px] leading-snug text-muted-foreground">{row.meta.detail}</p>
       </th>
       <td className="px-4 py-4">
         <div className="flex items-center gap-3">
@@ -258,17 +257,17 @@ function ArmTableRow({ row, top }: { row: ArmRow; top: number }) {
               style={{ left: `${((row.accuracy - row.accuracySd) / top) * 100}%`, width: `${((2 * row.accuracySd) / top) * 100}%` }}
             />
           </div>
-          <span className="w-28 text-right font-mono text-[12.5px]">
+          <span className="w-28 text-right font-mono text-[13px]">
             {pct(row.accuracy)} <span className="text-muted-foreground">± {pct(row.accuracySd)}</span>
           </span>
         </div>
       </td>
-      <td className="px-4 py-4 text-right font-mono text-[12.5px]">{row.macroF1 === null ? "n/a" : pct(row.macroF1)}</td>
-      <td className="px-4 py-4 text-right font-mono text-[12.5px]">{row.studyRecall === null ? "n/a" : pct(row.studyRecall)}</td>
-      <td className="px-4 py-4 text-right font-mono text-[12.5px]">
+      <td className="px-4 py-4 text-right font-mono text-[13px]">{row.macroF1 === null ? "n/a" : pct(row.macroF1)}</td>
+      <td className="px-4 py-4 text-right font-mono text-[13px]">{row.studyRecall === null ? "n/a" : pct(row.studyRecall)}</td>
+      <td className="px-4 py-4 text-right font-mono text-[13px]">
         {row.costPerQuestion === null ? "n/a" : formatUsd(row.costPerQuestion)}
       </td>
-      <td className="px-6 py-4 text-right font-mono text-[12.5px]">{row.latencyP50 === null ? "n/a" : formatMs(row.latencyP50)}</td>
+      <td className="px-6 py-4 text-right font-mono text-[13px]">{row.latencyP50 === null ? "n/a" : formatMs(row.latencyP50)}</td>
     </tr>
   );
 }
@@ -286,12 +285,12 @@ function Hypothesis({
     <li className="flex flex-col rounded-xl border bg-card p-6">
       <div className="flex items-baseline justify-between gap-3">
         <span className="font-display text-[2.5rem] leading-none">{id}</span>
-        <span className="rounded-full border border-dashed border-foreground/30 px-2.5 py-1 font-mono text-[10.5px] tracking-[0.1em] text-muted-foreground uppercase">
+        <span className="text-[12px] font-medium tracking-[0.08em] rounded-full border border-dashed border-foreground/30 px-2.5 py-1 text-muted-foreground uppercase">
           Not supported
         </span>
       </div>
       <p className="mt-4 flex-1 text-[15px] leading-relaxed text-foreground/85">{statement}</p>
-      <dl className="mt-5 space-y-2 border-t border-dashed pt-4 font-mono text-[12px] tabular-nums">
+      <dl className="mt-5 space-y-2 border-t pt-4 font-mono text-[12px] tabular-nums">
         {figures.map(([term, delta, low, high]) => (
           <div key={term} className="flex flex-wrap justify-between gap-x-3">
             <dt className="text-muted-foreground capitalize">{term}</dt>

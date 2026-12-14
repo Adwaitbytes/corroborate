@@ -35,13 +35,13 @@ const LABELS = ["Higher", "Lower", "No difference", "Uncertain effect", "Insuffi
 export default function MethodPage() {
   return (
     <>
-      <HalftoneHero image="caryatids" eyebrow="Method" title="Every verdict" tail="stands on a sentence.">
+      <HalftoneHero image="caryatids" eyebrow="Method" title="Every verdict stands on a sentence.">
         Corroborate answers comparative questions about clinical evidence: is an outcome higher, lower or the same with one
         intervention versus another. It is built for medical, legal and regulatory reviewers who must trace every claim back
         to a source.
       </HalftoneHero>
 
-      <div className="mx-auto max-w-[1240px] space-y-24 px-5 pt-16 pb-28 sm:px-8 sm:pt-20">
+      <div className="container-x section-y space-y-24">
         <section aria-labelledby="schema-heading">
           <SectionHeading id="schema-heading" eyebrow="The evidence graph" title="One finding, five nodes" />
           <SchemaDiagram />
@@ -51,7 +51,7 @@ export default function MethodPage() {
           <SectionHeading id="steps-heading" eyebrow="Pipeline" title="From claim to verdict in five steps" />
           <ol className="mt-10 border-t">
             {STEPS.map((step, index) => (
-              <li key={step.title} className="grid gap-x-10 gap-y-2 border-b border-dashed py-8 sm:grid-cols-[6rem_minmax(0,18rem)_minmax(0,1fr)]">
+              <li key={step.title} className="grid gap-x-10 gap-y-2 border-b py-8 sm:grid-cols-[6rem_minmax(0,18rem)_minmax(0,1fr)]">
                 <span className="font-display text-[3rem] leading-none text-tint tabular-nums" aria-hidden>
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -96,7 +96,7 @@ export default function MethodPage() {
                 "Study records are mostly abstracts. A verdict can be no better than what the abstract reports.",
                 "Verdicts support a reviewer's judgement. They are not medical advice.",
               ].map((item) => (
-                <li key={item} className="flex gap-4 border-b border-dashed pb-4">
+                <li key={item} className="flex gap-4 border-b pb-4">
                   <span className="mt-2.5 h-px w-4 shrink-0 bg-foreground/50" aria-hidden />
                   {item}
                 </li>
@@ -131,7 +131,7 @@ function SchemaDiagram() {
     ["Study", "Title · date"],
   ] as const;
   return (
-    <figure className="frame relative mt-10 overflow-hidden bg-card/50 px-4 py-10 sm:px-10 sm:py-14">
+    <figure className="relative mt-10 overflow-hidden rounded-xl border bg-card px-4 py-10 sm:px-10 sm:py-14">
       <div className="halftone pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden />
       <div className="relative grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-0">
         <ul className="space-y-4 md:space-y-10">
@@ -141,12 +141,12 @@ function SchemaDiagram() {
         </ul>
         <div className="relative mx-auto w-full max-w-[17rem] rounded-xl bg-primary p-1.5 text-primary-foreground shadow-[0_24px_48px_-24px_color-mix(in_oklab,var(--primary)_70%,transparent)] md:mx-8 md:w-[17rem]">
           <div className="rounded-lg bg-card px-4 py-3 text-foreground">
-            <p className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">Outcome</p>
+            <p className="text-[12px] font-medium tracking-[0.08em] text-muted-foreground uppercase">Outcome</p>
             <p className="mt-1 text-[15px] font-medium">Total polyp detection</p>
           </div>
           <div className="px-4 pt-4 pb-3">
-            <p className="font-mono text-[10.5px] tracking-[0.12em] text-primary-foreground/70 uppercase">Edges walked</p>
-            <ul className="mt-2 space-y-1 border-l border-primary-foreground/30 pl-3 font-mono text-[11.5px]">
+            <p className="text-[12px] font-medium tracking-[0.08em] text-primary-foreground/70 uppercase">Edges walked</p>
+            <ul className="mt-2 space-y-1 border-l border-primary-foreground/30 pl-3 font-mono text-[12px]">
               <li>intervention → comparator</li>
               <li>comparator → outcome</li>
               <li>outcome ← finding ← study</li>
@@ -159,7 +159,7 @@ function SchemaDiagram() {
           ))}
         </ul>
       </div>
-      <figcaption className="relative mt-10 text-center font-mono text-[10.5px] tracking-[0.1em] text-muted-foreground uppercase">
+      <figcaption className="text-[12px] font-medium tracking-[0.08em] relative mt-10 text-center text-muted-foreground uppercase">
         Example comparison from the benchmark · one finding per study per comparison
       </figcaption>
     </figure>
@@ -170,7 +170,7 @@ function SchemaChip({ kind, label, side }: { kind: string; label: string; side: 
   return (
     <li className={cn("relative flex items-center gap-3", side === "left" ? "md:justify-end" : "md:flex-row-reverse md:justify-end")}>
       <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-ink py-1.5 pr-3.5 pl-1.5 text-[13px] text-parchment dark:bg-secondary dark:text-foreground">
-        <span className="rounded-full bg-parchment/15 px-2 py-0.5 font-mono text-[10px] tracking-[0.1em] uppercase">{kind}</span>
+        <span className="text-[12px] font-medium tracking-[0.08em] rounded-full bg-parchment/15 px-2 py-0.5 uppercase">{kind}</span>
         <span className="truncate">{label}</span>
       </span>
       <span className="hidden h-px w-10 shrink-0 bg-foreground/35 md:block lg:w-16" aria-hidden />

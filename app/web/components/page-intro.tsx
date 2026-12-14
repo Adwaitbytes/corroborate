@@ -1,22 +1,19 @@
 import type { ReactNode } from "react";
 
+import { HalftoneHero, type HeroImage } from "@/components/ui/halftone-hero";
+
 type PageIntroProps = {
   title: string;
-  /** Optional lighter-tinted tail of the headline, as on the landing page. */
-  tail?: string;
   eyebrow?: string;
+  image?: HeroImage;
   children: ReactNode;
 };
 
-export function PageIntro({ title, tail, eyebrow, children }: PageIntroProps) {
+/** Page intro on a full-bleed halftone band, in the same language as the landing hero. */
+export function PageIntro({ title, eyebrow, image = "aqueduct", children }: PageIntroProps) {
   return (
-    <header>
-      {eyebrow ? <p className="eyebrow mb-5">{eyebrow}</p> : null}
-      <h1 className="display text-[3rem] sm:text-[4.25rem]">
-        {title}
-        {tail ? <span className="tail"> {tail}</span> : null}
-      </h1>
-      <p className="mt-6 max-w-[62ch] text-[16px] leading-relaxed text-muted-foreground sm:text-[17px]">{children}</p>
-    </header>
+    <HalftoneHero image={image} eyebrow={eyebrow} title={title} size="band">
+      {children}
+    </HalftoneHero>
   );
 }

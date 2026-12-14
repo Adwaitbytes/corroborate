@@ -43,43 +43,43 @@ export function GraphPath({ studies }: { studies: Study[] }) {
   }, []);
 
   return (
-    <section aria-labelledby="graph-heading">
+    <section aria-labelledby="graph-heading" className="@container">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div>
           <Eyebrow>Graph path</Eyebrow>
-          <h3 id="graph-heading" className="mt-2.5 font-display text-[1.75rem] leading-[1.05] tracking-[-0.01em]">
+          <h3 id="graph-heading" className="mt-3 font-display text-[2rem] leading-[1.05] tracking-[-0.015em]">
             How the claim reached the evidence
           </h3>
         </div>
-        <p className="font-mono text-[12px] text-muted-foreground tabular-nums">
+        <p className="text-[14px] text-muted-foreground tabular-nums">
           {linked.length} of {studies.length} {studies.length === 1 ? "study" : "studies"} via the graph
         </p>
       </div>
 
       {linked.length === 0 ? (
-        <p className="frame mt-6 px-5 py-4 text-[15px] text-muted-foreground">
+        <p className="mt-6 rounded-xl border bg-card px-5 py-4 text-[15px] text-muted-foreground">
           None of these studies has a graph finding for this comparison. They were matched on their text only.
         </p>
       ) : (
-        <div className="frame mt-6 overflow-hidden px-4 py-8 sm:px-6 sm:py-10">
+        <div className="relative mt-6 overflow-hidden rounded-xl border bg-card px-4 py-8 sm:px-6 sm:py-10">
           <div className="halftone pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden />
-          <div className="relative grid items-center gap-y-6 md:grid-cols-[minmax(0,1fr)_minmax(0,15.5rem)_minmax(0,1fr)]">
+          <div className="relative grid items-center gap-y-6 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,15.5rem)_minmax(0,1fr)]">
             <StudyColumn studies={left} side="left" drawn={drawn} />
-            <div className="row-start-1 rounded-xl bg-primary p-1.5 text-primary-foreground shadow-[0_24px_48px_-24px_color-mix(in_oklab,var(--primary)_70%,transparent)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-500 md:col-start-2">
+            <div className="row-start-1 rounded-xl bg-primary p-1.5 text-primary-foreground shadow-[0_24px_48px_-24px_color-mix(in_oklab,var(--primary)_70%,transparent)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-500 @2xl:col-start-2">
               <div className="rounded-lg bg-card px-3.5 py-3 text-foreground">
-                <p className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">Outcome</p>
+                <p className="text-[12px] font-medium tracking-[0.08em] text-muted-foreground uppercase">Outcome</p>
                 <p className="mt-1 text-[14.5px] leading-snug font-medium text-pretty">{outcome ?? "Not in graph"}</p>
               </div>
               <dl className="space-y-3 px-3.5 pt-4 pb-3">
                 <div>
-                  <dt className="font-mono text-[10px] tracking-[0.14em] text-primary-foreground/70 uppercase">Intervention</dt>
+                  <dt className="text-[12px] font-medium tracking-[0.08em] text-primary-foreground/70 uppercase">Intervention</dt>
                   <dd className="mt-0.5 text-[13.5px] leading-snug text-pretty">{intervention ?? "Not in graph"}</dd>
                 </div>
                 <div className="border-l border-primary-foreground/30 pl-3">
-                  <dt className="font-mono text-[10px] tracking-[0.14em] text-primary-foreground/70 uppercase">Compared with</dt>
+                  <dt className="text-[12px] font-medium tracking-[0.08em] text-primary-foreground/70 uppercase">Compared with</dt>
                   <dd className="mt-0.5 text-[13.5px] leading-snug text-pretty">{comparator ?? "Not in graph"}</dd>
                 </div>
-                <div className="flex items-center justify-between border-t border-primary-foreground/20 pt-3 font-mono text-[11px] tabular-nums">
+                <div className="flex items-center justify-between border-t border-primary-foreground/20 pt-3 font-mono text-[12px] tabular-nums">
                   <dt className="text-primary-foreground/70 uppercase">Findings</dt>
                   <dd>
                     {withFinding} of {linked.length}
@@ -89,7 +89,7 @@ export function GraphPath({ studies }: { studies: Study[] }) {
             </div>
             <StudyColumn studies={right} side="right" drawn={drawn} />
           </div>
-          <p className="relative mt-8 text-center font-mono text-[10.5px] tracking-[0.1em] text-muted-foreground uppercase">
+          <p className="text-[12px] font-medium tracking-[0.08em] relative mt-8 text-center text-muted-foreground uppercase">
             Filled chip: the study reports a finding on this comparison · outlined: matched without one
           </p>
         </div>
@@ -102,8 +102,8 @@ function StudyColumn({ studies, side, drawn }: { studies: Study[]; side: "left" 
   return (
     <ul
       className={cn(
-        "flex flex-wrap gap-2 md:flex-col md:flex-nowrap md:gap-2.5",
-        side === "left" ? "md:col-start-1 md:items-end" : "md:col-start-3 md:items-start",
+        "flex flex-wrap gap-2 @2xl:flex-col @2xl:flex-nowrap @2xl:gap-2.5",
+        side === "left" ? "@2xl:col-start-1 @2xl:items-end" : "@2xl:col-start-3 @2xl:items-start",
       )}
       aria-label={side === "left" ? "Studies, first half" : "Studies, second half"}
     >
@@ -111,12 +111,12 @@ function StudyColumn({ studies, side, drawn }: { studies: Study[]; side: "left" 
         const meta = study.effect ? ANSWER_META[study.effect] : null;
         const Icon = meta?.icon;
         return (
-          <li key={study.id} className={cn("flex items-center", side === "right" && "md:flex-row-reverse")}>
+          <li key={study.id} className={cn("flex items-center", side === "right" && "@2xl:flex-row-reverse")}>
             <a
               href={`#study-${study.id}`}
               aria-label={`Study ${study.id}, ${yearOf(study.date) ?? "undated"}, ${meta ? `reports ${meta.label.toLowerCase()}` : "no finding"}`}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 font-mono text-[11px] whitespace-nowrap transition-[transform,background-color,border-color] duration-150 ease-out-quart hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                "inline-flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 font-mono text-[12px] whitespace-nowrap transition-[transform,background-color,border-color] duration-150 ease-out-quart hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 meta
                   ? "bg-ink text-parchment hover:bg-primary dark:bg-primary dark:text-primary-foreground"
                   : "border border-foreground/20 bg-background text-foreground hover:border-primary hover:text-primary",
@@ -134,14 +134,14 @@ function StudyColumn({ studies, side, drawn }: { studies: Study[]; side: "left" 
             </a>
             <span
               className={cn(
-                "hidden h-px w-10 shrink-0 bg-foreground/35 transition-transform duration-500 ease-out-quart md:block lg:w-14",
+                "hidden h-px w-10 shrink-0 bg-foreground/35 transition-transform duration-500 ease-out-quart @2xl:block @4xl:w-14",
                 side === "left" ? "origin-left" : "origin-right",
                 drawn ? "scale-x-100" : "scale-x-0",
               )}
               style={{ transitionDelay: `${200 + index * 50}ms` }}
               aria-hidden
             />
-            <span className="hidden size-1.5 shrink-0 rounded-full bg-primary md:block" aria-hidden />
+            <span className="hidden size-1.5 shrink-0 rounded-full bg-primary @2xl:block" aria-hidden />
           </li>
         );
       })}

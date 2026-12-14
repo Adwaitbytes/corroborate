@@ -37,7 +37,7 @@ export function TallyBar({ tally }: { tally: CheckResponse["tally"] }) {
           const bars = Math.max(2, Math.round(share * TOTAL_BARS));
           return (
             <div key={row.key} className="relative flex h-24 min-w-12 items-end gap-[3px] border-l border-parchment/70 pl-[5px]">
-              <span className="absolute -top-1 left-0 -translate-x-1/2 -translate-y-full rounded-full bg-parchment px-2 py-0.5 font-mono text-[10.5px] font-medium text-ink tabular-nums">
+              <span className="absolute -top-1 left-0 -translate-x-1/2 -translate-y-full rounded-full bg-parchment px-2 py-0.5 font-mono text-[12px] font-medium text-ink tabular-nums">
                 {Math.round(share * 100)}%
               </span>
               {Array.from({ length: bars }, (_, i) => (
@@ -54,7 +54,7 @@ export function TallyBar({ tally }: { tally: CheckResponse["tally"] }) {
           );
         })}
       </div>
-      <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 font-mono text-[11px] tracking-[0.04em] text-parchment/75 uppercase">
+      <ul className="text-[12px] font-medium tracking-[0.08em] mt-5 flex flex-wrap gap-x-4 gap-y-2 text-parchment/75 uppercase">
         {rows.map(({ key, label, count }) => (
           <li key={key} className="flex items-center gap-1.5">
             <span className={cn("size-2 rounded-[1px]", BAR_CLASS[key])} aria-hidden />

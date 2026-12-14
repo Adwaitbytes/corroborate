@@ -43,11 +43,11 @@ export function EvidenceTimeline({ studies, minYear, maxYear, cutoffYear, onCuto
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 px-5 pt-6 sm:px-8">
         <div>
           <Eyebrow>As of</Eyebrow>
-          <h3 id="timeline-heading" className="mt-2.5 font-display text-[1.75rem] leading-[1.05] tracking-[-0.01em]">
+          <h3 id="timeline-heading" className="mt-3 font-display text-[2rem] leading-[1.05] tracking-[-0.015em]">
             What the evidence said, and when
           </h3>
         </div>
-        <p className="font-mono text-[12px] text-muted-foreground tabular-nums" aria-live="polite">
+        <p className="text-[14px] text-muted-foreground tabular-nums" aria-live="polite">
           {cutoffYear === null ? "All evidence to date" : `Published by 31 Dec ${cutoffYear}`} · {inWindow} of {dated.length}
         </p>
       </div>
@@ -58,7 +58,7 @@ export function EvidenceTimeline({ studies, minYear, maxYear, cutoffYear, onCuto
             <div key={year} className="absolute inset-y-0 w-px border-l border-dashed border-border" style={{ left: `${position(year)}%` }}>
               <span
                 className={cn(
-                  "absolute -bottom-6 font-mono text-[10.5px] text-muted-foreground tabular-nums",
+                  "absolute -bottom-6 font-mono text-[12px] text-muted-foreground tabular-nums",
                   year === maxYear ? "right-0" : year === minYear ? "left-0" : "-translate-x-1/2",
                 )}
               >
@@ -79,7 +79,7 @@ export function EvidenceTimeline({ studies, minYear, maxYear, cutoffYear, onCuto
           >
             <span
               className={cn(
-                "absolute -top-3 rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] whitespace-nowrap text-primary-foreground uppercase",
+                "text-[12px] font-medium tracking-[0.08em] absolute -top-3 rounded-full bg-primary px-2 py-0.5 whitespace-nowrap text-primary-foreground uppercase",
                 cutoffYear === null || position(markerYear) > 70 ? "right-0" : "left-0",
               )}
             >
@@ -100,7 +100,7 @@ export function EvidenceTimeline({ studies, minYear, maxYear, cutoffYear, onCuto
                     title={study.title}
                     aria-label={`${formatStudyDate(study.date)}, study ${study.id}${meta ? `, reports ${meta.label.toLowerCase()}` : ""}${study.cited ? ", cited" : ""}${after ? ", after the cutoff" : ""}`}
                     className={cn(
-                      "flex h-[26px] items-center gap-1.5 rounded-md border py-0.5 pr-2 pl-0.5 font-mono text-[10.5px] whitespace-nowrap shadow-[0_1px_0_color-mix(in_oklab,var(--ink)_6%,transparent)] transition-[opacity,transform,border-color] duration-200 ease-out-quart hover:-translate-y-px hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      "flex h-[26px] items-center gap-1.5 rounded-md border py-0.5 pr-2 pl-0.5 font-mono text-[12px] whitespace-nowrap shadow-[0_1px_0_color-mix(in_oklab,var(--ink)_6%,transparent)] transition-[opacity,transform,border-color] duration-200 ease-out-quart hover:-translate-y-px hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                       flip && "-translate-x-full hover:-translate-x-full",
                       after ? "border-dashed border-foreground/25 bg-card text-muted-foreground opacity-60" : "border-foreground/20 bg-background text-foreground",
                     )}
@@ -139,7 +139,7 @@ export function EvidenceTimeline({ studies, minYear, maxYear, cutoffYear, onCuto
               if (typeof year === "number") onCutoffCommit(toCutoff(year));
             }}
           />
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10.5px] tracking-[0.06em] text-muted-foreground uppercase">
+          <div className="text-[12px] font-medium tracking-[0.08em] mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-muted-foreground uppercase">
             <span>Drag to re-check the claim as of an earlier year</span>
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-4 rounded-[3px] bg-ink dark:bg-primary" aria-hidden /> Cited

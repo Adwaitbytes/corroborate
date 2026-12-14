@@ -133,8 +133,8 @@ export function ClaimChecker() {
   const asOfLabel = asOf === null ? `To ${formatStudyDate(TODAY_ISO)}` : `To ${formatStudyDate(asOf)}`;
 
   return (
-    <div className="space-y-12">
-      <form onSubmit={onSubmit} aria-describedby={hintId}>
+    <div className="space-y-14">
+      <form onSubmit={onSubmit} aria-describedby={hintId} className="max-w-3xl">
         <label htmlFor={inputId} className="sr-only">
           Claim or question to check
         </label>
@@ -154,11 +154,11 @@ export function ClaimChecker() {
             placeholder="Is lymphocyst formation higher, lower or the same with retroperitoneal drainage than without?"
             className="field-sizing-content block min-h-36 w-full resize-none bg-transparent px-5 pt-5 pb-3 font-display text-[1.5rem] leading-[1.35] tracking-[-0.005em] text-foreground outline-none placeholder:text-muted-foreground/70 sm:px-7 sm:pt-6 sm:text-[1.75rem]"
           />
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-3 border-t border-dashed border-foreground/15 px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-3 border-t border-foreground/15 px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2">
               <label
                 htmlFor={dateId}
-                className="flex items-center gap-1.5 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase"
+                className="text-[12px] font-medium tracking-[0.08em] flex items-center gap-1.5 text-muted-foreground uppercase"
               >
                 <CalendarDays className="size-3.5" aria-hidden />
                 As of
@@ -185,14 +185,14 @@ export function ClaimChecker() {
             <p id={hintId} className="sr-only">
               Name an intervention, a comparator and an outcome
             </p>
-            <span className="ml-auto hidden font-mono text-[11px] text-muted-foreground tabular-nums sm:inline" aria-hidden>
+            <span className="ml-auto hidden font-mono text-[12px] text-muted-foreground tabular-nums sm:inline" aria-hidden>
               {draft.length}/{MAX_CLAIM_CHARS}
             </span>
             <Button type="submit" disabled={claimTooShort || busy} className="h-10 gap-2 rounded-full px-5 text-[14px] max-sm:ml-auto">
               {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
               {busy ? "Checking" : "Check claim"}
               {!busy && (
-                <kbd className="hidden rounded border border-primary-foreground/30 px-1.5 py-px font-mono text-[10.5px] font-normal opacity-85 sm:inline">
+                <kbd className="hidden rounded border border-primary-foreground/30 px-1.5 py-px font-mono text-[12px] font-normal opacity-85 sm:inline">
                   {isMac ? "⌘" : "Ctrl"} ↵
                 </kbd>
               )}
@@ -202,7 +202,7 @@ export function ClaimChecker() {
       </form>
 
       {state.phase === "idle" && (
-        <section aria-labelledby="examples-heading" className="space-y-10">
+        <section aria-labelledby="examples-heading" className="max-w-3xl space-y-10">
           <div>
             <Eyebrow as="h2" id="examples-heading">
               Try a question from the benchmark
@@ -232,16 +232,20 @@ export function ClaimChecker() {
       )}
 
       <div aria-live="polite" aria-busy={busy} className="space-y-12">
-        {state.phase === "error" && <ErrorPanel error={state.error} onRetry={() => void run(state.claim, asOf)} />}
+        {state.phase === "error" && <div className="max-w-3xl"><ErrorPanel error={state.error} onRetry={() => void run(state.claim, asOf)} /></div>}
         {busy && !shown && <LoadingState />}
         {shown && activeClaim && (
           <div
             className={cn(
-              "space-y-12 transition-opacity duration-200",
+              "grid gap-12 transition-opacity duration-200 lg:grid-cols-[400px_minmax(0,1fr)]",
               busy && "pointer-events-none opacity-55",
             )}
           >
-            <VerdictPanel result={shown} claim={activeClaim} asOfLabel={asOfLabel} edited={draft.trim() !== activeClaim} />
+            <div className={RAIL_CLASS}>
+              <VerdictPanel result={shown} claim={activeClaim} asOfLabel={asOfLabel} edited={draft.trim() !== activeClaim} />
+              {shown.studies.length > 0 && <GraphPath key={shown.studies.map((s) => s.id).join()} studies={shown.studies} />}
+            </div>
+            <div className="min-w-0 space-y-12">
             {seen.length > 0 && (
               <EvidenceTimeline
                 studies={seen}
@@ -260,26 +264,30 @@ export function ClaimChecker() {
                 }}
               />
             )}
-            {shown.studies.length > 0 && <GraphPath key={shown.studies.map((s) => s.id).join()} studies={shown.studies} />}
             <EvidenceList studies={shown.studies} />
             {shown.notes.length > 0 && (
-              <section aria-labelledby="notes-heading" className="border-t border-dashed pt-6">
+              <section aria-labelledby="notes-heading" className="border-t pt-6">
                 <Eyebrow as="h3" id="notes-heading">
                   Retriever notes
                 </Eyebrow>
-                <ul className="mt-3 space-y-1.5 font-mono text-[12px] leading-relaxed text-muted-foreground">
+                <ul className="mt-3 space-y-1.5 text-[13px] leading-relaxed text-muted-foreground">
                   {shown.notes.map((note) => (
                     <li key={note}>— {note}</li>
                   ))}
                 </ul>
               </section>
             )}
+            </div>
           </div>
         )}
       </div>
     </div>
   );
 }
+
+// At lg the verdict and graph path stay in view while the evidence scrolls; the rail scrolls on its own if taller.
+const RAIL_CLASS =
+  "min-w-0 space-y-12 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:[scrollbar-width:thin]";
 
 function EmptyState() {
   const parts = [
@@ -288,10 +296,10 @@ function EmptyState() {
     ["03", "Sources", "Each study with its date and a verbatim quote, so every verdict traces to a sentence."],
   ] as const;
   return (
-    <div className="frame grid gap-px bg-border/60 sm:grid-cols-3">
+    <div className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3">
       {parts.map(([n, title, body]) => (
         <div key={n} className="bg-background px-5 py-6 sm:px-6">
-          <p className="font-mono text-[11px] text-muted-foreground tabular-nums">{n}</p>
+          <p className="font-mono text-[12px] text-muted-foreground tabular-nums">{n}</p>
           <p className="mt-3 font-display text-[1.5rem] leading-none">{title}</p>
           <p className="mt-2.5 text-[14px] leading-relaxed text-muted-foreground">{body}</p>
         </div>
@@ -314,13 +322,13 @@ function LoadingState() {
   const retrying = elapsed >= RETRY_AFTER_S;
 
   return (
-    <div className="space-y-12" role="status" aria-label="Checking the evidence">
+    <div className="grid gap-12 lg:grid-cols-[400px_minmax(0,1fr)]" role="status" aria-label="Checking the evidence">
       <section className={cn("overflow-hidden rounded-xl", INK_PANEL)}>
-        <div className="grid md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-          <div className="p-6 sm:p-9">
+        <div>
+          <div className="p-6 sm:p-8">
             <Eyebrow tone="ink" className="flex items-center gap-2">
               <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
-              Checking · {elapsed}s
+              Checking · <span className="font-mono tabular-nums">{elapsed}s</span>
             </Eyebrow>
             <div className="mt-6 space-y-3">
               <Skeleton className="h-4 w-11/12 bg-parchment/10" />
@@ -329,12 +337,12 @@ function LoadingState() {
             <Skeleton className="mt-10 h-16 w-64 max-w-full bg-parchment/12" />
             <Skeleton className="mt-4 h-4 w-80 max-w-full bg-parchment/10" />
           </div>
-          <div className="border-t border-parchment/12 p-6 sm:p-9 md:border-t-0 md:border-l">
+          <div className="border-t border-parchment/12 p-6 sm:p-8">
             <Eyebrow tone="ink">The API is</Eyebrow>
             <ol className="mt-5 space-y-3">
               {PIPELINE.map((step, i) => (
-                <li key={step} className="flex items-center gap-3 font-mono text-[12px] tracking-[0.04em] text-parchment/80">
-                  <span className="text-parchment/45 tabular-nums">0{i + 1}</span>
+                <li key={step} className="flex items-center gap-3 text-[14px] text-parchment/85">
+                  <span className="font-mono text-[12px] text-parchment/50 tabular-nums">0{i + 1}</span>
                   <span
                     className="h-px w-6 bg-parchment/30 motion-safe:animate-pulse"
                     style={{ animationDelay: `${i * 300}ms` }}
@@ -344,7 +352,7 @@ function LoadingState() {
                 </li>
               ))}
             </ol>
-            <p className="mt-6 font-mono text-[11px] leading-relaxed text-parchment/60">
+            <p className="mt-6 text-[13px] leading-relaxed text-parchment/65">
               {retrying
                 ? `No answer after ${RETRY_AFTER_S} s, so the request is being sent once more.`
                 : "Usually under a second for a benchmark question; a new claim can take up to about 20 s."}
@@ -352,10 +360,10 @@ function LoadingState() {
           </div>
         </div>
       </section>
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <Skeleton className="h-3 w-40" />
         {[0, 1].map((i) => (
-          <div key={i} className="space-y-4 rounded-xl border bg-card px-5 py-6 sm:px-7">
+          <div key={i} className="space-y-4 rounded-xl border bg-card p-6">
             <Skeleton className="h-3 w-56" />
             <Skeleton className="h-4 w-4/5" />
             <Skeleton className="h-14 w-full" />
@@ -377,7 +385,7 @@ const ERROR_TITLE: Record<ApiError["kind"], string> = {
 
 function ErrorPanel({ error, onRetry }: { error: ApiError; onRetry: () => void }) {
   return (
-    <div role="alert" className="frame flex flex-wrap items-start gap-4 bg-caution-surface px-5 py-5 sm:px-7">
+    <div role="alert" className="flex flex-wrap items-start gap-4 rounded-xl border border-caution-border bg-caution-surface px-5 py-5 sm:px-7">
       <AlertTriangle className="mt-1 size-4 shrink-0 text-caution" aria-hidden />
       <div className="min-w-0 flex-1">
         <p className="font-display text-[1.5rem] leading-tight text-caution">{ERROR_TITLE[error.kind]}</p>

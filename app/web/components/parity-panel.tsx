@@ -53,7 +53,7 @@ export function ParityPanel() {
 
   if (state.phase === "error") {
     return (
-      <div role="alert" className="frame flex flex-wrap items-start gap-3 bg-caution-surface px-5 py-5 sm:px-7">
+      <div role="alert" className="flex flex-wrap items-start gap-3 rounded-xl border border-caution-border bg-caution-surface px-5 py-5 sm:px-7">
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-caution" aria-hidden />
         <div className="flex-1">
           <p className="text-sm font-medium">
@@ -76,7 +76,7 @@ export function ParityPanel() {
 
   return (
     <div className="space-y-6" aria-live="polite">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 font-mono text-[12px]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-[14px]">
         {running ? (
           <span className="inline-flex items-center gap-2 text-muted-foreground">
             <LoaderCircle className="size-4 animate-spin" aria-hidden />
@@ -125,7 +125,7 @@ export function ParityPanel() {
 
       {report.mismatches.length > 0 && (
         <section aria-labelledby="mismatch-heading">
-          <h2 id="mismatch-heading" className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+          <h2 id="mismatch-heading" className="text-[12px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
             Mismatches{report.mismatches.length >= 25 ? ", first 25" : ""}
           </h2>
           <ul className="mt-3 divide-y divide-dashed rounded-xl border bg-card font-mono text-[12px]">
@@ -149,7 +149,7 @@ export function ParityPanel() {
 function Stat({ term, value, of, emphasis = false }: { term: string; value: number; of: number; emphasis?: boolean }) {
   return (
     <div className={emphasis ? "rounded-xl border border-ink bg-ink px-6 py-5 text-parchment dark:border-border dark:bg-card" : "rounded-xl border bg-card px-6 py-5"}>
-      <dt className={emphasis ? "font-mono text-[10.5px] tracking-[0.12em] text-parchment/60 uppercase" : "font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase"}>
+      <dt className={emphasis ? "text-[12px] font-medium tracking-[0.08em] text-parchment/60 uppercase" : "text-[12px] font-medium tracking-[0.08em] text-muted-foreground uppercase"}>
         {term}
       </dt>
       <dd className="mt-3 font-display text-[2.5rem] leading-none tabular-nums">
