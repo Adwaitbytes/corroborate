@@ -23,7 +23,10 @@ is the password. The graph lives in SelfGraph namespace `medevidence-v1`.
 
 ## Fly
 
-`infra/fly.hydradb.toml` is the HydraDB app for `infra/deploy.md` step 1: Bolt on `7687` over Fly's private
+The live deployment runs HydraDB inside the API container on Vercel (`infra/deploy.md`). Fly is an
+alternative that was never deployed.
+
+`infra/fly.hydradb.toml` is a HydraDB app for a two-app Fly topology: Bolt on `7687` over Fly's private
 network only (`HYDRADB_URL=bolt://corroborate-hydradb.internal:7687`), volume `hydradb_data` mounted at `/data`,
 and an entrypoint that writes the `HYDRADB_TOKEN` secret to the token file. Untested on Fly (nothing is deployed).
 One known risk: Fly creates volumes owned by root and the image runs as uid 10001, the same trap as a Compose
