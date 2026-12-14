@@ -10,6 +10,6 @@ pnpm lint && pnpm build
 ```
 
 - `/` claim checker. Calls `POST {API}/api/check`.
-- `/benchmark` renders `public/results.json` (schema in `lib/results.ts`). It holds `{"status": "pending"}` until the benchmark runner writes real results.
+- `/benchmark` and `/parity` render copies of `results/summary.json`, `results/parity.json` and `results/loadtest.json` kept in `lib/results-data/` (schemas in `lib/results.ts`; `lib/results.test.ts` fails if a copy drifts).
 - `/method` how it works.
 - `/parity` polls `GET {API}/api/parity`.

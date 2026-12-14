@@ -53,7 +53,7 @@ export function ParityPanel() {
 
   if (state.phase === "error") {
     return (
-      <div role="alert" className="flex items-start gap-3 rounded-xl border border-caution-border bg-caution-surface px-5 py-4">
+      <div role="alert" className="frame flex flex-wrap items-start gap-3 bg-caution-surface px-5 py-5 sm:px-7">
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-caution" aria-hidden />
         <div className="flex-1">
           <p className="text-sm font-medium">
@@ -76,7 +76,7 @@ export function ParityPanel() {
 
   return (
     <div className="space-y-6" aria-live="polite">
-      <div className="flex flex-wrap items-center gap-3 text-sm">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 font-mono text-[12px]">
         {running ? (
           <span className="inline-flex items-center gap-2 text-muted-foreground">
             <LoaderCircle className="size-4 animate-spin" aria-hidden />
@@ -94,10 +94,10 @@ export function ParityPanel() {
           </span>
         )}
         <span className="text-muted-foreground">
-          Against <code className="text-[13px]">{report.baseline_file}</code> with retriever {report.retriever}
+          Against <span className="text-foreground">{report.baseline_file}</span> with retriever {report.retriever}
         </span>
         {!running && (
-          <Button variant="outline" size="sm" className="ml-auto" onClick={() => load(true)}>
+          <Button variant="outline" size="sm" className="ml-auto rounded-full font-sans" onClick={() => load(true)}>
             <RotateCcw aria-hidden />
             Run again
           </Button>
@@ -125,10 +125,10 @@ export function ParityPanel() {
 
       {report.mismatches.length > 0 && (
         <section aria-labelledby="mismatch-heading">
-          <h2 id="mismatch-heading" className="text-sm font-medium">
+          <h2 id="mismatch-heading" className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
             Mismatches{report.mismatches.length >= 25 ? ", first 25" : ""}
           </h2>
-          <ul className="mt-3 divide-y rounded-xl border bg-card text-sm">
+          <ul className="mt-3 divide-y divide-dashed rounded-xl border bg-card font-mono text-[12px]">
             {report.mismatches.map((m) => (
               <li key={m.question_id} className="flex flex-wrap gap-x-4 gap-y-1 px-5 py-2.5">
                 <span className="font-medium tabular-nums">Question {m.question_id}</span>
@@ -148,11 +148,13 @@ export function ParityPanel() {
 
 function Stat({ term, value, of, emphasis = false }: { term: string; value: number; of: number; emphasis?: boolean }) {
   return (
-    <div className={emphasis ? "rounded-xl border border-primary/30 bg-accent px-5 py-4" : "rounded-xl border bg-card px-5 py-4"}>
-      <dt className="text-[13px] text-muted-foreground">{term}</dt>
-      <dd className="mt-1 text-[1.75rem] leading-none font-semibold tracking-[-0.02em] tabular-nums">
+    <div className={emphasis ? "rounded-xl border border-ink bg-ink px-6 py-5 text-parchment dark:border-border dark:bg-card" : "rounded-xl border bg-card px-6 py-5"}>
+      <dt className={emphasis ? "font-mono text-[10.5px] tracking-[0.12em] text-parchment/60 uppercase" : "font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase"}>
+        {term}
+      </dt>
+      <dd className="mt-3 font-display text-[2.5rem] leading-none tabular-nums">
         {value}
-        <span className="text-base font-normal text-muted-foreground"> / {of}</span>
+        <span className={emphasis ? "text-[1.25rem] text-parchment/50" : "text-[1.25rem] text-muted-foreground"}> / {of}</span>
       </dd>
     </div>
   );

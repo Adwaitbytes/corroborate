@@ -1,5 +1,5 @@
-import { CircleSlash } from "lucide-react";
-
+import { TallyBar } from "@/components/checker/tally-bar";
+import { Eyebrow, INK_ACCENT, InkPanel } from "@/components/ui/panel";
 import type { CheckResponse } from "@/lib/api";
 import { ANSWER_META } from "@/lib/effects";
 import { cn } from "@/lib/utils";
@@ -17,92 +17,123 @@ type Props = { result: CheckResponse; claim: string; asOfLabel: string; edited: 
 
 export function VerdictPanel({ result, claim, asOfLabel, edited }: Props) {
   const meta = ANSWER_META[result.verdict];
-  const Icon = meta.icon;
-  const facts: [string, string][] = [
-    ["Studies found", String(result.tally.studies)],
-    ["Cited in verdict", String(result.tally.cited)],
-    ["Evidence window", asOfLabel],
+  const run: [string, string][] = [
+    ["Retriever", result.retriever],
+    ["Latency", formatLatency(result.latency_ms)],
+    ["Cost", formatCost(result.cost_usd)],
+    ["Evidence", asOfLabel],
   ];
-  const run = `Retriever ${result.retriever}, ${formatLatency(result.latency_ms)}, ${formatCost(result.cost_usd)}`;
 
   if (result.abstained) {
     return (
       <section
         aria-labelledby="verdict-heading"
-        className="rounded-xl border border-caution-border bg-caution-surface p-6 sm:p-7"
+        className="relative overflow-hidden rounded-xl border border-dashed border-caution-border bg-caution-surface"
       >
-        <ClaimChecked claim={claim} edited={edited} className="border-caution-border/70" />
-        <div className="flex items-start gap-4">
-          <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-lg border border-caution-border text-caution">
-            <CircleSlash className="size-5" aria-hidden />
-          </span>
+        <div className="grid gap-8 p-6 sm:p-9 md:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
-            <p className="text-sm text-caution">No verdict</p>
-            <h2 id="verdict-heading" className="text-[2rem] leading-tight font-semibold tracking-[-0.025em] text-foreground">
-              Insufficient data
+            <ClaimChecked claim={claim} edited={edited} tone="caution" />
+            <Eyebrow className="mt-8 text-caution">Corroborate abstained</Eyebrow>
+            <h2
+              id="verdict-heading"
+              className="mt-3 font-display text-[3.25rem] leading-[0.95] tracking-[-0.02em] text-caution sm:text-[4.5rem]"
+            >
+              No verdict<span className="text-caution/55">.</span>
             </h2>
-            <p className="mt-2 max-w-prose text-[15px] leading-relaxed text-foreground/85">
-              {result.abstain_reason ?? meta.sentence} Corroborate abstains rather than guess.
+            <p className="mt-2 font-display text-[1.6rem] leading-tight text-foreground/80 italic">Insufficient data</p>
+            <p className="mt-5 max-w-[60ch] text-[15px] leading-relaxed text-foreground/85">
+              {result.abstain_reason ?? meta.sentence} It abstains rather than guess.
             </p>
             {result.rationale && (
-              <p className="mt-3 max-w-prose font-serif text-[16px] leading-[1.65] text-foreground/80">{result.rationale}</p>
+              <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-foreground/75">{result.rationale}</p>
             )}
           </div>
+          <dl className="grid content-start gap-x-6 gap-y-4 border-t border-dashed border-caution-border pt-5 font-mono text-[12px] sm:grid-cols-2 md:w-60 md:grid-cols-1 md:border-t-0 md:border-l md:pt-0 md:pl-6">
+            <Fact term="Studies found" value={String(result.tally.studies)} />
+            {run.map(([term, value]) => (
+              <Fact key={term} term={term} value={value} />
+            ))}
+          </dl>
         </div>
-        <Facts facts={facts} run={run} className="mt-6 border-caution-border/70" />
       </section>
     );
   }
 
+  const Icon = meta.icon;
   return (
-    <section
-      aria-labelledby="verdict-heading"
-      className="rounded-xl border bg-card p-6 shadow-[0_1px_0_rgba(16,24,32,0.04),0_8px_24px_-12px_rgba(16,24,32,0.12)] sm:p-7 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_-16px_rgba(0,0,0,0.6)]"
-    >
-      <ClaimChecked claim={claim} edited={edited} />
-      <div className="flex items-start gap-4">
-        <span className="mt-1 grid size-11 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
-          <Icon className="size-5" strokeWidth={2.25} aria-hidden />
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">Verdict</p>
-          <h2 id="verdict-heading" className="text-[2rem] leading-tight font-semibold tracking-[-0.025em]">
+    <InkPanel aria-labelledby="verdict-heading" className="overflow-hidden">
+      <div className="grid md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <div className="min-w-0 p-6 sm:p-9">
+          <ClaimChecked claim={claim} edited={edited} tone="ink" />
+          <Eyebrow tone="ink" className="mt-8 flex items-center gap-2">
+            <Icon className={cn("size-3.5", INK_ACCENT)} strokeWidth={2.25} aria-hidden />
+            Verdict
+          </Eyebrow>
+          <h2
+            id="verdict-heading"
+            className="mt-3 font-display text-[3.5rem] leading-[0.92] tracking-[-0.025em] text-balance motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-500 sm:text-[5rem]"
+          >
             {meta.label}
+            <span className={INK_ACCENT}>.</span>
           </h2>
-          <p className="mt-1 text-[15px] text-muted-foreground">{meta.sentence}</p>
+          <p className="mt-3 max-w-[48ch] text-[15px] leading-relaxed text-parchment/75">{meta.sentence}</p>
+          {result.rationale && (
+            <p className="mt-6 max-w-[60ch] border-t border-parchment/15 pt-5 text-[15px] leading-[1.7] text-parchment/90">
+              {result.rationale}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-col border-t border-parchment/12 p-6 sm:p-9 md:border-t-0 md:border-l">
+          <TallyBar tally={result.tally} />
+          {result.tally.studies > 0 && (
+            <p className="mt-6 border-t border-parchment/12 pt-4 font-mono text-[12px] text-parchment/70 tabular-nums">
+              {result.tally.cited} of {result.tally.studies} cited in the verdict
+            </p>
+          )}
         </div>
       </div>
-      {result.rationale && (
-        <p className="mt-5 max-w-prose font-serif text-[17px] leading-[1.65] text-foreground/90">{result.rationale}</p>
-      )}
-      <Facts facts={facts} run={run} className="mt-6" />
-    </section>
+      <dl className="grid grid-cols-2 gap-px border-t border-parchment/12 bg-parchment/12 sm:grid-cols-4">
+        {run.map(([term, value]) => (
+          <div key={term} className="min-w-0 bg-ink px-6 py-4 dark:bg-card sm:px-9">
+            <dt className="font-mono text-[10.5px] tracking-[0.14em] text-parchment/55 uppercase">{term}</dt>
+            <dd className="mt-1.5 truncate font-mono text-[13px] text-parchment tabular-nums" title={value}>
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </InkPanel>
   );
 }
 
-function ClaimChecked({ claim, edited, className }: { claim: string; edited: boolean; className?: string }) {
+function ClaimChecked({ claim, edited, tone }: { claim: string; edited: boolean; tone: "ink" | "caution" }) {
   return (
-    <div className={cn("mb-5 border-b pb-4", className)}>
-      <p className="line-clamp-3 font-serif text-[15px] leading-[1.55] text-muted-foreground">
-        <span className="sr-only">Claim checked: </span>“{claim}”
+    <div>
+      <Eyebrow tone={tone === "ink" ? "ink" : "page"}>Claim checked</Eyebrow>
+      <p
+        className={cn(
+          "mt-2.5 line-clamp-3 max-w-[62ch] font-display text-[1.2rem] leading-[1.4]",
+          tone === "ink" ? "text-parchment/85" : "text-foreground/80",
+        )}
+      >
+        “{claim}”
       </p>
-      {edited && <p className="mt-1.5 text-xs text-caution">Edited in the box since this check. Check again to update the verdict.</p>}
+      {edited && (
+        <p className={cn("mt-2 font-mono text-[11px]", tone === "ink" ? INK_ACCENT : "text-caution")}>
+          Edited since this check. Check again to update the verdict.
+        </p>
+      )}
     </div>
   );
 }
 
-function Facts({ facts, run, className }: { facts: [string, string][]; run: string; className?: string }) {
+function Fact({ term, value }: { term: string; value: string }) {
   return (
-    <div className={cn("border-t pt-5", className)}>
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 min-[420px]:grid-cols-3">
-        {facts.map(([term, value]) => (
-          <div key={term} className="min-w-0">
-            <dt className="text-xs text-muted-foreground">{term}</dt>
-            <dd className="text-[15px] font-medium text-pretty tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-4 text-xs text-muted-foreground tabular-nums">{run}</p>
+    <div className="min-w-0">
+      <dt className="text-[10.5px] tracking-[0.14em] text-caution/80 uppercase">{term}</dt>
+      <dd className="mt-1 truncate text-[13px] text-foreground tabular-nums" title={value}>
+        {value}
+      </dd>
     </div>
   );
 }

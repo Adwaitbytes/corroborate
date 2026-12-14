@@ -1,30 +1,47 @@
 "use client";
 
-import { AlertTriangle, CornerDownLeft, LoaderCircle, RotateCcw } from "lucide-react";
-import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
+import { AlertTriangle, ArrowRight, CalendarDays, LoaderCircle, RotateCcw, X } from "lucide-react";
+import { type FormEvent, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import { EvidenceList } from "@/components/checker/evidence-list";
 import { EvidenceTimeline } from "@/components/checker/evidence-timeline";
 import { GraphPath } from "@/components/checker/graph-path";
-import { TallyBar } from "@/components/checker/tally-bar";
 import { VerdictPanel } from "@/components/checker/verdict-panel";
 import { Button } from "@/components/ui/button";
+import { Eyebrow, INK_PANEL } from "@/components/ui/panel";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
-import { ApiError, type CheckResponse, MAX_CLAIM_CHARS, MIN_CLAIM_CHARS, checkClaim } from "@/lib/api";
+import { ApiError, type CheckResponse, MAX_CLAIM_CHARS, MIN_CLAIM_CHARS, type Study, checkClaim } from "@/lib/api";
 import { formatStudyDate, yearOf } from "@/lib/effects";
+import { cn } from "@/lib/utils";
 
 // Real questions from the MedEvidence benchmark, so every example has studies behind it.
 const EXAMPLES = [
-  "Is the short-term rate of overall lymphocyst formation higher, lower, or the same when comparing retroperitoneal drainage to no drainage?",
-  "Is total polyp detection higher, lower, or the same when comparing chromoscopy to conventional endoscopy?",
-  "Is the overall risk of postoperative pancreatic fistula higher, lower, or the same when comparing Pancreatojejunostomy (PJ) to Pancreatogastrostomy (PG)?",
-  "Is the breast cancer detection rate in women with dense breasts higher, lower, or the same when comparing screening with a combination of mammography and ultrasonography to screening with mammography alone?",
+  {
+    short: "Drainage · lymphocysts",
+    claim:
+      "Is the short-term rate of overall lymphocyst formation higher, lower, or the same when comparing retroperitoneal drainage to no drainage?",
+  },
+  {
+    short: "Chromoscopy · polyp detection",
+    claim: "Is total polyp detection higher, lower, or the same when comparing chromoscopy to conventional endoscopy?",
+  },
+  {
+    short: "PJ vs PG · pancreatic fistula",
+    claim:
+      "Is the overall risk of postoperative pancreatic fistula higher, lower, or the same when comparing Pancreatojejunostomy (PJ) to Pancreatogastrostomy (PG)?",
+  },
+  {
+    short: "Ultrasound · dense breasts",
+    claim:
+      "Is the breast cancer detection rate in women with dense breasts higher, lower, or the same when comparing screening with a combination of mammography and ultrasonography to screening with mammography alone?",
+  },
 ] as const;
 
+const TODAY_ISO = new Date().toISOString().slice(0, 10);
 const CURRENT_YEAR = new Date().getUTCFullYear();
 const CUTOFF_DEBOUNCE_MS = 250;
-const TODAY_LABEL = formatStudyDate(new Date().toISOString().slice(0, 10));
+// Matches the per-attempt deadline in lib/api.ts, after which the request is retried once.
+const RETRY_AFTER_S = 30;
 
 type State =
   | { phase: "idle" }
@@ -32,16 +49,33 @@ type State =
   | { phase: "error"; claim: string; error: ApiError }
   | { phase: "done"; claim: string; result: CheckResponse };
 
+const subscribeNoop = () => () => {};
+function useIsMac(): boolean {
+  return useSyncExternalStore(
+    subscribeNoop,
+    () => /Mac|iPhone|iPad/.test(navigator.platform),
+    () => true,
+  );
+}
+
+function mergeStudies(seen: Study[], incoming: Study[]): Study[] {
+  const byId = new Map(seen.map((s) => [s.id, s]));
+  for (const study of incoming) if (!byId.has(study.id)) byId.set(study.id, study);
+  return [...byId.values()];
+}
+
 export function ClaimChecker() {
   const [draft, setDraft] = useState("");
+  const [asOf, setAsOf] = useState<string | null>(null);
   const [state, setState] = useState<State>({ phase: "idle" });
-  // The undated run anchors the timeline, so dragging the cutoff never hides what exists later.
-  const [fullResult, setFullResult] = useState<CheckResponse | null>(null);
-  const [cutoff, setCutoff] = useState<number | null>(null);
+  // Every study any check of this claim has returned, so moving the cutoff never hides what exists later.
+  const [seen, setSeen] = useState<Study[]>([]);
   const controller = useRef<AbortController | null>(null);
   const cutoffTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inputId = useId();
   const hintId = useId();
+  const dateId = useId();
+  const isMac = useIsMac();
 
   useEffect(
     () => () => {
@@ -51,7 +85,7 @@ export function ClaimChecker() {
     [],
   );
 
-  const run = useCallback(async (claim: string, cutoffYear: number | null, anchor: boolean) => {
+  const run = useCallback(async (claim: string, cutoff: string | null) => {
     controller.current?.abort();
     const ctrl = new AbortController();
     controller.current = ctrl;
@@ -62,8 +96,8 @@ export function ClaimChecker() {
       previous: prev.phase === "done" ? prev.result : prev.phase === "loading" ? prev.previous : null,
     }));
     try {
-      const result = await checkClaim(claim, cutoffYear === null ? null : `${cutoffYear}-12-31`, ctrl.signal);
-      if (anchor) setFullResult(result);
+      const result = await checkClaim(claim, cutoff, ctrl.signal);
+      setSeen((prev) => mergeStudies(prev, result.studies));
       setState({ phase: "done", claim, result });
     } catch (error) {
       if (ctrl.signal.aborted) return;
@@ -79,9 +113,8 @@ export function ClaimChecker() {
     clearTimeout(cutoffTimer.current);
     const trimmed = claim.trim();
     if (trimmed.length < MIN_CLAIM_CHARS) return;
-    setCutoff(null);
-    setFullResult(null);
-    void run(trimmed, null, true);
+    setSeen([]);
+    void run(trimmed, asOf);
   };
 
   const onSubmit = (event: FormEvent) => {
@@ -94,18 +127,19 @@ export function ClaimChecker() {
   const activeClaim = state.phase === "idle" ? null : state.claim;
   const shown = state.phase === "done" ? state.result : state.phase === "loading" ? state.previous : null;
 
-  const years = (fullResult?.studies ?? []).map((s) => yearOf(s.date)).filter((y): y is number => y !== null);
+  const cutoffYear = asOf ? yearOf(asOf) : null;
+  const years = seen.map((s) => yearOf(s.date)).filter((y): y is number => y !== null);
   const minYear = years.length > 0 ? Math.min(...years) - 1 : CURRENT_YEAR - 30;
-  const asOfLabel = cutoff === null ? `All studies to ${TODAY_LABEL}` : `Studies to 31 Dec ${cutoff}`;
+  const asOfLabel = asOf === null ? `To ${formatStudyDate(TODAY_ISO)}` : `To ${formatStudyDate(asOf)}`;
 
   return (
-    <div className="space-y-10">
-      <form onSubmit={onSubmit} className="space-y-3" aria-describedby={hintId}>
+    <div className="space-y-12">
+      <form onSubmit={onSubmit} aria-describedby={hintId}>
         <label htmlFor={inputId} className="sr-only">
           Claim or question to check
         </label>
-        <div className="group rounded-xl border bg-card shadow-[0_1px_0_rgba(16,24,32,0.04)] transition-[border-color,box-shadow] duration-200 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
-          <Textarea
+        <div className="rounded-xl border border-foreground/15 bg-card shadow-[0_1px_0_color-mix(in_oklab,var(--ink)_5%,transparent),0_18px_40px_-28px_color-mix(in_oklab,var(--ink)_45%,transparent)] transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/12">
+          <textarea
             id={inputId}
             value={draft}
             maxLength={MAX_CLAIM_CHARS}
@@ -117,22 +151,49 @@ export function ClaimChecker() {
                 submit(draft);
               }
             }}
-            placeholder="Is the rate of lymphocyst formation higher, lower or the same with retroperitoneal drainage vs no drainage?"
-            className="min-h-28 resize-none border-0 bg-transparent px-4 pt-3.5 font-serif text-[18px] leading-[1.55] shadow-none placeholder:text-muted-foreground/80 focus-visible:ring-0 sm:px-5 sm:pt-4 md:text-[18px] dark:bg-transparent"
+            placeholder="Is lymphocyst formation higher, lower or the same with retroperitoneal drainage than without?"
+            className="field-sizing-content block min-h-36 w-full resize-none bg-transparent px-5 pt-5 pb-3 font-display text-[1.5rem] leading-[1.35] tracking-[-0.005em] text-foreground outline-none placeholder:text-muted-foreground/70 sm:px-7 sm:pt-6 sm:text-[1.75rem]"
           />
-          <div className="flex items-center justify-between gap-3 border-t border-border/70 px-3 py-2 sm:px-4">
-            <p id={hintId} className="text-xs text-muted-foreground">
-              Name an intervention, a comparator and an outcome.
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-3 border-t border-dashed border-foreground/15 px-4 py-3 sm:px-5">
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor={dateId}
+                className="flex items-center gap-1.5 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase"
+              >
+                <CalendarDays className="size-3.5" aria-hidden />
+                As of
+              </label>
+              <input
+                id={dateId}
+                type="date"
+                max={TODAY_ISO}
+                value={asOf ?? ""}
+                onChange={(e) => setAsOf(e.target.value || null)}
+                className="h-8 rounded-md border border-foreground/15 bg-background px-2 font-mono text-[12px] text-foreground tabular-nums transition-colors outline-none hover:border-foreground/30 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 dark:[color-scheme:dark]"
+              />
+              {asOf && (
+                <button
+                  type="button"
+                  onClick={() => setAsOf(null)}
+                  className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <X className="size-3.5" aria-hidden />
+                  <span className="sr-only">Clear the as-of date</span>
+                </button>
+              )}
+            </div>
+            <p id={hintId} className="sr-only">
+              Name an intervention, a comparator and an outcome
             </p>
-            <span className="ml-auto hidden text-xs text-muted-foreground tabular-nums sm:inline" aria-hidden>
+            <span className="ml-auto hidden font-mono text-[11px] text-muted-foreground tabular-nums sm:inline" aria-hidden>
               {draft.length}/{MAX_CLAIM_CHARS}
             </span>
-            <Button type="submit" disabled={claimTooShort || busy} className="h-9 px-3 sm:h-8">
+            <Button type="submit" disabled={claimTooShort || busy} className="h-10 gap-2 rounded-full px-5 text-[14px] max-sm:ml-auto">
               {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : null}
-              Check claim
+              {busy ? "Checking" : "Check claim"}
               {!busy && (
-                <kbd className="ml-1 hidden items-center gap-0.5 rounded border border-primary-foreground/25 px-1 text-[11px] font-normal opacity-80 sm:inline-flex">
-                  ⌘<CornerDownLeft className="size-3" aria-hidden />
+                <kbd className="hidden rounded border border-primary-foreground/30 px-1.5 py-px font-mono text-[10.5px] font-normal opacity-85 sm:inline">
+                  {isMac ? "⌘" : "Ctrl"} ↵
                 </kbd>
               )}
             </Button>
@@ -141,71 +202,165 @@ export function ClaimChecker() {
       </form>
 
       {state.phase === "idle" && (
-        <section aria-labelledby="examples-heading">
-          <h2 id="examples-heading" className="text-sm font-medium">
-            Try a question from the benchmark
-          </h2>
-          <ul className="mt-3 divide-y rounded-xl border bg-card">
-            {EXAMPLES.map((example) => (
-              <li key={example}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDraft(example);
-                    submit(example);
-                  }}
-                  className="w-full px-4 py-3 text-left text-[15px] leading-snug text-foreground/85 transition-colors duration-150 first:rounded-t-xl last:rounded-b-xl hover:bg-secondary/60 hover:text-foreground focus-visible:relative focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-5"
-                >
-                  {example}
-                </button>
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="examples-heading" className="space-y-10">
+          <div>
+            <Eyebrow as="h2" id="examples-heading">
+              Try a question from the benchmark
+            </Eyebrow>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {EXAMPLES.map((example) => (
+                <li key={example.short}>
+                  <button
+                    type="button"
+                    title={example.claim}
+                    onClick={() => {
+                      setDraft(example.claim);
+                      submit(example.claim);
+                    }}
+                    className="group inline-flex h-9 items-center gap-2 rounded-full border border-foreground/15 bg-card px-4 text-[14px] text-foreground/85 transition-[border-color,background-color,color,transform] duration-150 hover:border-primary hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none active:scale-[0.98]"
+                  >
+                    {example.short}
+                    <ArrowRight className="size-3.5 opacity-50 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
+                    <span className="sr-only">: {example.claim}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <EmptyState />
         </section>
       )}
 
-      <div aria-live="polite" aria-busy={busy} className="space-y-6">
-        {state.phase === "error" && (
-          <ErrorPanel error={state.error} onRetry={() => void run(state.claim, cutoff, fullResult === null)} />
-        )}
-        {busy && !shown && <ResultSkeleton />}
+      <div aria-live="polite" aria-busy={busy} className="space-y-12">
+        {state.phase === "error" && <ErrorPanel error={state.error} onRetry={() => void run(state.claim, asOf)} />}
+        {busy && !shown && <LoadingState />}
         {shown && activeClaim && (
-          <div className={busy ? "pointer-events-none opacity-60 transition-opacity duration-200" : "transition-opacity duration-200"}>
-            <div className="space-y-6">
-              <VerdictPanel result={shown} claim={activeClaim} asOfLabel={asOfLabel} edited={draft.trim() !== activeClaim} />
-              <TallyBar tally={shown.tally} />
-              {fullResult && fullResult.studies.length > 0 && (
-                <EvidenceTimeline
-                  studies={fullResult.studies}
-                  minYear={minYear}
-                  maxYear={CURRENT_YEAR}
-                  cutoffYear={cutoff}
-                  disabled={false}
-                  onCutoffChange={setCutoff}
-                  onCutoffCommit={(year) => {
-                    // Arrow-key nudges commit on every press; wait for the user to settle.
-                    clearTimeout(cutoffTimer.current);
-                    cutoffTimer.current = setTimeout(() => void run(activeClaim, year, false), CUTOFF_DEBOUNCE_MS);
-                  }}
-                />
-              )}
-              {shown.studies.length > 0 && <GraphPath studies={shown.studies} />}
-              <EvidenceList studies={shown.studies} />
-              {shown.notes.length > 0 && (
-                <section aria-labelledby="notes-heading" className="text-[13px] text-muted-foreground">
-                  <h3 id="notes-heading" className="font-medium text-foreground">
-                    Retriever notes
-                  </h3>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-5">
-                    {shown.notes.map((note) => (
-                      <li key={note}>{note}</li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </div>
+          <div
+            className={cn(
+              "space-y-12 transition-opacity duration-200",
+              busy && "pointer-events-none opacity-55",
+            )}
+          >
+            <VerdictPanel result={shown} claim={activeClaim} asOfLabel={asOfLabel} edited={draft.trim() !== activeClaim} />
+            {seen.length > 0 && (
+              <EvidenceTimeline
+                studies={seen}
+                minYear={minYear}
+                maxYear={CURRENT_YEAR}
+                cutoffYear={cutoffYear}
+                disabled={false}
+                onCutoffChange={(year) => setAsOf(year === null ? null : `${year}-12-31`)}
+                onCutoffCommit={(year) => {
+                  // Arrow-key nudges commit on every press; wait for the user to settle.
+                  clearTimeout(cutoffTimer.current);
+                  cutoffTimer.current = setTimeout(
+                    () => void run(activeClaim, year === null ? null : `${year}-12-31`),
+                    CUTOFF_DEBOUNCE_MS,
+                  );
+                }}
+              />
+            )}
+            {shown.studies.length > 0 && <GraphPath key={shown.studies.map((s) => s.id).join()} studies={shown.studies} />}
+            <EvidenceList studies={shown.studies} />
+            {shown.notes.length > 0 && (
+              <section aria-labelledby="notes-heading" className="border-t border-dashed pt-6">
+                <Eyebrow as="h3" id="notes-heading">
+                  Retriever notes
+                </Eyebrow>
+                <ul className="mt-3 space-y-1.5 font-mono text-[12px] leading-relaxed text-muted-foreground">
+                  {shown.notes.map((note) => (
+                    <li key={note}>— {note}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+function EmptyState() {
+  const parts = [
+    ["01", "Verdict", "Higher, lower, no difference, uncertain, or an abstention when the evidence is missing."],
+    ["02", "Graph path", "The intervention, comparator and outcome the claim matched, and every finding on it."],
+    ["03", "Sources", "Each study with its date and a verbatim quote, so every verdict traces to a sentence."],
+  ] as const;
+  return (
+    <div className="frame grid gap-px bg-border/60 sm:grid-cols-3">
+      {parts.map(([n, title, body]) => (
+        <div key={n} className="bg-background px-5 py-6 sm:px-6">
+          <p className="font-mono text-[11px] text-muted-foreground tabular-nums">{n}</p>
+          <p className="mt-3 font-display text-[1.5rem] leading-none">{title}</p>
+          <p className="mt-2.5 text-[14px] leading-relaxed text-muted-foreground">{body}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// What /api/check does for every claim, in order. Shown as a description, not as fake progress: the API
+// answers in one response, so the page can't know which step is running.
+const PIPELINE = ["Match claim to graph", "Walk findings to studies", "Read with one model"] as const;
+
+function LoadingState() {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const started = performance.now();
+    const id = setInterval(() => setElapsed(Math.floor((performance.now() - started) / 1000)), 250);
+    return () => clearInterval(id);
+  }, []);
+  const retrying = elapsed >= RETRY_AFTER_S;
+
+  return (
+    <div className="space-y-12" role="status" aria-label="Checking the evidence">
+      <section className={cn("overflow-hidden rounded-xl", INK_PANEL)}>
+        <div className="grid md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+          <div className="p-6 sm:p-9">
+            <Eyebrow tone="ink" className="flex items-center gap-2">
+              <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
+              Checking · {elapsed}s
+            </Eyebrow>
+            <div className="mt-6 space-y-3">
+              <Skeleton className="h-4 w-11/12 bg-parchment/10" />
+              <Skeleton className="h-4 w-3/5 bg-parchment/10" />
+            </div>
+            <Skeleton className="mt-10 h-16 w-64 max-w-full bg-parchment/12" />
+            <Skeleton className="mt-4 h-4 w-80 max-w-full bg-parchment/10" />
+          </div>
+          <div className="border-t border-parchment/12 p-6 sm:p-9 md:border-t-0 md:border-l">
+            <Eyebrow tone="ink">The API is</Eyebrow>
+            <ol className="mt-5 space-y-3">
+              {PIPELINE.map((step, i) => (
+                <li key={step} className="flex items-center gap-3 font-mono text-[12px] tracking-[0.04em] text-parchment/80">
+                  <span className="text-parchment/45 tabular-nums">0{i + 1}</span>
+                  <span
+                    className="h-px w-6 bg-parchment/30 motion-safe:animate-pulse"
+                    style={{ animationDelay: `${i * 300}ms` }}
+                    aria-hidden
+                  />
+                  {step}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-6 font-mono text-[11px] leading-relaxed text-parchment/60">
+              {retrying
+                ? `No answer after ${RETRY_AFTER_S} s, so the request is being sent once more.`
+                : "Usually under a second for a benchmark question; a new claim can take up to about 20 s."}
+            </p>
+          </div>
+        </div>
+      </section>
+      <div className="space-y-4">
+        <Skeleton className="h-3 w-40" />
+        {[0, 1].map((i) => (
+          <div key={i} className="space-y-4 rounded-xl border bg-card px-5 py-6 sm:px-7">
+            <Skeleton className="h-3 w-56" />
+            <Skeleton className="h-4 w-4/5" />
+            <Skeleton className="h-14 w-full" />
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -222,47 +377,18 @@ const ERROR_TITLE: Record<ApiError["kind"], string> = {
 
 function ErrorPanel({ error, onRetry }: { error: ApiError; onRetry: () => void }) {
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-5 py-4">
-      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
+    <div role="alert" className="frame flex flex-wrap items-start gap-4 bg-caution-surface px-5 py-5 sm:px-7">
+      <AlertTriangle className="mt-1 size-4 shrink-0 text-caution" aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">{ERROR_TITLE[error.kind]}</p>
-        <p className="mt-0.5 text-sm text-muted-foreground">{error.message}</p>
+        <p className="font-display text-[1.5rem] leading-tight text-caution">{ERROR_TITLE[error.kind]}</p>
+        <p className="mt-1 text-[14px] leading-relaxed text-foreground/80">{error.message}</p>
       </div>
       {error.kind !== "invalid_request" && (
-        <Button variant="outline" size="sm" onClick={onRetry}>
+        <Button variant="outline" onClick={onRetry} className="rounded-full border-caution-border bg-transparent">
           <RotateCcw aria-hidden />
-          Retry
+          Try again
         </Button>
       )}
-    </div>
-  );
-}
-
-function ResultSkeleton() {
-  return (
-    <div className="space-y-6" aria-label="Checking the evidence">
-      <div className="rounded-xl border bg-card p-6 sm:p-7">
-        <div className="flex gap-4">
-          <Skeleton className="size-11 rounded-lg" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-3.5 w-16" />
-            <Skeleton className="h-7 w-48" />
-            <Skeleton className="h-4 w-72 max-w-full" />
-          </div>
-        </div>
-        <div className="mt-6 grid grid-cols-3 gap-4 border-t pt-5">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-8" />
-          ))}
-        </div>
-      </div>
-      {[0, 1].map((i) => (
-        <div key={i} className="space-y-3 rounded-xl border bg-card px-6 py-5">
-          <Skeleton className="h-3.5 w-40" />
-          <Skeleton className="h-4 w-4/5" />
-          <Skeleton className="h-14 w-full" />
-        </div>
-      ))}
     </div>
   );
 }

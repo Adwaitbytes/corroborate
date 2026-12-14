@@ -1,6 +1,8 @@
-import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
-import type { ReactNode } from "react";
+"use client";
 
+import { useEffect, useState } from "react";
+
+import { Eyebrow } from "@/components/ui/panel";
 import type { PathNode, Study } from "@/lib/api";
 import { ANSWER_META, yearOf } from "@/lib/effects";
 import { cn } from "@/lib/utils";
@@ -21,109 +23,128 @@ function mostCommon(studies: Study[], kind: ChainKind): string | null {
   return best;
 }
 
-/** One readable chain, Intervention → Comparator → Outcome ← Studies, instead of a force-directed hairball. */
+/**
+ * The comparison the claim matched, as a centre card, with every study that reports on it as a chip on a
+ * hairline into the card. Studies alternate sides by date; on narrow screens the chips wrap under the card.
+ */
 export function GraphPath({ studies }: { studies: Study[] }) {
   const linked = studies.filter((s) => s.path.length > 0);
   const intervention = mostCommon(linked, "intervention");
   const comparator = mostCommon(linked, "comparator");
   const outcome = mostCommon(linked, "outcome");
+  const withFinding = linked.filter((s) => s.effect !== null).length;
+  const left = linked.filter((_, i) => i % 2 === 0);
+  const right = linked.filter((_, i) => i % 2 === 1);
+  const [drawn, setDrawn] = useState(false);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setDrawn(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
-    <section aria-labelledby="graph-heading" className="rounded-xl border bg-card px-5 pt-4 pb-5 sm:px-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 id="graph-heading" className="text-sm font-medium">
-          Graph path
-        </h3>
-        <p className="text-[13px] text-muted-foreground">
-          {linked.length} of {studies.length} {studies.length === 1 ? "study" : "studies"} reached through the evidence graph
+    <section aria-labelledby="graph-heading">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div>
+          <Eyebrow>Graph path</Eyebrow>
+          <h3 id="graph-heading" className="mt-2.5 font-display text-[1.75rem] leading-[1.05] tracking-[-0.01em]">
+            How the claim reached the evidence
+          </h3>
+        </div>
+        <p className="font-mono text-[12px] text-muted-foreground tabular-nums">
+          {linked.length} of {studies.length} {studies.length === 1 ? "study" : "studies"} via the graph
         </p>
       </div>
 
       {linked.length === 0 ? (
-        <p className="mt-4 rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
+        <p className="frame mt-6 px-5 py-4 text-[15px] text-muted-foreground">
           None of these studies has a graph finding for this comparison. They were matched on their text only.
         </p>
       ) : (
-        <div className="mt-5 grid items-stretch gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1.1fr)] sm:gap-x-2">
-          <ChainNode kind="Intervention" label={intervention} />
-          <Edge label="compared with" horizontal={<ArrowRight />} vertical={<ArrowDown />} />
-          <ChainNode kind="Comparator" label={comparator} />
-          <Edge label="on outcome" horizontal={<ArrowRight />} vertical={<ArrowDown />} />
-          <ChainNode kind="Outcome" label={outcome} emphasis />
-          <div className="sm:col-start-5">
-            <Edge label="reported by" horizontal={<ArrowUp />} vertical={<ArrowUp />} stacked />
+        <div className="frame mt-6 overflow-hidden px-4 py-8 sm:px-6 sm:py-10">
+          <div className="halftone pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden />
+          <div className="relative grid items-center gap-y-6 md:grid-cols-[minmax(0,1fr)_minmax(0,15.5rem)_minmax(0,1fr)]">
+            <StudyColumn studies={left} side="left" drawn={drawn} />
+            <div className="row-start-1 rounded-xl bg-primary p-1.5 text-primary-foreground shadow-[0_24px_48px_-24px_color-mix(in_oklab,var(--primary)_70%,transparent)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-500 md:col-start-2">
+              <div className="rounded-lg bg-card px-3.5 py-3 text-foreground">
+                <p className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">Outcome</p>
+                <p className="mt-1 text-[14.5px] leading-snug font-medium text-pretty">{outcome ?? "Not in graph"}</p>
+              </div>
+              <dl className="space-y-3 px-3.5 pt-4 pb-3">
+                <div>
+                  <dt className="font-mono text-[10px] tracking-[0.14em] text-primary-foreground/70 uppercase">Intervention</dt>
+                  <dd className="mt-0.5 text-[13.5px] leading-snug text-pretty">{intervention ?? "Not in graph"}</dd>
+                </div>
+                <div className="border-l border-primary-foreground/30 pl-3">
+                  <dt className="font-mono text-[10px] tracking-[0.14em] text-primary-foreground/70 uppercase">Compared with</dt>
+                  <dd className="mt-0.5 text-[13.5px] leading-snug text-pretty">{comparator ?? "Not in graph"}</dd>
+                </div>
+                <div className="flex items-center justify-between border-t border-primary-foreground/20 pt-3 font-mono text-[11px] tabular-nums">
+                  <dt className="text-primary-foreground/70 uppercase">Findings</dt>
+                  <dd>
+                    {withFinding} of {linked.length}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <StudyColumn studies={right} side="right" drawn={drawn} />
           </div>
-          <ul className="space-y-1.5 sm:col-start-5" aria-label="Studies reporting on this outcome">
-            {linked.map((study) => {
-              const meta = study.effect ? ANSWER_META[study.effect] : null;
-              const Icon = meta?.icon;
-              return (
-                <li key={study.id}>
-                  <a
-                    href={`#study-${study.id}`}
-                    className="flex min-h-9 items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 text-[13px] transition-colors duration-150 hover:border-ring/60 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    <span className="font-medium tabular-nums">{yearOf(study.date) ?? "n.d."}</span>
-                    <span className="truncate text-muted-foreground sm:hidden" aria-hidden>
-                      Study {study.id}
-                    </span>
-                    <span className="sr-only">Study {study.id}</span>
-                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-foreground">
-                      {Icon && <Icon className="size-3.5" aria-hidden />}
-                      {meta ? meta.label : "No finding"}
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          <p className="relative mt-8 text-center font-mono text-[10.5px] tracking-[0.1em] text-muted-foreground uppercase">
+            Filled chip: the study reports a finding on this comparison · outlined: matched without one
+          </p>
         </div>
       )}
     </section>
   );
 }
 
-function ChainNode({ kind, label, emphasis = false }: { kind: string; label: string | null; emphasis?: boolean }) {
+function StudyColumn({ studies, side, drawn }: { studies: Study[]; side: "left" | "right"; drawn: boolean }) {
   return (
-    <div
+    <ul
       className={cn(
-        "flex min-w-0 flex-col justify-center rounded-lg border px-3 py-2.5",
-        emphasis ? "border-primary/40 bg-accent" : "bg-background",
+        "flex flex-wrap gap-2 md:flex-col md:flex-nowrap md:gap-2.5",
+        side === "left" ? "md:col-start-1 md:items-end" : "md:col-start-3 md:items-start",
       )}
+      aria-label={side === "left" ? "Studies, first half" : "Studies, second half"}
     >
-      <p className="text-xs text-muted-foreground">{kind}</p>
-      <p className={cn("mt-0.5 text-sm leading-snug font-medium text-pretty", !label && "text-muted-foreground")}>
-        {label ?? "Not in graph"}
-      </p>
-    </div>
-  );
-}
-
-function Edge({
-  label,
-  horizontal,
-  vertical,
-  stacked = false,
-}: {
-  label: string;
-  horizontal: ReactNode;
-  vertical: ReactNode;
-  stacked?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex items-center gap-1.5 pl-3 text-xs text-muted-foreground",
-        stacked ? "sm:justify-center sm:pl-0" : "sm:flex-col sm:justify-center sm:gap-0.5 sm:pl-0",
-      )}
-    >
-      <span className="[&_svg]:size-3.5 sm:hidden" aria-hidden>
-        {vertical}
-      </span>
-      <span className="hidden [&_svg]:size-3.5 sm:block" aria-hidden>
-        {horizontal}
-      </span>
-      <span className="whitespace-nowrap">{label}</span>
-    </div>
+      {studies.map((study, index) => {
+        const meta = study.effect ? ANSWER_META[study.effect] : null;
+        const Icon = meta?.icon;
+        return (
+          <li key={study.id} className={cn("flex items-center", side === "right" && "md:flex-row-reverse")}>
+            <a
+              href={`#study-${study.id}`}
+              aria-label={`Study ${study.id}, ${yearOf(study.date) ?? "undated"}, ${meta ? `reports ${meta.label.toLowerCase()}` : "no finding"}`}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 font-mono text-[11px] whitespace-nowrap transition-[transform,background-color,border-color] duration-150 ease-out-quart hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                meta
+                  ? "bg-ink text-parchment hover:bg-primary dark:bg-primary dark:text-primary-foreground"
+                  : "border border-foreground/20 bg-background text-foreground hover:border-primary hover:text-primary",
+              )}
+            >
+              <span
+                className={cn(
+                  "grid h-5 min-w-5 place-items-center rounded-full px-1.5 tabular-nums",
+                  meta ? "bg-parchment/15 dark:bg-primary-foreground/15" : "bg-secondary",
+                )}
+              >
+                {Icon ? <Icon className="size-3" strokeWidth={2.25} aria-hidden /> : (yearOf(study.date) ?? "n.d.")}
+              </span>
+              {meta ? `${yearOf(study.date) ?? "n.d."} · ${meta.label}` : `Study ${study.id}`}
+            </a>
+            <span
+              className={cn(
+                "hidden h-px w-10 shrink-0 bg-foreground/35 transition-transform duration-500 ease-out-quart md:block lg:w-14",
+                side === "left" ? "origin-left" : "origin-right",
+                drawn ? "scale-x-100" : "scale-x-0",
+              )}
+              style={{ transitionDelay: `${200 + index * 50}ms` }}
+              aria-hidden
+            />
+            <span className="hidden size-1.5 shrink-0 rounded-full bg-primary md:block" aria-hidden />
+          </li>
+        );
+      })}
+    </ul>
   );
 }

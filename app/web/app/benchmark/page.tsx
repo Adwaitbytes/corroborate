@@ -1,195 +1,306 @@
 import type { Metadata } from "next";
-import { Clock3, FileWarning } from "lucide-react";
+import Link from "next/link";
 
-import { PageIntro } from "@/components/page-intro";
-import rawResults from "@/public/results.json";
+import { CiChart, type CiRow } from "@/app/benchmark/ci-chart";
+import { HalftoneHero } from "@/components/ui/halftone-hero";
+import { Eyebrow, INK_ACCENT, InkPanel, SectionHeading } from "@/components/ui/panel";
 import {
-  type Arm,
-  type Hypothesis,
-  PREREGISTERED_ARMS,
-  PREREGISTERED_HYPOTHESES,
-  parseResults,
+  type ArmGroup,
+  type ArmRow,
+  SUMMARY,
+  armMeta,
+  armRows,
+  formatMs,
+  formatP,
+  formatUsd,
+  overallComparisons,
+  pct,
+  primaryComparison,
+  signed,
+  subsetComparisons,
 } from "@/lib/results";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Benchmark" };
 
-const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
+const GROUPS: { group: ArmGroup; label: string }[] = [
+  { group: "system", label: "System under test" },
+  { group: "baseline", label: "Retrieval baselines" },
+  { group: "bound", label: "Ceiling and control" },
+  { group: "ablation", label: "Ablations of the graph system" },
+];
 
 export default function BenchmarkPage() {
-  const loaded = parseResults(rawResults as unknown);
+  const primary = primaryComparison(SUMMARY);
+  const system = armMeta(primary.arm);
+  const baseline = armMeta(primary.baseline);
+  const subsets = subsetComparisons(SUMMARY, primary.arm);
+  const allRows = GROUPS.flatMap(({ group }) => armRows(SUMMARY, group));
+  const top = Math.max(...allRows.map((r) => r.accuracy + r.accuracySd));
+  const anyArm = Object.values(SUMMARY.arms)[0];
+
+  const ciRows: CiRow[] = overallComparisons(SUMMARY).map((c) => ({
+    key: `${c.arm}-${c.subset}`,
+    label: armMeta(c.arm).name,
+    sublabel: c.family === "primary" ? "preregistered H1" : c.arm,
+    delta: c.delta,
+    low: c.ci_low,
+    high: c.ci_high,
+    emphasis: c.family === "primary",
+  }));
+
   return (
-    <div className="mx-auto max-w-3xl px-5 pt-14 pb-24 sm:px-8 sm:pt-20">
-      <PageIntro title="Benchmark">
-        All 284 MedEvidence questions, answered from a pooled corpus of 329 studies. Every arm uses the same reader, prompt
-        and context budget. The analysis plan was frozen before any system ran.
-      </PageIntro>
+    <>
+      <HalftoneHero
+        image="colonnade"
+        eyebrow={`Benchmark · ${primary.n} questions · ${anyArm?.runs ?? 0} reader runs per arm`}
+        title="Measured, not claimed."
+        tail="Including where we lost."
+      >
+        All {primary.n} MedEvidence questions, answered from one pooled corpus. Every arm uses the same reader, prompt and
+        context budget, and the analysis plan was frozen before any system ran.
+      </HalftoneHero>
 
-      {loaded.kind === "invalid" ? (
-        <Notice icon={<FileWarning className="size-4" aria-hidden />} title="Results file can't be read">
-          <code className="text-[13px]">results.json</code> doesn&apos;t match the expected format ({loaded.issue}), so no
-          numbers are shown.
-        </Notice>
-      ) : loaded.results.status === "pending" ? (
-        <Pending />
-      ) : (
-        <Final
-          arms={loaded.results.arms}
-          hypotheses={loaded.results.hypotheses}
-          meta={`${loaded.results.questions} questions, ${loaded.results.runs} reader runs per arm, reader ${loaded.results.reader_model}. Generated ${loaded.results.generated_at}.`}
-        />
-      )}
-    </div>
-  );
-}
+      <div className="mx-auto max-w-[1240px] space-y-24 px-5 pt-16 pb-28 sm:px-8 sm:pt-20">
+        <InkPanel aria-labelledby="primary-heading" className="overflow-hidden">
+          <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            <div className="p-6 sm:p-10">
+              <Eyebrow tone="ink">Preregistered primary comparison · H1</Eyebrow>
+              <h2 id="primary-heading" className="mt-4 font-display text-[2.75rem] leading-[0.95] tracking-[-0.02em] sm:text-[3.75rem]">
+                Not supported<span className={INK_ACCENT}>.</span>
+              </h2>
+              <p className="mt-4 max-w-[48ch] text-[15px] leading-relaxed text-parchment/80">
+                {system.name} was not more accurate than {baseline.name.toLowerCase()} on all {primary.n} questions. The
+                difference is small and its interval includes zero.
+              </p>
+              <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-parchment/12">
+                {[
+                  [system.name, pct(primary.accuracy_arm)],
+                  [baseline.name, pct(primary.accuracy_baseline)],
+                ].map(([term, value]) => (
+                  <div key={term} className="bg-ink px-4 py-4 dark:bg-card">
+                    <dt className="font-mono text-[10.5px] tracking-[0.12em] text-parchment/60 uppercase">{term}</dt>
+                    <dd className="mt-2 font-display text-[2.25rem] leading-none tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 font-mono text-[11px] text-parchment/55">Accuracy on run 1, as the plan specifies</p>
+            </div>
+            <div className="flex flex-col justify-between gap-8 border-t border-parchment/12 p-6 sm:p-10 lg:border-t-0 lg:border-l">
+              <dl className="grid grid-cols-3 gap-4">
+                {[
+                  ["Δ accuracy", signed(primary.delta)],
+                  ["95% CI", `${signed(primary.ci_low)} to ${signed(primary.ci_high)}`],
+                  ["McNemar p", formatP(primary.p_value)],
+                ].map(([term, value]) => (
+                  <div key={term} className="min-w-0">
+                    <dt className="font-mono text-[10.5px] tracking-[0.12em] text-parchment/60 uppercase">{term}</dt>
+                    <dd className="mt-2 font-mono text-[15px] text-parchment tabular-nums sm:text-[17px]">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <PrimaryInterval delta={primary.delta} low={primary.ci_low} high={primary.ci_high} />
+              <p className="font-mono text-[11px] leading-relaxed text-parchment/55">
+                Exact McNemar, b / c = {primary.mcnemar_b} / {primary.mcnemar_c}. CI from a paired bootstrap over Cochrane
+                reviews, {SUMMARY.resamples.toLocaleString("en-GB")} resamples.
+              </p>
+            </div>
+          </div>
+        </InkPanel>
 
-function Pending() {
-  return (
-    <div className="mt-10 space-y-10">
-      <Notice icon={<Clock3 className="size-4" aria-hidden />} title="Results pending">
-        The scored run hasn&apos;t finished. This page shows numbers only from the committed results file, and it is empty
-        today. Below is what will be measured.
-      </Notice>
+        <section aria-labelledby="forest-heading">
+          <SectionHeading
+            id="forest-heading"
+            eyebrow="Every arm against the primary baseline"
+            title={`Difference in accuracy versus ${baseline.name.toLowerCase()}`}
+            aside="Run 1 · 95% CI · Holm across secondary arms"
+          />
+          <div className="mt-8 rounded-xl border bg-card px-5 py-4 sm:px-8 sm:py-6">
+            <CiChart
+              rows={ciRows}
+              caption={`Accuracy difference of each arm against ${baseline.name} with 95% confidence intervals`}
+              axisLabel="Δ accuracy"
+            />
+          </div>
+        </section>
 
-      <section aria-labelledby="arms-heading">
-        <h2 id="arms-heading" className="text-sm font-medium">
-          Preregistered arms
-        </h2>
-        <div className="mt-3 overflow-hidden rounded-xl border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-secondary/50 text-xs text-muted-foreground">
-              <tr>
-                <th scope="col" className="px-4 py-2.5 font-medium sm:px-5">
-                  Arm
-                </th>
-                <th scope="col" className="hidden px-4 py-2.5 font-medium sm:table-cell">
-                  Role
-                </th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium sm:px-5">
-                  Accuracy
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {PREREGISTERED_ARMS.map((arm) => (
-                <tr key={arm.name} className={arm.role === "Primary system" ? "bg-accent/40" : undefined}>
-                  <td className="px-4 py-3 sm:px-5">
-                    <p className="font-medium">{arm.name}</p>
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">{arm.detail}</p>
-                  </td>
-                  <td className="hidden px-4 py-3 text-[13px] text-muted-foreground sm:table-cell">{arm.role}</td>
-                  <td className="px-4 py-3 text-right text-[13px] text-muted-foreground sm:px-5">Pending</td>
+        <section aria-labelledby="arms-heading">
+          <SectionHeading
+            id="arms-heading"
+            eyebrow="All arms"
+            title="Accuracy, recall, cost and speed"
+            aside="Mean ± sd over reader runs"
+          />
+          <div className="mt-8 overflow-x-auto rounded-xl border bg-card">
+            <table className="w-full min-w-[760px] text-left text-[14px]">
+              <thead>
+                <tr className="border-b font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">
+                  <th scope="col" className="px-6 py-3.5 font-normal">Arm</th>
+                  <th scope="col" className="w-[30%] px-4 py-3.5 font-normal">Accuracy ± sd</th>
+                  <th scope="col" className="px-4 py-3.5 text-right font-normal">Macro-F1</th>
+                  <th scope="col" className="px-4 py-3.5 text-right font-normal">Study recall</th>
+                  <th scope="col" className="px-4 py-3.5 text-right font-normal">$ / q</th>
+                  <th scope="col" className="px-6 py-3.5 text-right font-normal">p50</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </thead>
+              {GROUPS.map(({ group, label }) => {
+                const rows = armRows(SUMMARY, group);
+                if (rows.length === 0) return null;
+                return (
+                  <tbody key={group} className="tabular-nums">
+                    <tr>
+                      <th
+                        scope="rowgroup"
+                        colSpan={6}
+                        className="border-b border-dashed bg-secondary/40 px-6 pt-5 pb-2 text-left font-mono text-[10.5px] font-normal tracking-[0.12em] text-muted-foreground uppercase"
+                      >
+                        {label}
+                      </th>
+                    </tr>
+                    {rows.map((row) => (
+                      <ArmTableRow key={row.id} row={row} top={top} />
+                    ))}
+                  </tbody>
+                );
+              })}
+            </table>
+          </div>
+        </section>
 
-      <section aria-labelledby="hyp-heading">
-        <h2 id="hyp-heading" className="text-sm font-medium">
-          Hypotheses
-        </h2>
-        <ul className="mt-3 space-y-2">
-          {PREREGISTERED_HYPOTHESES.map((h) => (
-            <li key={h.id} className="flex gap-4 rounded-xl border bg-card px-4 py-3 sm:px-5">
-              <span className="text-sm font-semibold tabular-nums">{h.id}</span>
-              <p className="flex-1 text-[15px] leading-snug">{h.statement}</p>
-              <span className="text-[13px] text-muted-foreground">Pending</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-[13px] text-muted-foreground">
-          H1 uses an exact McNemar test and a review-clustered bootstrap CI. If H1 is not supported, that is the reported
-          result.
-        </p>
-      </section>
-    </div>
-  );
-}
-
-function Final({ arms, hypotheses, meta }: { arms: Arm[]; hypotheses: Hypothesis[]; meta: string }) {
-  const sorted = [...arms].sort((a, b) => b.accuracy_mean - a.accuracy_mean);
-  const top = Math.max(...sorted.map((a) => a.accuracy_mean), 0.01);
-  return (
-    <div className="mt-10 space-y-10">
-      <p className="text-[13px] text-muted-foreground">{meta}</p>
-      <section aria-labelledby="acc-heading">
-        <h2 id="acc-heading" className="text-sm font-medium">
-          Accuracy by arm, mean of runs ± sd
-        </h2>
-        <div className="mt-3 overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full min-w-[560px] text-left text-sm">
-            <thead className="border-b bg-secondary/50 text-xs text-muted-foreground">
-              <tr>
-                <th scope="col" className="px-5 py-2.5 font-medium">Arm</th>
-                <th scope="col" className="w-[38%] px-4 py-2.5 font-medium">Accuracy</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Macro-F1</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Recall</th>
-                <th scope="col" className="px-5 py-2.5 text-right font-medium">Cost / q</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y tabular-nums">
-              {sorted.map((arm) => (
-                <tr key={arm.id} className={arm.role === "primary" ? "bg-accent/40" : undefined}>
-                  <td className="px-5 py-3">
-                    <p className="font-medium">{arm.name}</p>
-                    <p className="text-[13px] text-muted-foreground capitalize">{arm.role}</p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-1.5 flex-1 rounded-full bg-secondary" aria-hidden>
-                        <div
-                          className={arm.role === "primary" ? "h-full rounded-full bg-primary" : "h-full rounded-full bg-chart-3"}
-                          style={{ width: `${(arm.accuracy_mean / top) * 100}%` }}
-                        />
-                      </div>
-                      <span className="w-24 text-right">
-                        {pct(arm.accuracy_mean)} <span className="text-muted-foreground">± {pct(arm.accuracy_sd)}</span>
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-right">{arm.macro_f1 === null ? "n/a" : pct(arm.macro_f1)}</td>
-                  <td className="px-4 py-3 text-right">{arm.recall === null ? "n/a" : pct(arm.recall)}</td>
-                  <td className="px-5 py-3 text-right">
-                    {arm.cost_per_question_usd === null ? "n/a" : `$${arm.cost_per_question_usd.toFixed(4)}`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section aria-labelledby="hyp-final-heading">
-        <h2 id="hyp-final-heading" className="text-sm font-medium">
-          Hypotheses
-        </h2>
-        <ul className="mt-3 space-y-2">
-          {hypotheses.map((h) => (
-            <li key={h.id} className="rounded-xl border bg-card px-5 py-4">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-sm font-semibold">{h.id}</span>
-                <span className="text-sm font-medium">{h.result === "supported" ? "Supported" : "Not supported"}</span>
-                <span className="ml-auto text-[13px] text-muted-foreground tabular-nums">
-                  Δ {pct(h.difference)}, 95% CI {pct(h.ci_low)} to {pct(h.ci_high)}, p = {h.p_value.toPrecision(2)}
-                </span>
-              </div>
-              <p className="mt-1.5 text-[15px] leading-snug text-foreground/85">{h.statement}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
-  );
-}
-
-function Notice({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex gap-3 rounded-xl border border-caution-border bg-caution-surface px-5 py-4">
-      <span className="mt-0.5 text-caution">{icon}</span>
-      <div>
-        <p className="text-sm font-medium">{title}</p>
-        <p className="mt-0.5 text-sm leading-relaxed text-foreground/80">{children}</p>
+        <section aria-labelledby="hyp-heading">
+          <SectionHeading id="hyp-heading" eyebrow="Preregistered hypotheses" title="Three hypotheses, none supported" />
+          <ol className="mt-8 grid gap-4 lg:grid-cols-3">
+            <Hypothesis
+              id="H1"
+              statement={`${system.name} is more accurate than ${baseline.name.toLowerCase()} on all ${primary.n} questions.`}
+              figures={[[`All ${primary.n}`, signed(primary.delta), primary.ci_low, primary.ci_high]]}
+            />
+            <Hypothesis
+              id="H2"
+              statement="The margin is larger on questions with two or more relevant studies than on single-study questions."
+              figures={subsets.map((s) => [`${s.subset}, n = ${s.n}`, signed(s.delta), s.ci_low, s.ci_high] as const)}
+            />
+            <Hypothesis
+              id="H3"
+              statement="It recalls more of the relevant studies at the same context budget."
+              figures={[["Study recall", signed(primary.recall_delta), primary.recall_ci_low, primary.recall_ci_high]]}
+            />
+          </ol>
+          <p className="mt-6 max-w-[70ch] text-[14px] leading-relaxed text-muted-foreground">
+            The deficit sits mostly in single-study questions. How the system works, and where it abstains, is on the{" "}
+            <Link href="/method" className="text-primary underline-offset-4 hover:underline">
+              method page
+            </Link>
+            ; whether this deployment reproduces these runs is on the{" "}
+            <Link href="/parity" className="text-primary underline-offset-4 hover:underline">
+              parity page
+            </Link>
+            .
+          </p>
+        </section>
       </div>
-    </div>
+    </>
+  );
+}
+
+function PrimaryInterval({ delta, low, high }: { delta: number; low: number; high: number }) {
+  const lo = -0.1;
+  const hi = 0.1;
+  const x = (v: number) => ((v - lo) / (hi - lo)) * 100;
+  return (
+    <figure aria-label={`Difference ${signed(delta)}, 95% CI ${signed(low)} to ${signed(high)}`}>
+      <div className="relative h-16" aria-hidden>
+        {[-0.1, -0.05, 0, 0.05, 0.1].map((t) => (
+          <span
+            key={t}
+            className={cn("absolute inset-y-0 w-px", t === 0 ? "bg-parchment/60" : "border-l border-dashed border-parchment/15")}
+            style={{ left: `${x(t)}%` }}
+          >
+            <span className="absolute -bottom-5 -translate-x-1/2 font-mono text-[10px] text-parchment/55 tabular-nums">
+              {t === 0 ? "0" : signed(t, 2)}
+            </span>
+          </span>
+        ))}
+        <span
+          className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-[color-mix(in_oklab,var(--primary)_45%,var(--parchment))]"
+          style={{ left: `${x(low)}%`, width: `${x(high) - x(low)}%` }}
+        />
+        <span
+          className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-parchment bg-ink dark:bg-card"
+          style={{ left: `${x(delta)}%` }}
+        />
+      </div>
+      <figcaption className="mt-7 font-mono text-[10.5px] tracking-[0.12em] text-parchment/55 uppercase">
+        Δ accuracy with 95% CI · zero is no difference
+      </figcaption>
+    </figure>
+  );
+}
+
+function ArmTableRow({ row, top }: { row: ArmRow; top: number }) {
+  const primary = row.meta.group === "system";
+  return (
+    <tr className={cn("border-b last:border-b-0", primary && "bg-accent/50")}>
+      <th scope="row" className="px-6 py-4 text-left font-normal">
+        <p className={cn("text-[15px]", primary ? "font-semibold" : "font-medium")}>{row.meta.name}</p>
+        <p className="mt-0.5 max-w-[34ch] text-[12.5px] leading-snug text-muted-foreground">{row.meta.detail}</p>
+      </th>
+      <td className="px-4 py-4">
+        <div className="flex items-center gap-3">
+          <div className="relative h-2 flex-1" aria-hidden>
+            <span className="absolute inset-0 rounded-full bg-secondary" />
+            <span
+              className={cn("absolute inset-y-0 left-0 rounded-full", primary ? "bg-primary" : "bg-foreground/45")}
+              style={{ width: `${(row.accuracy / top) * 100}%` }}
+            />
+            <span
+              className="absolute -inset-y-1 border-x border-foreground/60"
+              style={{ left: `${((row.accuracy - row.accuracySd) / top) * 100}%`, width: `${((2 * row.accuracySd) / top) * 100}%` }}
+            />
+          </div>
+          <span className="w-28 text-right font-mono text-[12.5px]">
+            {pct(row.accuracy)} <span className="text-muted-foreground">± {pct(row.accuracySd)}</span>
+          </span>
+        </div>
+      </td>
+      <td className="px-4 py-4 text-right font-mono text-[12.5px]">{row.macroF1 === null ? "n/a" : pct(row.macroF1)}</td>
+      <td className="px-4 py-4 text-right font-mono text-[12.5px]">{row.studyRecall === null ? "n/a" : pct(row.studyRecall)}</td>
+      <td className="px-4 py-4 text-right font-mono text-[12.5px]">
+        {row.costPerQuestion === null ? "n/a" : formatUsd(row.costPerQuestion)}
+      </td>
+      <td className="px-6 py-4 text-right font-mono text-[12.5px]">{row.latencyP50 === null ? "n/a" : formatMs(row.latencyP50)}</td>
+    </tr>
+  );
+}
+
+function Hypothesis({
+  id,
+  statement,
+  figures,
+}: {
+  id: string;
+  statement: string;
+  figures: readonly (readonly [string, string, number, number])[];
+}) {
+  return (
+    <li className="flex flex-col rounded-xl border bg-card p-6">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="font-display text-[2.5rem] leading-none">{id}</span>
+        <span className="rounded-full border border-dashed border-foreground/30 px-2.5 py-1 font-mono text-[10.5px] tracking-[0.1em] text-muted-foreground uppercase">
+          Not supported
+        </span>
+      </div>
+      <p className="mt-4 flex-1 text-[15px] leading-relaxed text-foreground/85">{statement}</p>
+      <dl className="mt-5 space-y-2 border-t border-dashed pt-4 font-mono text-[12px] tabular-nums">
+        {figures.map(([term, delta, low, high]) => (
+          <div key={term} className="flex flex-wrap justify-between gap-x-3">
+            <dt className="text-muted-foreground capitalize">{term}</dt>
+            <dd>
+              {delta} <span className="text-muted-foreground">[{signed(low)}, {signed(high)}]</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </li>
   );
 }

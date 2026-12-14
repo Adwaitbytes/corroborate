@@ -1,0 +1,45 @@
+{
+  "source": "uv run app/loadtest/loadtest.py --base-url https://corroborate-backend.vercel.app (300 POST /api/check, concurrency 20, 120 s client timeout), from a client in India through Vercel's bom1 edge to the API in iad1",
+  "deployment": "corroborate-jkifxe2q5-adwaitbytes-projects.vercel.app (Vercel project corroborate-api): the production image with CORROBORATE_RATE_LIMIT=1000 set on that deployment for the test window only. corroborate-p6be5ahae, with the normal limit of 30 checks per minute, was promoted back after each run.",
+  "note": "first_run was the first load on a freshly deployed API. Two batches of 20 requests stalled: one ended in 20 connection errors (ReadError), the other hung until the 120 s client timeout. None of the 40 appears in Vercel's request log for the window, which holds the other 260, all 200, so they never reached the API; a health check sent during the second stall was answered. The rerun, ten minutes later with the same tool, answered all 300. Three more runs in between, with a tracing client using the same claims, limits and timeout, also answered all 300 each (p95 1.03 s, 9.5 s and 5.2 s; Vercel added instances during these runs, and a new instance takes about 5 s to start). Every request asks an exact benchmark question, so answers replay from the shipped cache at no Anthropic cost.",
+  "first_run": {
+    "target": "https://corroborate-backend.vercel.app/api/check",
+    "requests": 300,
+    "concurrency": 20,
+    "ok": 260,
+    "errors": 40,
+    "error_breakdown": {
+      "ConnectTimeout": 1,
+      "ReadError": 20,
+      "ReadTimeout": 19
+    },
+    "latency_ms_successful": {
+      "p50": 707.4,
+      "p95": 7992.9,
+      "p99": 9628.5,
+      "mean": 1839.7,
+      "max": 9733.3
+    },
+    "duration_s": 196.57,
+    "throughput_rps": 1.53,
+    "finished_at": "2026-12-14T19:16:04+00:00"
+  },
+  "rerun": {
+    "target": "https://corroborate-backend.vercel.app/api/check",
+    "requests": 300,
+    "concurrency": 20,
+    "ok": 300,
+    "errors": 0,
+    "error_breakdown": {},
+    "latency_ms_successful": {
+      "p50": 484.9,
+      "p95": 632.8,
+      "p99": 764.4,
+      "mean": 464.1,
+      "max": 792.9
+    },
+    "duration_s": 7.43,
+    "throughput_rps": 40.35,
+    "finished_at": "2026-12-14T19:25:52+00:00"
+  }
+}
