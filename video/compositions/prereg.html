@@ -1,0 +1,98 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/InstrumentSerif-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f2e8d5; }
+    .prereg-mono { font-family: "Geist Mono", monospace; font-weight: 500; font-size: 28px; letter-spacing: 0.06em; text-transform: uppercase; margin: 0; }
+
+    /* Beat 1: the real /benchmark page; the line "frozen before any system ran" */
+    #prereg-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #prereg-shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .prereg-ul { position: absolute; height: 2px; border-radius: 1px; background: #9db0ff; transform-origin: 0 50%; }
+    #prereg-ul1 { left: 759px; top: 427px; width: 187px; }
+    #prereg-ul2 { left: 340px; top: 455px; width: 169px; }
+
+    /* Beat 2: the benchmark in numbers, on parchment */
+    #prereg-facts { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #f2e8d5; }
+    #prereg-eyebrow { position: absolute; left: 192px; top: 128px; color: rgba(14, 20, 64, 0.6); }
+    .prereg-row { position: absolute; left: 192px; width: 940px; height: 220px; border-top: 2px solid rgba(14, 20, 64, 0.12); }
+    #prereg-r1 { top: 196px; }
+    #prereg-r2 { top: 422px; }
+    #prereg-r3 { top: 648px; }
+    .prereg-num { position: absolute; left: 0; top: 22px; width: 400px; margin: 0; text-align: right; font-family: "Geist", sans-serif; font-weight: 300;
+      font-size: 172px; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; color: #0e1440; }
+    .prereg-label { position: absolute; left: 446px; top: 104px; margin: 0; font-family: "Geist", sans-serif; font-weight: 450; font-size: 44px;
+      letter-spacing: -0.015em; line-height: 1.1; color: #0e1440; white-space: nowrap; }
+    .prereg-label .sub { color: rgba(14, 20, 64, 0.6); }
+    #prereg-plate { position: absolute; left: 1256px; top: 128px; width: 568px; height: 682px; overflow: hidden; border-radius: 14px;
+      box-shadow: 0 0 0 1px rgba(14, 20, 64, 0.08), 0 50px 110px -40px rgba(14, 20, 64, 0.45); }
+    #prereg-bust { position: absolute; left: 0; top: 0; width: 568px; height: 682px; object-fit: cover; }
+
+    /* Beat 3: ink floods in; the preregistered verdict, rebuilt from the page's ink panel */
+    #prereg-ink { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #0e1440; }
+    #prereg-dots { position: absolute; inset: 0;
+      background-image: radial-gradient(circle at 50% 50%, rgba(146, 164, 236, 0.55) 0 1.3px, transparent 1.9px);
+      background-size: 9px 9px;
+      -webkit-mask-image: linear-gradient(100deg, transparent 0%, transparent 58%, rgba(0, 0, 0, 0.35) 76%, rgba(0, 0, 0, 0.9) 100%);
+      mask-image: linear-gradient(100deg, transparent 0%, transparent 58%, rgba(0, 0, 0, 0.35) 76%, rgba(0, 0, 0, 0.9) 100%); }
+    #prereg-h1-eyebrow { position: absolute; left: 192px; top: 232px; color: rgba(242, 232, 213, 0.6); }
+    #prereg-verdict { position: absolute; left: 180px; top: 300px; margin: 0; font-family: "Instrument Serif", serif; font-weight: 400;
+      font-size: 220px; line-height: 1.02; letter-spacing: -0.025em; color: #f2e8d5; white-space: nowrap; }
+    #prereg-verdict .w { display: inline-block; }
+    #prereg-why { position: absolute; left: 192px; top: 588px; width: 1180px; margin: 0; font-family: "Geist", sans-serif; font-weight: 400;
+      font-size: 40px; line-height: 1.32; letter-spacing: -0.01em; color: rgba(242, 232, 213, 0.82); }
+  </style>
+  <div id="root" data-composition-id="prereg" data-width="1920" data-height="1080" data-duration="11.4">
+    <div id="prereg-cam" class="clip" data-start="0" data-duration="4.6" data-track-index="0">
+      <img id="prereg-shot" src="assets/screens/benchmark.png" alt="" />
+      <div id="prereg-ul1" class="prereg-ul"></div>
+      <div id="prereg-ul2" class="prereg-ul"></div>
+    </div>
+
+    <div id="prereg-facts" class="clip" data-start="4.6" data-duration="4.6" data-track-index="1">
+      <p id="prereg-eyebrow" class="prereg-mono">MedEvidence · ICLR 2026</p>
+      <div id="prereg-r1" class="prereg-row"><p id="prereg-n1" class="prereg-num">284</p><p class="prereg-label">questions</p></div>
+      <div id="prereg-r2" class="prereg-row"><p id="prereg-n2" class="prereg-num">100</p><p class="prereg-label">Cochrane reviews</p></div>
+      <div id="prereg-r3" class="prereg-row"><p id="prereg-n3" class="prereg-num">329</p><p class="prereg-label">studies <span class="sub">behind them</span></p></div>
+      <div id="prereg-plate"><img id="prereg-bust" src="assets/art/hippocrates-halftone.webp" alt="" /></div>
+    </div>
+
+    <div id="prereg-ink" class="clip" data-start="8.9" data-duration="2.5" data-track-index="2">
+      <div id="prereg-dots"></div>
+      <p id="prereg-h1-eyebrow" class="prereg-mono">Preregistered primary comparison · H1</p>
+      <h1 id="prereg-verdict"><span class="w">Not</span> <span class="w">supported</span></h1>
+      <p id="prereg-why">HydraDB + SelfGraph was not more accurate than hybrid + reranker on all 284 questions.</p>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const blurIn = { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power2.out" };
+
+    // Beat 1 (0-4.6): /benchmark hero. Frame 0 is the whole band; a slow drift while "Before any system ran" is said.
+    tl.fromTo("#prereg-cam", { scale: 1.04, x: -38, y: -10 }, { scale: 1.07, x: -66, y: -16, duration: 2.45, ease: "none" }, 0);
+    // "preregistered" (2.61): push to the hero copy, the paragraph's last line ends "frozen before any system ran".
+    tl.fromTo("#prereg-cam", { scale: 1.07, x: -66, y: -16 }, { scale: 2, x: -380, y: -330, immediateRender: false, duration: 1.0, ease: "power2.inOut" }, 2.45);
+    tl.fromTo("#prereg-ul1", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power2.out" }, 3.4);
+    tl.fromTo("#prereg-ul2", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power2.out" }, 3.7);
+
+    // Beat 2, hard cut at 4.6: "284" 4.79, "questions" 5.82, "100" 6.79, "Cochrane reviews" 7.42-7.8
+    tl.fromTo("#prereg-eyebrow", { opacity: 0, filter: "blur(8px)" }, blurIn, 4.6);
+    tl.fromTo("#prereg-bust", { scale: 1.0 }, { scale: 1.03, duration: 4.6, ease: "none" }, 4.6);
+    const count = (row, num, value, at, dur) => {
+      tl.fromTo(row, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, at);
+      tl.fromTo(num, { innerText: 0 }, { innerText: value, snap: { innerText: 1 }, duration: dur, ease: "power3.out" }, at);
+    };
+    count("#prereg-r1", "#prereg-n1", 284, 4.68, 1.0);
+    count("#prereg-r2", "#prereg-n2", 100, 6.68, 0.8);
+    count("#prereg-r3", "#prereg-n3", 329, 7.86, 0.8);
+
+    // Beat 3 (8.9): ink floods up on "The graph"; "Not supported" lands on "did not win" (9.84-10.45)
+    tl.fromTo("#prereg-ink", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut" }, 8.9);
+    tl.fromTo("#prereg-dots", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 9.2);
+    tl.fromTo("#prereg-h1-eyebrow", { opacity: 0, filter: "blur(8px)" }, blurIn, 9.4);
+    tl.fromTo("#prereg-verdict .w", { opacity: 0, filter: "blur(8px)" }, { ...blurIn, stagger: 0.14 }, 9.84);
+    tl.fromTo("#prereg-why", { opacity: 0, filter: "blur(8px)" }, { ...blurIn, duration: 0.3 }, 10.5);
+    window.__timelines["prereg"] = tl;
+  </script>
+</template>

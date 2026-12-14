@@ -1,0 +1,208 @@
+{
+	"systeminfo": "WHISPER : COREML = 0 | OPENVINO = 0 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | ACCELERATE = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "large",
+		"multilingual": true,
+		"vocab": 51866,
+		"audio": {
+			"ctx": 1500,
+			"state": 1280,
+			"head": 20,
+			"layer": 32
+		},
+		"text": {
+			"ctx": 448,
+			"state": 1280,
+			"head": 20,
+			"layer": 4
+		},
+		"mels": 128,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/Users/adwaitkeshari/.cache/whisper/ggml-large-v3-turbo.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:00,220"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 220
+			},
+			"text": ""
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,220",
+				"to": "00:00:00,800"
+			},
+			"offsets": {
+				"from": 220,
+				"to": 800
+			},
+			"text": " Corroborate"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,800",
+				"to": "00:00:01,340"
+			},
+			"offsets": {
+				"from": 800,
+				"to": 1340
+			},
+			"text": " does."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,340",
+				"to": "00:00:01,480"
+			},
+			"offsets": {
+				"from": 1340,
+				"to": 1480
+			},
+			"text": " Ask"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,480",
+				"to": "00:00:01,880"
+			},
+			"offsets": {
+				"from": 1480,
+				"to": 1880
+			},
+			"text": " it"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,880",
+				"to": "00:00:01,930"
+			},
+			"offsets": {
+				"from": 1880,
+				"to": 1930
+			},
+			"text": " a"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,930",
+				"to": "00:00:02,240"
+			},
+			"offsets": {
+				"from": 1930,
+				"to": 2240
+			},
+			"text": " real"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,240",
+				"to": "00:00:03,260"
+			},
+			"offsets": {
+				"from": 2240,
+				"to": 3260
+			},
+			"text": " question."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,260",
+				"to": "00:00:03,660"
+			},
+			"offsets": {
+				"from": 3260,
+				"to": 3660
+			},
+			"text": " Does"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,660",
+				"to": "00:00:05,170"
+			},
+			"offsets": {
+				"from": 3660,
+				"to": 5170
+			},
+			"text": " chromoscopy"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,170",
+				"to": "00:00:05,190"
+			},
+			"offsets": {
+				"from": 5170,
+				"to": 5190
+			},
+			"text": " find"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,190",
+				"to": "00:00:05,580"
+			},
+			"offsets": {
+				"from": 5190,
+				"to": 5580
+			},
+			"text": " more"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,580",
+				"to": "00:00:06,220"
+			},
+			"offsets": {
+				"from": 5580,
+				"to": 6220
+			},
+			"text": " polyps"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:06,220",
+				"to": "00:00:06,410"
+			},
+			"offsets": {
+				"from": 6220,
+				"to": 6410
+			},
+			"text": " than"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:06,410",
+				"to": "00:00:07,190"
+			},
+			"offsets": {
+				"from": 6410,
+				"to": 7190
+			},
+			"text": " conventional"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:07,190",
+				"to": "00:00:07,680"
+			},
+			"offsets": {
+				"from": 7190,
+				"to": 7680
+			},
+			"text": " endoscopy?"
+		}
+	]
+}

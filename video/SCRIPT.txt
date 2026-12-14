@@ -1,0 +1,10 @@
+l01: A pitch deck says a treatment works. An AI agrees. But who checked the trials?
+l02: Corroborate does. Ask it a real question. Does chromoscopy find more polyps than conventional endoscopy?
+l03: The verdict: higher. And the path to it, from the claim, through a graph in HydraDB, to each study behind it.
+l04: Every quote is word for word, with the date it was published.
+l05: Move the date back to two thousand five, and the later studies drop out.
+l06: And when the evidence isn't there, it says so, instead of guessing.
+l07: Before any system ran, we preregistered a benchmark. Two hundred eighty-four questions, from a hundred Cochrane reviews. The graph did not win.
+l08: A tuned hybrid search scored point six one. Ours, point five seven. The gap isn't significant, and retrieval was never the bottleneck.
+l09: What it does well is real. Every quote verbatim. A fifth of a cent per check. Production matches the benchmark, two eighty-four of two eighty-four. And two SelfGraph fixes, approved by a HydraDB maintainer.
+l10: A claim is only as strong as the trials behind it. Corroborate shows you the trials.

@@ -29,3 +29,5 @@ video/voice/request.json
 video/voice/synth-run.txt
 video/voice/lyria-log.txt
 video/assets/screens/.boxes-storage.json
+video/assets/screens/*.png
+video/voice/words/*.16k.wav

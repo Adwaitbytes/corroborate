@@ -1,0 +1,274 @@
+{
+	"systeminfo": "WHISPER : COREML = 0 | OPENVINO = 0 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | ACCELERATE = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "large",
+		"multilingual": true,
+		"vocab": 51866,
+		"audio": {
+			"ctx": 1500,
+			"state": 1280,
+			"head": 20,
+			"layer": 32
+		},
+		"text": {
+			"ctx": 448,
+			"state": 1280,
+			"head": 20,
+			"layer": 4
+		},
+		"mels": 128,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/Users/adwaitkeshari/.cache/whisper/ggml-large-v3-turbo.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:00,200"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 200
+			},
+			"text": ""
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,200",
+				"to": "00:00:00,240"
+			},
+			"offsets": {
+				"from": 200,
+				"to": 240
+			},
+			"text": " The"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,240",
+				"to": "00:00:01,290"
+			},
+			"offsets": {
+				"from": 240,
+				"to": 1290
+			},
+			"text": " verdict,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,290",
+				"to": "00:00:01,610"
+			},
+			"offsets": {
+				"from": 1290,
+				"to": 1610
+			},
+			"text": " higher,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,610",
+				"to": "00:00:02,260"
+			},
+			"offsets": {
+				"from": 1610,
+				"to": 2260
+			},
+			"text": " and"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,260",
+				"to": "00:00:02,260"
+			},
+			"offsets": {
+				"from": 2260,
+				"to": 2260
+			},
+			"text": " the"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,260",
+				"to": "00:00:02,790"
+			},
+			"offsets": {
+				"from": 2260,
+				"to": 2790
+			},
+			"text": " path"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,790",
+				"to": "00:00:02,900"
+			},
+			"offsets": {
+				"from": 2790,
+				"to": 2900
+			},
+			"text": " to"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,900",
+				"to": "00:00:03,420"
+			},
+			"offsets": {
+				"from": 2900,
+				"to": 3420
+			},
+			"text": " it,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,420",
+				"to": "00:00:03,670"
+			},
+			"offsets": {
+				"from": 3420,
+				"to": 3670
+			},
+			"text": " from"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,670",
+				"to": "00:00:03,860"
+			},
+			"offsets": {
+				"from": 3670,
+				"to": 3860
+			},
+			"text": " the"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,860",
+				"to": "00:00:04,500"
+			},
+			"offsets": {
+				"from": 3860,
+				"to": 4500
+			},
+			"text": " claim"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,500",
+				"to": "00:00:04,820"
+			},
+			"offsets": {
+				"from": 4500,
+				"to": 4820
+			},
+			"text": " through"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,820",
+				"to": "00:00:04,900"
+			},
+			"offsets": {
+				"from": 4820,
+				"to": 4900
+			},
+			"text": " a"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,900",
+				"to": "00:00:05,300"
+			},
+			"offsets": {
+				"from": 4900,
+				"to": 5300
+			},
+			"text": " graph"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,300",
+				"to": "00:00:05,490"
+			},
+			"offsets": {
+				"from": 5300,
+				"to": 5490
+			},
+			"text": " in"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,490",
+				"to": "00:00:06,060"
+			},
+			"offsets": {
+				"from": 5490,
+				"to": 6060
+			},
+			"text": " HydraDB"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:06,060",
+				"to": "00:00:06,680"
+			},
+			"offsets": {
+				"from": 6060,
+				"to": 6680
+			},
+			"text": " to"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:06,680",
+				"to": "00:00:07,060"
+			},
+			"offsets": {
+				"from": 6680,
+				"to": 7060
+			},
+			"text": " each"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:07,060",
+				"to": "00:00:07,440"
+			},
+			"offsets": {
+				"from": 7060,
+				"to": 7440
+			},
+			"text": " study"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:07,440",
+				"to": "00:00:07,890"
+			},
+			"offsets": {
+				"from": 7440,
+				"to": 7890
+			},
+			"text": " behind"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:07,890",
+				"to": "00:00:08,300"
+			},
+			"offsets": {
+				"from": 7890,
+				"to": 8300
+			},
+			"text": " it."
+		}
+	]
+}

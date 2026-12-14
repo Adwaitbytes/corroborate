@@ -1,0 +1,219 @@
+{
+	"systeminfo": "WHISPER : COREML = 0 | OPENVINO = 0 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | ACCELERATE = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "large",
+		"multilingual": true,
+		"vocab": 51866,
+		"audio": {
+			"ctx": 1500,
+			"state": 1280,
+			"head": 20,
+			"layer": 32
+		},
+		"text": {
+			"ctx": 448,
+			"state": 1280,
+			"head": 20,
+			"layer": 4
+		},
+		"mels": 128,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/Users/adwaitkeshari/.cache/whisper/ggml-large-v3-turbo.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:00,000"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 0
+			},
+			"text": ""
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:00,140"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 140
+			},
+			"text": " A"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,140",
+				"to": "00:00:00,570"
+			},
+			"offsets": {
+				"from": 140,
+				"to": 570
+			},
+			"text": " claim"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,570",
+				"to": "00:00:00,760"
+			},
+			"offsets": {
+				"from": 570,
+				"to": 760
+			},
+			"text": " is"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,760",
+				"to": "00:00:01,140"
+			},
+			"offsets": {
+				"from": 760,
+				"to": 1140
+			},
+			"text": " only"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,140",
+				"to": "00:00:01,330"
+			},
+			"offsets": {
+				"from": 1140,
+				"to": 1330
+			},
+			"text": " as"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,330",
+				"to": "00:00:01,990"
+			},
+			"offsets": {
+				"from": 1330,
+				"to": 1990
+			},
+			"text": " strong"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,990",
+				"to": "00:00:02,140"
+			},
+			"offsets": {
+				"from": 1990,
+				"to": 2140
+			},
+			"text": " as"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,140",
+				"to": "00:00:02,410"
+			},
+			"offsets": {
+				"from": 2140,
+				"to": 2410
+			},
+			"text": " the"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,410",
+				"to": "00:00:02,980"
+			},
+			"offsets": {
+				"from": 2410,
+				"to": 2980
+			},
+			"text": " trials"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,980",
+				"to": "00:00:03,760"
+			},
+			"offsets": {
+				"from": 2980,
+				"to": 3760
+			},
+			"text": " behind"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,760",
+				"to": "00:00:03,760"
+			},
+			"offsets": {
+				"from": 3760,
+				"to": 3760
+			},
+			"text": " it."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,760",
+				"to": "00:00:04,460"
+			},
+			"offsets": {
+				"from": 3760,
+				"to": 4460
+			},
+			"text": " Corroborate"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,460",
+				"to": "00:00:04,780"
+			},
+			"offsets": {
+				"from": 4460,
+				"to": 4780
+			},
+			"text": " shows"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,780",
+				"to": "00:00:04,970"
+			},
+			"offsets": {
+				"from": 4780,
+				"to": 4970
+			},
+			"text": " you"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,970",
+				"to": "00:00:05,150"
+			},
+			"offsets": {
+				"from": 4970,
+				"to": 5150
+			},
+			"text": " the"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,150",
+				"to": "00:00:05,600"
+			},
+			"offsets": {
+				"from": 5150,
+				"to": 5600
+			},
+			"text": " trials."
+		}
+	]
+}

@@ -1,0 +1,395 @@
+{
+	"systeminfo": "WHISPER : COREML = 0 | OPENVINO = 0 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | ACCELERATE = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "large",
+		"multilingual": true,
+		"vocab": 51866,
+		"audio": {
+			"ctx": 1500,
+			"state": 1280,
+			"head": 20,
+			"layer": 32
+		},
+		"text": {
+			"ctx": 448,
+			"state": 1280,
+			"head": 20,
+			"layer": 4
+		},
+		"mels": 128,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/Users/adwaitkeshari/.cache/whisper/ggml-large-v3-turbo.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:00,000"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 0
+			},
+			"text": ""
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:00,370"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 370
+			},
+			"text": " What"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,370",
+				"to": "00:00:00,420"
+			},
+			"offsets": {
+				"from": 370,
+				"to": 420
+			},
+			"text": " it"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,420",
+				"to": "00:00:00,700"
+			},
+			"offsets": {
+				"from": 420,
+				"to": 700
+			},
+			"text": " does"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,700",
+				"to": "00:00:00,980"
+			},
+			"offsets": {
+				"from": 700,
+				"to": 980
+			},
+			"text": " well"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,980",
+				"to": "00:00:01,120"
+			},
+			"offsets": {
+				"from": 980,
+				"to": 1120
+			},
+			"text": " is"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,120",
+				"to": "00:00:01,560"
+			},
+			"offsets": {
+				"from": 1120,
+				"to": 1560
+			},
+			"text": " real,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,560",
+				"to": "00:00:02,020"
+			},
+			"offsets": {
+				"from": 1560,
+				"to": 2020
+			},
+			"text": " every"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,020",
+				"to": "00:00:02,440"
+			},
+			"offsets": {
+				"from": 2020,
+				"to": 2440
+			},
+			"text": " quote"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,440",
+				"to": "00:00:03,280"
+			},
+			"offsets": {
+				"from": 2440,
+				"to": 3280
+			},
+			"text": " verbatim,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,280",
+				"to": "00:00:03,800"
+			},
+			"offsets": {
+				"from": 3280,
+				"to": 3800
+			},
+			"text": " a"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,800",
+				"to": "00:00:03,850"
+			},
+			"offsets": {
+				"from": 3800,
+				"to": 3850
+			},
+			"text": " fifth"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,850",
+				"to": "00:00:04,120"
+			},
+			"offsets": {
+				"from": 3850,
+				"to": 4120
+			},
+			"text": " of"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,120",
+				"to": "00:00:04,130"
+			},
+			"offsets": {
+				"from": 4120,
+				"to": 4130
+			},
+			"text": " a"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,130",
+				"to": "00:00:04,510"
+			},
+			"offsets": {
+				"from": 4130,
+				"to": 4510
+			},
+			"text": " cent"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,510",
+				"to": "00:00:04,760"
+			},
+			"offsets": {
+				"from": 4510,
+				"to": 4760
+			},
+			"text": " per"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,760",
+				"to": "00:00:05,560"
+			},
+			"offsets": {
+				"from": 4760,
+				"to": 5560
+			},
+			"text": " check."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,560",
+				"to": "00:00:06,400"
+			},
+			"offsets": {
+				"from": 5560,
+				"to": 6400
+			},
+			"text": " Production"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:06,400",
+				"to": "00:00:06,980"
+			},
+			"offsets": {
+				"from": 6400,
+				"to": 6980
+			},
+			"text": " matches"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:06,980",
+				"to": "00:00:07,570"
+			},
+			"offsets": {
+				"from": 6980,
+				"to": 7570
+			},
+			"text": " the"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:07,570",
+				"to": "00:00:08,140"
+			},
+			"offsets": {
+				"from": 7570,
+				"to": 8140
+			},
+			"text": " benchmark,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:08,140",
+				"to": "00:00:09,050"
+			},
+			"offsets": {
+				"from": 8140,
+				"to": 9050
+			},
+			"text": " 284"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:09,050",
+				"to": "00:00:09,360"
+			},
+			"offsets": {
+				"from": 9050,
+				"to": 9360
+			},
+			"text": " of"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:09,360",
+				"to": "00:00:10,070"
+			},
+			"offsets": {
+				"from": 9360,
+				"to": 10070
+			},
+			"text": " 284,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:10,070",
+				"to": "00:00:10,320"
+			},
+			"offsets": {
+				"from": 10070,
+				"to": 10320
+			},
+			"text": " and"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:10,320",
+				"to": "00:00:10,630"
+			},
+			"offsets": {
+				"from": 10320,
+				"to": 10630
+			},
+			"text": " two"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:10,630",
+				"to": "00:00:11,880"
+			},
+			"offsets": {
+				"from": 10630,
+				"to": 11880
+			},
+			"text": " self-graph"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:11,880",
+				"to": "00:00:12,360"
+			},
+			"offsets": {
+				"from": 11880,
+				"to": 12360
+			},
+			"text": " fixes,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:12,360",
+				"to": "00:00:13,280"
+			},
+			"offsets": {
+				"from": 12360,
+				"to": 13280
+			},
+			"text": " approved"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:13,280",
+				"to": "00:00:13,570"
+			},
+			"offsets": {
+				"from": 13280,
+				"to": 13570
+			},
+			"text": " by"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:13,570",
+				"to": "00:00:13,890"
+			},
+			"offsets": {
+				"from": 13570,
+				"to": 13890
+			},
+			"text": " a"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:13,890",
+				"to": "00:00:14,440"
+			},
+			"offsets": {
+				"from": 13890,
+				"to": 14440
+			},
+			"text": " HydraDB"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:14,440",
+				"to": "00:00:15,140"
+			},
+			"offsets": {
+				"from": 14440,
+				"to": 15140
+			},
+			"text": " maintainer."
+		}
+	]
+}

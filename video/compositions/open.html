@@ -1,0 +1,116 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/InstrumentSerif-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #e9dec7; }
+
+    /* Beat 1: someone's pitch deck, one slide, one unsourced claim */
+    #open-deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #open-slide { position: absolute; left: 150px; top: 70px; width: 1620px; height: 800px; border-radius: 18px; background: #fbf7ee;
+      box-shadow: 0 0 0 1px rgba(14, 20, 64, 0.08), 0 50px 110px -40px rgba(14, 20, 64, 0.45), 0 16px 32px -18px rgba(14, 20, 64, 0.25); }
+    .open-mono { font-family: "Geist Mono", monospace; font-weight: 500; font-size: 28px; letter-spacing: 0.06em; color: rgba(14, 20, 64, 0.5); margin: 0; }
+    #open-eyebrow { position: absolute; left: 120px; top: 100px; }
+    #open-page { position: absolute; right: 120px; top: 100px; }
+    #open-claim { position: absolute; left: 112px; top: 236px; width: 1400px; margin: 0; font-family: "Geist", sans-serif; font-weight: 650;
+      font-size: 136px; line-height: 1.0; letter-spacing: -0.045em; color: #0e1440; }
+    #open-claim sup { font-size: 0.42em; font-weight: 600; letter-spacing: 0; vertical-align: 1.15em; color: #1e3bd6; margin-left: 0.04em; }
+    #open-rule { position: absolute; left: 120px; top: 610px; width: 1380px; height: 2px; background: rgba(14, 20, 64, 0.12); }
+    #open-foot { position: absolute; left: 120px; top: 646px; margin: 0; font-family: "Geist", sans-serif; font-weight: 450; font-size: 44px; letter-spacing: -0.01em; color: #0e1440; }
+    #open-foot sup { font-size: 0.66em; color: #1e3bd6; vertical-align: 0.6em; margin-right: 0.18em; font-weight: 600; }
+    #open-mark { position: absolute; left: 112px; top: 694px; width: 352px; height: 10px; border-radius: 5px; background: rgba(30, 59, 214, 0.28); transform-origin: 0 50%; }
+
+    /* Beat 2: an AI answer agrees, with nothing behind it */
+    #open-chat { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #f2e8d5; }
+    #open-ask { position: absolute; right: 240px; top: 200px; margin: 0; padding: 22px 34px 24px; border-radius: 30px 30px 8px 30px; background: #e3d6bb;
+      font-family: "Geist", sans-serif; font-weight: 450; font-size: 38px; letter-spacing: -0.015em; color: #0e1440; }
+    #open-ai-label { position: absolute; left: 240px; top: 384px; display: flex; align-items: center; gap: 16px; }
+    #open-ai-dot { width: 22px; height: 22px; border-radius: 50%; background: #0e1440; }
+    #open-answer { position: absolute; left: 240px; top: 452px; width: 1440px; margin: 0; font-family: "Geist", sans-serif; font-weight: 450;
+      font-size: 80px; line-height: 1.16; letter-spacing: -0.03em; color: #0e1440; }
+    #open-answer .a { display: inline-block; }
+
+    /* Beat 3: ink floods in; the question, then the camera into "trials" */
+    #open-ink { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #0e1440; }
+    #open-dots { position: absolute; inset: 0;
+      background-image: radial-gradient(circle at 50% 50%, rgba(146, 164, 236, 0.55) 0 1.3px, transparent 1.9px);
+      background-size: 9px 9px;
+      -webkit-mask-image: linear-gradient(100deg, transparent 0%, transparent 52%, rgba(0, 0, 0, 0.35) 72%, rgba(0, 0, 0, 0.9) 100%);
+      mask-image: linear-gradient(100deg, transparent 0%, transparent 52%, rgba(0, 0, 0, 0.35) 72%, rgba(0, 0, 0, 0.9) 100%); }
+    #open-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #open-q { position: absolute; left: 192px; top: 330px; margin: 0; font-family: "Instrument Serif", serif; font-weight: 400;
+      font-size: 120px; line-height: 1.02; letter-spacing: -0.025em; color: #f2e8d5; }
+    #open-q .line { display: block; position: relative; white-space: nowrap; }
+    #open-q .w { display: inline-block; }
+    #open-q .dim { color: rgba(242, 232, 213, 0.6); }
+  </style>
+  <div id="root" data-composition-id="open" data-width="1920" data-height="1080" data-duration="6.9">
+    <div id="open-deck" class="clip" data-start="0" data-duration="2.8" data-track-index="0">
+      <div id="open-slide">
+        <p id="open-eyebrow" class="open-mono">CLINICAL EVIDENCE</p>
+        <p id="open-page" class="open-mono">07 / 18</p>
+        <h1 id="open-claim">Chromoscopy finds more polyps.<sup>1</sup></h1>
+        <div id="open-rule"></div>
+        <div id="open-mark"></div>
+        <p id="open-foot"><sup>1</sup>Studies show.</p>
+      </div>
+    </div>
+
+    <div id="open-chat" class="clip" data-start="2.8" data-duration="1.8" data-track-index="1">
+      <p id="open-ask">Does chromoscopy find more polyps?</p>
+      <div id="open-ai-label"><div id="open-ai-dot"></div><p class="open-mono">ANSWER</p></div>
+      <p id="open-answer"><span class="a">Yes.</span> <span class="a">Chromoscopy</span> <span class="a">finds</span> <span class="a">more</span> <span class="a">polyps</span> <span class="a">than</span> <span class="a">conventional</span> <span class="a">endoscopy.</span></p>
+    </div>
+
+    <div id="open-ink" class="clip" data-start="4.0" data-duration="2.9" data-track-index="2">
+      <div id="open-dots"></div>
+      <div id="open-cam">
+        <p id="open-q">
+          <span class="line" id="open-l1"><span class="w dim">Who</span> <span class="w dim">checked</span></span>
+          <span class="line" id="open-l2"><span class="w dim">the</span> <span class="w" id="open-trials">trials</span><span class="w dim" id="open-qmark">?</span></span>
+        </p>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const blurIn = { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power2.out" };
+
+    // Beat 1 (frame 0 is the whole slide). On "treatment works" (1.29-1.92) the footnote shows all it has.
+    tl.fromTo("#open-deck", { scale: 1, x: 0, y: 0 }, { scale: 1.035, x: -34, y: -14, duration: 2.8, ease: "none" }, 0);
+    tl.fromTo("#open-foot", { opacity: 0, filter: "blur(8px)" }, blurIn, 1.42);
+    tl.fromTo("#open-mark", { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power2.out" }, 1.8);
+
+    // Beat 2, hard cut on "an" (2.85): the answer streams in, word by word, as "agrees" is said
+    tl.fromTo("#open-ask", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, 2.8);
+    tl.fromTo("#open-ai-label", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power2.out" }, 2.95);
+    tl.fromTo("#open-answer .a", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.085, ease: "power2.out" }, 3.02);
+
+    // Beat 3, "but" (4.17): ink rises over the answer
+    tl.fromTo("#open-ink", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut" }, 4.0);
+    tl.fromTo("#open-dots", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 4.2);
+    // "who" 4.70, "checked" 4.73, "the" 5.42, "trials" 5.64
+    tl.fromTo("#open-l1 .w", { opacity: 0, filter: "blur(8px)" }, { ...blurIn, stagger: 0.1 }, 4.6);
+    tl.fromTo("#open-l2 .w", { opacity: 0, filter: "blur(8px)" }, { ...blurIn, stagger: 0.18 }, 5.32);
+
+    // 6.25-6.85: push into "trials" until it sits centred at 144 px, the size and place it has in the
+    // next scene's first frame (the /check headline at 2x). Measured from layout when the tween first
+    // renders, after fonts have loaded; offsets ignore the camera's own transform.
+    const S = 1.2;
+    const trialsCentre = () => {
+      const el = document.getElementById("open-trials");
+      let x = el.offsetWidth / 2;
+      let y = el.offsetHeight / 2;
+      for (let n = el; n && n.id !== "open-cam"; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+      return { x, y };
+    };
+    tl.fromTo("#open-cam", { scale: 1, x: 0, y: 0 }, {
+      scale: S,
+      x: () => 960 - trialsCentre().x * S,
+      y: () => 540 - trialsCentre().y * S,
+      duration: 0.6, ease: "power2.inOut",
+    }, 6.25);
+    tl.to("#open-l1, #open-l2 .dim", { opacity: 0.35, duration: 0.5, ease: "power2.inOut" }, 6.3);
+    window.__timelines["open"] = tl;
+  </script>
+</template>

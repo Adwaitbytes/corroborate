@@ -1,0 +1,46 @@
+{
+  "style": "A warm, calm, confident narrator for a premium technology film. Natural and human, conversational and unhurried, gentle emphasis on the words that matter, short natural pauses between sentences. Never salesy, never dramatic. Read numbers the way a person says them.",
+  "lines": [
+    {
+      "id": "l01",
+      "text": "A pitch deck says a treatment works. An AI agrees. But who checked the trials?"
+    },
+    {
+      "id": "l02",
+      "text": "Corroborate does. Ask it a real question. Does chromoscopy find more polyps than conventional endoscopy?",
+      "take": "gemini-2.5-flash-preview-tts, Despina, style + 'Pronounce chromoscopy as kroh-MOSS-kuh-pee.' The gemini-3.8-flash-tts take said 'chromo-con-troscopy' and that model's free-tier quota was spent (10 requests/day/key)."
+    },
+    {
+      "id": "l03",
+      "text": "The verdict: higher. And the path to it, from the claim, through a graph in HydraDB, to each study behind it."
+    },
+    {
+      "id": "l04",
+      "text": "Every quote is word for word, with the date it was published."
+    },
+    {
+      "id": "l05",
+      "text": "Move the date back to two thousand five, and the later studies drop out."
+    },
+    {
+      "id": "l06",
+      "text": "And when the evidence isn't there, it says so, instead of guessing."
+    },
+    {
+      "id": "l07",
+      "text": "Before any system ran, we preregistered a benchmark. Two hundred eighty-four questions, from a hundred Cochrane reviews. The graph did not win."
+    },
+    {
+      "id": "l08",
+      "text": "A tuned hybrid search scored point six one. Ours, point five seven. The gap isn't significant, and retrieval was never the bottleneck."
+    },
+    {
+      "id": "l09",
+      "text": "What it does well is real. Every quote verbatim. A fifth of a cent per check. Production matches the benchmark, two eighty-four of two eighty-four. And two SelfGraph fixes, approved by a HydraDB maintainer."
+    },
+    {
+      "id": "l10",
+      "text": "A claim is only as strong as the trials behind it. Corroborate shows you the trials."
+    }
+  ]
+}

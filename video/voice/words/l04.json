@@ -1,0 +1,175 @@
+{
+	"systeminfo": "WHISPER : COREML = 0 | OPENVINO = 0 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | ACCELERATE = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "large",
+		"multilingual": true,
+		"vocab": 51866,
+		"audio": {
+			"ctx": 1500,
+			"state": 1280,
+			"head": 20,
+			"layer": 32
+		},
+		"text": {
+			"ctx": 448,
+			"state": 1280,
+			"head": 20,
+			"layer": 4
+		},
+		"mels": 128,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/Users/adwaitkeshari/.cache/whisper/ggml-large-v3-turbo.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:00,190"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 190
+			},
+			"text": ""
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,190",
+				"to": "00:00:00,460"
+			},
+			"offsets": {
+				"from": 190,
+				"to": 460
+			},
+			"text": " Every"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,460",
+				"to": "00:00:01,060"
+			},
+			"offsets": {
+				"from": 460,
+				"to": 1060
+			},
+			"text": " quote"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,060",
+				"to": "00:00:01,100"
+			},
+			"offsets": {
+				"from": 1060,
+				"to": 1100
+			},
+			"text": " is"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,100",
+				"to": "00:00:01,470"
+			},
+			"offsets": {
+				"from": 1100,
+				"to": 1470
+			},
+			"text": " word"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,470",
+				"to": "00:00:01,740"
+			},
+			"offsets": {
+				"from": 1470,
+				"to": 1740
+			},
+			"text": " for"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,740",
+				"to": "00:00:02,140"
+			},
+			"offsets": {
+				"from": 1740,
+				"to": 2140
+			},
+			"text": " word"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,140",
+				"to": "00:00:02,520"
+			},
+			"offsets": {
+				"from": 2140,
+				"to": 2520
+			},
+			"text": " with"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,520",
+				"to": "00:00:02,610"
+			},
+			"offsets": {
+				"from": 2520,
+				"to": 2610
+			},
+			"text": " the"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,610",
+				"to": "00:00:02,880"
+			},
+			"offsets": {
+				"from": 2610,
+				"to": 2880
+			},
+			"text": " date"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,880",
+				"to": "00:00:03,010"
+			},
+			"offsets": {
+				"from": 2880,
+				"to": 3010
+			},
+			"text": " it"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,010",
+				"to": "00:00:03,210"
+			},
+			"offsets": {
+				"from": 3010,
+				"to": 3210
+			},
+			"text": " was"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,210",
+				"to": "00:00:03,860"
+			},
+			"offsets": {
+				"from": 3210,
+				"to": 3860
+			},
+			"text": " published."
+		}
+	]
+}

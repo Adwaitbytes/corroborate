@@ -1,0 +1,117 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/InstrumentSerif-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/InstrumentSerif-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f2e8d5; }
+
+    /* Beat 1: what it does well, on paper */
+    #proof-paper { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #f2e8d5; }
+    #proof-title { position: absolute; left: 192px; top: 150px; margin: 0; font-family: "Instrument Serif", serif; font-weight: 400;
+      font-size: 150px; line-height: 1.02; letter-spacing: -0.025em; color: #0e1440; white-space: nowrap; }
+    #proof-title .w { display: inline-block; }
+    #proof-title em { font-style: italic; color: #1e3bd6; }
+    #proof-rule { position: absolute; left: 192px; top: 400px; width: 1536px; height: 2px; background: rgba(14, 20, 64, 0.14); transform-origin: 0 50%; }
+    .proof-stat { position: absolute; top: 452px; width: 760px; }
+    #proof-stat1 { left: 192px; }
+    #proof-stat2 { left: 1000px; }
+    .proof-eyebrow { margin: 0; font-family: "Geist Mono", monospace; font-weight: 500; font-size: 28px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(14, 20, 64, 0.6); }
+    .proof-num { margin: 18px 0 0; font-family: "Instrument Serif", serif; font-weight: 400; font-size: 210px; line-height: 1; letter-spacing: -0.03em; color: #0e1440;
+      font-variant-numeric: tabular-nums; }
+    .proof-line { margin: 22px 0 0; font-family: "Geist", sans-serif; font-weight: 450; font-size: 40px; letter-spacing: -0.015em; color: #0e1440; }
+    .proof-line b { font-weight: 600; color: #1e3bd6; }
+
+    /* Captures: each slide carries one page; the camera inside it frames a region */
+    .proof-slide { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+    #proof-sParity { background: #f2e8d5; }
+    #proof-sPR, #proof-sIssue { background: #ffffff; }
+    .proof-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .proof-cam img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #proof-foot { position: absolute; left: 0; top: 872px; width: 1920px; height: 208px; background: #f2e8d5; opacity: 0; }
+    #proof-ifoot { position: absolute; left: 0; top: 885px; width: 1920px; height: 195px; background: #ffffff; opacity: 0; }
+    #proof-parity { height: 3872px !important; }
+  </style>
+  <div id="root" data-composition-id="proof" data-width="1920" data-height="1080" data-duration="15.8">
+    <div id="proof-paper" class="clip" data-start="0" data-duration="5.7" data-track-index="0">
+      <h1 id="proof-title">What it does <em id="proof-well" class="w">well</em></h1>
+      <div id="proof-rule"></div>
+      <div id="proof-stat1" class="proof-stat">
+        <p class="proof-eyebrow">Verbatim quotes</p>
+        <p class="proof-num">4,606</p>
+        <p class="proof-line">of <b>4,606</b> quotes are word for word</p>
+      </div>
+      <div id="proof-stat2" class="proof-stat">
+        <p class="proof-eyebrow">Model cost</p>
+        <p class="proof-num">$0.002</p>
+        <p class="proof-line">per check, about a fifth of a cent</p>
+      </div>
+    </div>
+
+    <div id="proof-sParity" class="proof-slide clip" data-start="5.7" data-duration="4.95" data-track-index="1">
+      <div id="proof-camParity" class="proof-cam">
+        <img id="proof-parity" src="assets/screens/parity-full.png" alt="" />
+      </div>
+      <div id="proof-foot"></div>
+    </div>
+
+    <div id="proof-sPR" class="proof-slide clip" data-start="10.2" data-duration="2.7" data-track-index="2">
+      <div id="proof-camPR" class="proof-cam">
+        <img id="proof-pr1623" src="assets/screens/gh-pr-1623.png" alt="" />
+        <img id="proof-pr1624" src="assets/screens/gh-pr-1624.png" alt="" />
+      </div>
+    </div>
+
+    <div id="proof-sIssue" class="proof-slide clip" data-start="12.4" data-duration="3.4" data-track-index="3">
+      <div id="proof-camIssue" class="proof-cam">
+        <img id="proof-issue" src="assets/screens/gh-issue-1597-approved.png" alt="" />
+      </div>
+      <div id="proof-ifoot"></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const blurIn = { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power2.out" };
+    const blur0 = { opacity: 0, filter: "blur(8px)" };
+    // Camera onto a CSS-pixel region of a 1920-wide page, centred at y 470 so it clears the caption pill.
+    const frame = (x, y, w, h, max = 2) => {
+      const s = Math.min(max, 1920 / w, 900 / h);
+      return { scale: s, x: (1920 - w * s) / 2 - x * s, y: (940 - h * s) / 2 - y * s };
+    };
+
+    // Beat 1, paper. "What" 0.25, "well" 0.95; "every" 1.81, "verbatim" 2.69; "a fifth" 3.53-4.10
+    // Frame 0 already reads "What it does"; the accent lands on "well".
+    tl.fromTo("#proof-well", blur0, blurIn, 0.82);
+    tl.fromTo("#proof-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.9);
+    tl.fromTo("#proof-stat1 .proof-eyebrow, #proof-stat1 .proof-num", blur0, { ...blurIn, stagger: 0.08 }, 1.68);
+    tl.fromTo("#proof-stat1 .proof-line", blur0, blurIn, 2.56);
+    tl.fromTo("#proof-stat2 .proof-eyebrow, #proof-stat2 .proof-num", blur0, { ...blurIn, stagger: 0.08 }, 3.3);
+    tl.fromTo("#proof-stat2 .proof-line", blur0, blurIn, 3.45);
+
+    // Beat 2, hard cut at 5.7 onto /parity ("Production" 5.81): the headline, then the recorded run
+    // on "284" (8.39), then both load-test runs together for under a second before the whip.
+    tl.fromTo("#proof-camParity", frame(330, 160, 720, 310), { ...frame(330, 160, 720, 310), scale: frame(330, 160, 720, 310).scale * 1.02, duration: 2.5, ease: "none" }, 5.7);
+    tl.to("#proof-camParity", { ...frame(340, 713, 1240, 405), duration: 0.9, ease: "power2.inOut" }, 7.6);
+    // Below each framed block the page runs on (the load-test heading, then its notes); a parchment
+    // band keeps that out from under the caption pill once the hero art has left the frame.
+    tl.fromTo("#proof-foot", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 8.05);
+    tl.to("#proof-camParity", { ...frame(340, 1205, 1240, 490), duration: 0.6, ease: "power2.inOut" }, 9.35);
+
+
+    // Whip pan to the fixes ("two" 10.57, "SelfGraph" 10.88): PR #1623, then #1624 in the same frame.
+    tl.fromTo("#proof-sParity", { x: 0 }, { x: -1920, duration: 0.42, ease: "power3.inOut" }, 10.2);
+    tl.fromTo("#proof-sPR", { x: 1920 }, { x: 0, duration: 0.42, ease: "power3.inOut" }, 10.2);
+    tl.set("#proof-camPR", frame(330, 186, 1080, 104), 10.2);
+    tl.fromTo("#proof-pr1624", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 11.45);
+
+    // Whip to issue #1597 on "approved" (12.61): title and labels, then the maintainer's comment.
+    tl.fromTo("#proof-sPR", { x: 0 }, { x: -1920, duration: 0.42, ease: "power3.inOut", immediateRender: false }, 12.4);
+    tl.fromTo("#proof-sIssue", { x: 1920 }, { x: 0, duration: 0.42, ease: "power3.inOut" }, 12.4);
+    const top = 1920 / 1250;
+    tl.set("#proof-camIssue", { scale: top, x: -340 * top + (1920 - 1250 * top) / 2, y: 40 }, 12.4);
+    tl.to("#proof-camIssue", { ...frame(330, 442, 940, 400), duration: 0.9, ease: "power2.inOut" }, 13.35);
+    // GitHub's sign-up banner sits under the caption pill in this framing; white ground covers it.
+    tl.fromTo("#proof-ifoot", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 13.75);
+    window.__timelines["proof"] = tl;
+  </script>
+</template>

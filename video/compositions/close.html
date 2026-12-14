@@ -1,0 +1,93 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/InstrumentSerif-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/InstrumentSerif-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f2e8d5; }
+
+    /* Beat 1: the landing hero's laurel statue, full bleed, with the line */
+    #close-hero { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #1a2fc4; }
+    #close-art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 70% 35%; }
+    #close-line { position: absolute; left: 150px; top: 250px; margin: 0; font-family: "Instrument Serif", serif; font-weight: 400;
+      font-size: 128px; line-height: 1.02; letter-spacing: -0.025em; color: #f2e8d5; }
+    #close-line .l { display: block; white-space: nowrap; }
+    #close-line .w { display: inline-block; }
+    #close-line em { font-style: italic; }
+
+    /* Beat 2: the hero collapses into the mark; the wordmark wipes in; the end card */
+    #close-card { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #close-mark { position: absolute; left: 192px; top: 236px; width: 150px; height: 150px; color: #1e3bd6; }
+    #close-word { position: absolute; left: 380px; top: 214px; margin: 0; font-family: "Instrument Serif", serif; font-weight: 400;
+      font-size: 176px; line-height: 1; letter-spacing: -0.03em; color: #0e1440; white-space: nowrap; }
+    #close-cta { position: absolute; left: 192px; top: 470px; display: flex; align-items: center; gap: 22px; height: 84px; padding: 0 22px 0 36px;
+      border-radius: 6px; background: #0e1440; color: #f2e8d5; font-family: "Geist", sans-serif; font-weight: 500; font-size: 34px; letter-spacing: -0.01em; }
+    #close-cta span.arrow { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 4px; background: #f2e8d5; color: #0e1440; }
+    #close-urls { position: absolute; left: 192px; top: 616px; margin: 0; }
+    #close-urls p { margin: 0; font-family: "Geist Mono", monospace; font-weight: 500; letter-spacing: 0.01em; }
+    #close-url1 { font-size: 40px; color: #1e3bd6; }
+    #close-url2 { margin-top: 14px !important; font-size: 34px; color: #0e1440; }
+    #close-rule { position: absolute; left: 192px; top: 772px; width: 1536px; height: 2px; background: rgba(14, 20, 64, 0.14); transform-origin: 0 50%; }
+    #close-built { position: absolute; left: 192px; top: 804px; margin: 0; font-family: "Geist", sans-serif; font-weight: 500; font-size: 34px; letter-spacing: -0.01em; color: #0e1440; }
+    #close-vo { position: absolute; left: 192px; top: 852px; margin: 0; font-family: "Geist", sans-serif; font-weight: 400; font-size: 28px; color: rgba(14, 20, 64, 0.6); }
+  </style>
+  <div id="root" data-composition-id="close" data-width="1920" data-height="1080" data-duration="9.6">
+    <div id="close-card" class="clip" data-start="3.9" data-duration="5.7" data-track-index="0">
+      <svg id="close-mark" viewBox="0 0 20 20" aria-hidden="true">
+        <path id="close-mark-v" d="M3 4.5 10 14M17 4.5 10 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" />
+        <circle class="close-dot" cx="3" cy="4.5" r="1.9" fill="currentColor" />
+        <circle class="close-dot" cx="17" cy="4.5" r="1.9" fill="currentColor" />
+        <circle id="close-ring" cx="10" cy="15.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </svg>
+      <h1 id="close-word">Corroborate</h1>
+      <div id="close-cta">Check a claim <span class="arrow"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span></div>
+      <div id="close-urls">
+        <p id="close-url1">corroborate.vercel.app</p>
+        <p id="close-url2">github.com/Adwaitbytes/corroborate</p>
+      </div>
+      <div id="close-rule"></div>
+      <p id="close-built">Built on HydraDB + SelfGraph</p>
+      <p id="close-vo">Voiceover: AI (Gemini)</p>
+    </div>
+
+    <div id="close-hero" class="clip" data-start="0" data-duration="4.6" data-track-index="1">
+      <img id="close-art" src="assets/art/hero-laurel.webp" alt="" />
+      <p id="close-line">
+        <span class="l"><span class="w">A</span> <span class="w">claim</span> <span class="w">is</span> <span class="w">only</span></span>
+        <span class="l"><span class="w">as</span> <span class="w">strong</span> <span class="w">as</span> <span class="w">the</span></span>
+        <span class="l"><em class="w">trials</em> <span class="w">behind</span> <span class="w">it.</span></span>
+      </p>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const blurIn = { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power2.out" };
+    const blur0 = { opacity: 0, filter: "blur(8px)" };
+
+    // Beat 1 (frame 0 is the statue). Each word lands just before it is said.
+    const said = [0.35, 0.49, 0.92, 1.11, 1.49, 1.68, 2.34, 2.49, 2.76, 3.33, 3.6];
+    document.querySelectorAll("#close-line .w").forEach((el, i) => {
+      tl.fromTo(el, blur0, blurIn, Math.max(0.05, said[i] - 0.1));
+    });
+    tl.fromTo("#close-art", { scale: 1 }, { scale: 1.03, duration: 3.9, ease: "none" }, 0);
+
+    // 3.9-4.35: the hero collapses into the tile the mark occupies; "Corroborate" is said at 4.11.
+    tl.fromTo("#close-hero",
+      { clipPath: "inset(0px 0px 0px 0px round 0px)" },
+      { clipPath: "inset(236px 1578px 694px 192px round 30px)", duration: 0.45, ease: "power3.inOut" }, 3.9);
+    tl.to("#close-line", { opacity: 0, duration: 0.2, ease: "power2.in" }, 3.9);
+    tl.to("#close-art", { opacity: 0, duration: 0.2, ease: "power2.in" }, 4.3);
+
+    // The mark draws out of the tile: the two sources, then the lines converge on the ring.
+    tl.fromTo(".close-dot", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.2, ease: "expo.out" }, 4.3);
+    tl.fromTo("#close-mark-v", { strokeDasharray: 12, strokeDashoffset: 12 }, { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, 4.36);
+    tl.fromTo("#close-ring", { strokeDasharray: 17, strokeDashoffset: 17 }, { strokeDashoffset: 0, duration: 0.25, ease: "power2.out" }, 4.55);
+    tl.fromTo("#close-word", { clipPath: "inset(-10% 100% -20% 0%)" }, { clipPath: "inset(-10% 0% -20% 0%)", duration: 0.5, ease: "power2.inOut" }, 4.45);
+
+    // "shows you the trials" (4.81-5.95): the end card fills in, then holds 6.0-9.6.
+    tl.fromTo("#close-cta, #close-url1, #close-url2", blur0, { ...blurIn, stagger: 0.12 }, 4.95);
+    tl.fromTo("#close-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 5.3);
+    tl.fromTo("#close-built, #close-vo", blur0, { ...blurIn, stagger: 0.1 }, 5.45);
+    window.__timelines["close"] = tl;
+  </script>
+</template>

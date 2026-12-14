@@ -1,0 +1,208 @@
+{
+	"systeminfo": "WHISPER : COREML = 0 | OPENVINO = 0 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | ACCELERATE = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "large",
+		"multilingual": true,
+		"vocab": 51866,
+		"audio": {
+			"ctx": 1500,
+			"state": 1280,
+			"head": 20,
+			"layer": 32
+		},
+		"text": {
+			"ctx": 448,
+			"state": 1280,
+			"head": 20,
+			"layer": 4
+		},
+		"mels": 128,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/Users/adwaitkeshari/.cache/whisper/ggml-large-v3-turbo.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:00,000"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 0
+			},
+			"text": ""
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:00,060"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 60
+			},
+			"text": " A"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,060",
+				"to": "00:00:00,400"
+			},
+			"offsets": {
+				"from": 60,
+				"to": 400
+			},
+			"text": " pitch"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,400",
+				"to": "00:00:00,670"
+			},
+			"offsets": {
+				"from": 400,
+				"to": 670
+			},
+			"text": " deck"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,670",
+				"to": "00:00:00,940"
+			},
+			"offsets": {
+				"from": 670,
+				"to": 940
+			},
+			"text": " says"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,940",
+				"to": "00:00:00,990"
+			},
+			"offsets": {
+				"from": 940,
+				"to": 990
+			},
+			"text": " a"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,990",
+				"to": "00:00:01,620"
+			},
+			"offsets": {
+				"from": 990,
+				"to": 1620
+			},
+			"text": " treatment"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,620",
+				"to": "00:00:02,550"
+			},
+			"offsets": {
+				"from": 1620,
+				"to": 2550
+			},
+			"text": " works,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,550",
+				"to": "00:00:02,580"
+			},
+			"offsets": {
+				"from": 2550,
+				"to": 2580
+			},
+			"text": " an"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,580",
+				"to": "00:00:02,870"
+			},
+			"offsets": {
+				"from": 2580,
+				"to": 2870
+			},
+			"text": " AI"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,870",
+				"to": "00:00:03,870"
+			},
+			"offsets": {
+				"from": 2870,
+				"to": 3870
+			},
+			"text": " agrees,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,870",
+				"to": "00:00:04,400"
+			},
+			"offsets": {
+				"from": 3870,
+				"to": 4400
+			},
+			"text": " but"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,400",
+				"to": "00:00:04,430"
+			},
+			"offsets": {
+				"from": 4400,
+				"to": 4430
+			},
+			"text": " who"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,430",
+				"to": "00:00:05,120"
+			},
+			"offsets": {
+				"from": 4430,
+				"to": 5120
+			},
+			"text": " checked"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,120",
+				"to": "00:00:05,340"
+			},
+			"offsets": {
+				"from": 5120,
+				"to": 5340
+			},
+			"text": " the"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,340",
+				"to": "00:00:05,940"
+			},
+			"offsets": {
+				"from": 5340,
+				"to": 5940
+			},
+			"text": " trials?"
+		}
+	]
+}

@@ -1,0 +1,139 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f2e8d5; }
+
+    /* One tall page, stitched from three real captures of the same /check result so the camera can scroll it.
+       Page y: check-result 0-1012 (the ink panel down to its footer rule); ink padding; check-graph from its own
+       y 108 (the ink panel's rounded foot, then the graph path); check-evidence's right column below check-graph's
+       last row (its own y 316.5 on: the right column scrolls 763.5 px between the two captures). */
+    #verdict-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .verdict-shot { position: absolute; left: 0; width: 1920px; height: 1080px; }
+    #verdict-result { top: 0; clip-path: inset(0 0 68px 0); }
+    #verdict-pad { position: absolute; left: 340px; top: 1010px; width: 397px; height: 32px; background: #0e1440; }
+    .verdict-page { position: absolute; left: 0; width: 1920px; height: 1080px; }
+    #verdict-gpage { top: 928px; }
+    #verdict-epage, #verdict-hl { top: 1691.5px; }
+    #verdict-graph { top: 0; clip-path: inset(108px 0 0 0); }
+    #verdict-evidence { top: 0; clip-path: inset(316.5px 0 0 760px); }
+
+    /* Ground-colour masks lifted in reading order: the result arriving. Positions are page px. */
+    .verdict-m { position: absolute; }
+    .verdict-ink { background: #0e1440; left: 352px; width: 376px; }
+    .verdict-card { background: #f8f2e6; }
+    .verdict-blue { background: #1e3bd6; left: 366px; width: 343px; }
+    .verdict-chip { background: #f8f2e6; left: 358px; width: 358px; }
+    #verdict-m-verdict { top: 262px; height: 108px; }
+    #verdict-m-line { top: 372px; height: 60px; }
+    #verdict-m-why { top: 444px; height: 220px; }
+    #verdict-m-how { top: 700px; height: 300px; }
+    #verdict-m-chart { left: 806px; top: 188px; width: 754px; height: 584px; }
+    /* check-graph's right column (a second copy of the timeline) stays parchment until the pull-back shows it */
+    #verdict-m-right { left: 752px; top: 108px; width: 1168px; height: 972px; background: #f2e8d5; }
+    #verdict-m-outcome { top: 326px; height: 76px; }
+    #verdict-m-intervention { top: 406px; height: 52px; }
+    #verdict-m-compared { top: 460px; height: 48px; }
+    #verdict-m-findings { top: 512px; height: 35px; }
+    /* Quote highlight, laid over the stitched page in check-evidence's own px: everything but the first quote dims to 35 % */
+    .verdict-dim { position: absolute; opacity: 0; }
+    #verdict-d-head { left: 780px; top: 87.5px; width: 820px; height: 80px; background: #f2e8d5; }
+    #verdict-d-meta { left: 800px; top: 193.5px; width: 770px; height: 96px; background: #f8f2e6; }
+    #verdict-d-foot { left: 800px; top: 373.5px; width: 770px; height: 50px; background: #f8f2e6; }
+    #verdict-d-next { left: 780px; top: 461.5px; width: 820px; height: 618px; background: #f2e8d5; }
+    .verdict-ul { position: absolute; left: 813px; width: 79px; height: 2px; background: #1e3bd6; transform-origin: 0 50%; }
+    #verdict-ul-2002 { top: 227px; }
+    #verdict-ul-2004 { top: 501px; }
+  </style>
+  <div id="root" data-composition-id="verdict" data-width="1920" data-height="1080" data-duration="13.4">
+    <div id="verdict-cam" class="clip" data-start="0" data-duration="13.4" data-track-index="0">
+      <div id="verdict-epage" class="verdict-page">
+        <img id="verdict-evidence" class="verdict-shot" src="assets/screens/check-evidence.png" alt="" />
+      </div>
+      <div id="verdict-gpage" class="verdict-page">
+        <img id="verdict-graph" class="verdict-shot" src="assets/screens/check-graph.png" alt="" />
+        <div id="verdict-m-right" class="verdict-m"></div>
+        <div id="verdict-m-outcome" class="verdict-m verdict-blue"></div>
+        <div id="verdict-m-intervention" class="verdict-m verdict-blue"></div>
+        <div id="verdict-m-compared" class="verdict-m verdict-blue"></div>
+        <div id="verdict-m-findings" class="verdict-m verdict-blue"></div>
+        <div class="verdict-m verdict-chip verdict-row" style="top:584px;height:36px"></div>
+        <div class="verdict-m verdict-chip verdict-row" style="top:620px;height:38px"></div>
+        <div class="verdict-m verdict-chip verdict-row" style="top:658px;height:38px"></div>
+        <div class="verdict-m verdict-chip verdict-row" style="top:696px;height:38px"></div>
+        <div class="verdict-m verdict-chip verdict-row" style="top:734px;height:42px"></div>
+        <div class="verdict-m verdict-chip verdict-row" style="top:786px;height:40px"></div>
+        <div class="verdict-m verdict-chip verdict-row" style="top:826px;height:38px"></div>
+        <div class="verdict-m verdict-chip verdict-row" style="top:864px;height:38px"></div>
+        <div class="verdict-m verdict-chip verdict-row" style="top:902px;height:42px"></div>
+      </div>
+      <img id="verdict-result" class="verdict-shot" src="assets/screens/check-result.png" alt="" />
+      <div id="verdict-pad"></div>
+      <div id="verdict-m-verdict" class="verdict-m verdict-ink"></div>
+      <div id="verdict-m-line" class="verdict-m verdict-ink"></div>
+      <div id="verdict-m-why" class="verdict-m verdict-ink"></div>
+      <div id="verdict-m-how" class="verdict-m verdict-ink"></div>
+      <div id="verdict-m-chart" class="verdict-m verdict-card"></div>
+      <div id="verdict-hl" class="verdict-page">
+        <div id="verdict-d-head" class="verdict-dim"></div>
+        <div id="verdict-d-meta" class="verdict-dim"></div>
+        <div id="verdict-d-foot" class="verdict-dim"></div>
+        <div id="verdict-d-next" class="verdict-dim"></div>
+        <div id="verdict-ul-2002" class="verdict-ul"></div>
+        <div id="verdict-ul-2004" class="verdict-ul"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    const frame = (x, y, w, h, max = 2) => {
+      const s = Math.min(max, 1920 / w, 900 / h);
+      return { scale: s, x: (1920 - w * s) / 2 - x * s, y: (940 - h * s) / 2 - y * s };
+    };
+    const G = 928; // check-graph's own y -> page y
+    const E = 1691.5; // check-evidence's own y -> page y
+    const RESULT = frame(330, 90, 1260, 680); // ink verdict panel left, timeline right
+    const HIGHER = frame(350, 110, 390, 330); // claim, "Higher", the line under it
+    const PATH = frame(330, G + 165, 410, 405); // GRAPH PATH rail title and the ultramarine card
+    const CHIPS = frame(330, G + 320, 670, 625); // the card and the 16 study chips
+    const BOTH = frame(330, G + 100, 1260, 840); // chips beside the timeline
+    const QUOTE = frame(790, E + 92, 850, 348); // "7 cited of 16 studies read" and the first quote
+    const DATES = frame(790, E + 190, 850, 330); // both dates, 28 Aug 2002 and 13 Feb 2004
+    const lift = (sel, t, d = 0.35) => tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: d, ease: "power2.out" }, t);
+    const move = (to, t, d) => tl.to("#verdict-cam", { ...to, duration: d, ease: "power2.inOut" }, t);
+
+    // l03 "The verdict, higher" (0.45-1.86): the result arrives in reading order, then the push into "Higher"
+    tl.set("#verdict-cam", { ...RESULT }, 0);
+    tl.fromTo("#verdict-m-chart", { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(100% 0% 0% 0%)", duration: 0.9, ease: "power2.inOut" }, 0.2);
+    move(HIGHER, 0.55, 0.9);
+    lift("#verdict-m-verdict", 1.38);
+    lift("#verdict-m-line", 1.56);
+    lift("#verdict-m-why", 1.78);
+    lift("#verdict-m-how", 1.96);
+
+    // "and the path to it" (2.51): the page scrolls down the left rail to the graph path
+    move(PATH, 2.3, 1.05);
+    // "from the claim" (3.67-4.11): OUTCOME, INTERVENTION
+    lift("#verdict-m-outcome", 3.15);
+    lift("#verdict-m-intervention", 3.7);
+    // "through a graph in HydraDB" (4.75-5.74): COMPARED WITH, FINDINGS 1 of 16
+    lift("#verdict-m-compared", 4.64);
+    lift("#verdict-m-findings", 5.6);
+
+    // "to each study behind it" (6.31-8.14): the 16 study chips cascade, then a pull-back to the timeline
+    move(CHIPS, 5.75, 0.8);
+    tl.fromTo(".verdict-row", { opacity: 1 }, { opacity: 0, duration: 0.25, stagger: 0.1, ease: "power2.out" }, 6.22);
+    move(BOTH, 7.2, 0.9);
+    tl.fromTo("#verdict-m-right", { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 100%)", duration: 0.7, ease: "power2.inOut" }, 7.45);
+
+    // l04 "Every quote is word for word" (9.09-11.04): scroll down the right column to the evidence
+    move(QUOTE, 8.3, 0.8);
+    tl.to(".verdict-dim", { opacity: 0.65, duration: 0.35, ease: "power2.out" }, 9.85);
+    // "with the date it was published" (11.04-12.76): both dates light
+    tl.to(".verdict-dim", { opacity: 0, duration: 0.3, ease: "power2.out" }, 10.9);
+    move(DATES, 10.85, 0.7);
+    tl.fromTo("#verdict-ul-2002", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power2.out" }, 11.42);
+    tl.fromTo("#verdict-ul-2004", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power2.out" }, 11.72);
+
+    window.__timelines["verdict"] = tl;
+  </script>
+</template>

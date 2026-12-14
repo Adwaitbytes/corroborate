@@ -1,0 +1,252 @@
+{
+	"systeminfo": "WHISPER : COREML = 0 | OPENVINO = 0 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | ACCELERATE = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "large",
+		"multilingual": true,
+		"vocab": 51866,
+		"audio": {
+			"ctx": 1500,
+			"state": 1280,
+			"head": 20,
+			"layer": 32
+		},
+		"text": {
+			"ctx": 448,
+			"state": 1280,
+			"head": 20,
+			"layer": 4
+		},
+		"mels": 128,
+		"ftype": 1
+	},
+	"params": {
+		"model": "/Users/adwaitkeshari/.cache/whisper/ggml-large-v3-turbo.bin",
+		"language": "en",
+		"translate": false
+	},
+	"result": {
+		"language": "en"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:00,020"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 20
+			},
+			"text": ""
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,020",
+				"to": "00:00:00,730"
+			},
+			"offsets": {
+				"from": 20,
+				"to": 730
+			},
+			"text": " Before"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,730",
+				"to": "00:00:00,910"
+			},
+			"offsets": {
+				"from": 730,
+				"to": 910
+			},
+			"text": " any"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:00,910",
+				"to": "00:00:01,520"
+			},
+			"offsets": {
+				"from": 910,
+				"to": 1520
+			},
+			"text": " system"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,520",
+				"to": "00:00:02,100"
+			},
+			"offsets": {
+				"from": 1520,
+				"to": 2100
+			},
+			"text": " ran,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,100",
+				"to": "00:00:02,310"
+			},
+			"offsets": {
+				"from": 2100,
+				"to": 2310
+			},
+			"text": " we"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:02,310",
+				"to": "00:00:03,440"
+			},
+			"offsets": {
+				"from": 2310,
+				"to": 3440
+			},
+			"text": " pre-registered"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,440",
+				"to": "00:00:03,520"
+			},
+			"offsets": {
+				"from": 3440,
+				"to": 3520
+			},
+			"text": " a"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:03,520",
+				"to": "00:00:04,490"
+			},
+			"offsets": {
+				"from": 3520,
+				"to": 4490
+			},
+			"text": " benchmark:"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,490",
+				"to": "00:00:05,520"
+			},
+			"offsets": {
+				"from": 4490,
+				"to": 5520
+			},
+			"text": " 284"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,520",
+				"to": "00:00:06,380"
+			},
+			"offsets": {
+				"from": 5520,
+				"to": 6380
+			},
+			"text": " questions"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:06,380",
+				"to": "00:00:06,490"
+			},
+			"offsets": {
+				"from": 6380,
+				"to": 6490
+			},
+			"text": " from"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:06,490",
+				"to": "00:00:07,120"
+			},
+			"offsets": {
+				"from": 6490,
+				"to": 7120
+			},
+			"text": " 100"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:07,120",
+				"to": "00:00:07,500"
+			},
+			"offsets": {
+				"from": 7120,
+				"to": 7500
+			},
+			"text": " Cochrane"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:07,500",
+				"to": "00:00:08,760"
+			},
+			"offsets": {
+				"from": 7500,
+				"to": 8760
+			},
+			"text": " reviews."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:08,760",
+				"to": "00:00:09,060"
+			},
+			"offsets": {
+				"from": 8760,
+				"to": 9060
+			},
+			"text": " The"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:09,060",
+				"to": "00:00:09,540"
+			},
+			"offsets": {
+				"from": 9060,
+				"to": 9540
+			},
+			"text": " graph"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:09,540",
+				"to": "00:00:09,840"
+			},
+			"offsets": {
+				"from": 9540,
+				"to": 9840
+			},
+			"text": " did"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:09,840",
+				"to": "00:00:10,150"
+			},
+			"offsets": {
+				"from": 9840,
+				"to": 10150
+			},
+			"text": " not"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:10,150",
+				"to": "00:00:10,740"
+			},
+			"offsets": {
+				"from": 10150,
+				"to": 10740
+			},
+			"text": " win."
+		}
+	]
+}

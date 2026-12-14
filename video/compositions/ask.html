@@ -1,0 +1,130 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/InstrumentSerif-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f2e8d5; }
+
+    /* One camera over three captures of the same /check page at the same scroll: idle, typed, loading */
+    #ask-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .ask-shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    /* Patches of the idle capture laid over the typed one: the placeholder while the box is empty,
+       the disabled button until the claim is long enough to submit */
+    .ask-patch { position: absolute; background-image: url("assets/screens/check-idle.png"); background-size: 1920px 1080px; }
+    #ask-ph { left: 352px; top: 536px; width: 750px; height: 96px; background-position: -352px -536px; }
+    #ask-btn-off { left: 914px; top: 676px; width: 180px; height: 50px; background-position: -914px -676px; }
+    /* Card-ground masks over the typed capture's text and counter while the claim is typed live */
+    .ask-mask { position: absolute; background: #f8f2e6; }
+    #ask-textmask { left: 352px; top: 536px; width: 750px; height: 96px; }
+    #ask-countmask { left: 836px; top: 686px; width: 78px; height: 28px; }
+    /* The live text: the textarea's own type (Instrument Serif 1.75rem, leading 1.35) at its own origin */
+    #ask-text { position: absolute; left: 369px; top: 547px; margin: 0; font-family: "Instrument Serif", serif; font-weight: 400;
+      font-size: 28px; line-height: 37.8px; letter-spacing: -0.005em; color: #0e1440; white-space: pre; }
+    #ask-text .ln { display: block; height: 37.8px; }
+    #ask-text .c { opacity: 0; }
+    #ask-caret0 { position: absolute; left: 369px; top: 552px; width: 2px; height: 28px; background: #1e3bd6; opacity: 0; }
+    #ask-count { position: absolute; left: 808px; top: 691px; width: 100px; height: 18px; }
+    #ask-count span { position: absolute; right: 0; top: 0; font-family: "Geist Mono", monospace; font-weight: 400; font-size: 12px; line-height: 18px;
+      color: #4a5078; font-variant-numeric: tabular-nums; opacity: 0; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="ask" data-width="1920" data-height="1080" data-duration="9.0">
+    <div id="ask-cam" class="clip" data-start="0" data-duration="9.0" data-track-index="0">
+      <img id="ask-typed" class="ask-shot" src="assets/screens/check-typed.png" alt="" />
+      <div id="ask-textmask" class="ask-mask"></div>
+      <div id="ask-countmask" class="ask-mask"></div>
+      <div id="ask-ph" class="ask-patch"></div>
+      <div id="ask-btn-off" class="ask-patch"></div>
+      <p id="ask-text"><span class="ln" id="ask-l1">Is total polyp detection higher, lower, or the same when comparing </span><span class="ln" id="ask-l2">chromoscopy to conventional endoscopy?</span></p>
+      <div id="ask-caret0"></div>
+      <div id="ask-count" data-layout-ignore></div>
+      <img id="ask-idle" class="ask-shot" src="assets/screens/check-idle.png" alt="" />
+      <img id="ask-loading" class="ask-shot" src="assets/screens/check-loading.png" alt="" style="opacity:0" />
+    </div>
+
+    <svg id="ask-cursor" class="clip" data-start="1.5" data-duration="7.5" data-track-index="5" width="64" height="64" viewBox="0 0 32 32" style="position:absolute;left:0;top:0;filter:drop-shadow(0 6px 10px rgba(14,20,64,.35))">
+      <path d="M6 3 L6 26 L12 20.5 L16 29 L20 27.2 L16.2 19 L24 19 Z" fill="#fff" stroke="#0e1440" stroke-width="1.6" stroke-linejoin="round" />
+    </svg>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Camera targets (CSS px of the 1920x1080 page)
+    const frame = (x, y, w, h, max = 2) => {
+      const s = Math.min(max, 1920 / w, 900 / h);
+      return { scale: s, x: (1920 - w * s) / 2 - x * s, y: (940 - h * s) / 2 - y * s };
+    };
+    const MATCH = { scale: 2, x: -346.8, y: -2 }; // "trials" centred, the last frame of open.html
+    const WIDE = { scale: 1, x: 0, y: 0 };
+    const INPUT = frame(320, 505, 800, 360, 1.6); // the claim box, its button, and room below for the loading panel
+    const toFrame = (cam, px, py) => ({ x: px * cam.scale + cam.x - 12, y: py * cam.scale + cam.y - 6 }); // cursor tip at (12, 6)
+
+    // Typing: 105 characters at 30 per second, then the real typed capture
+    const T0 = 3.65;
+    const RATE = 30;
+    const TYPED = 7.3;
+    const MIN_CHARS = 10; // the button stays disabled until the claim is long enough
+    const CLICK_BOX = 2.4;
+    const CLICK_GO = 8.25;
+
+    // Split the claim into per-character spans and build the counter states (layout only; all timing is below)
+    const chars = [];
+    ["ask-l1", "ask-l2"].forEach((id) => {
+      const line = document.getElementById(id);
+      const text = line.textContent;
+      line.textContent = "";
+      for (const ch of text) {
+        const s = document.createElement("span");
+        s.className = "c";
+        s.textContent = ch;
+        line.appendChild(s);
+        chars.push(s);
+      }
+    });
+    const count = document.getElementById("ask-count");
+    const counts = [];
+    for (let n = 0; n <= chars.length; n++) {
+      const s = document.createElement("span");
+      s.textContent = n + "/500";
+      count.appendChild(s);
+      counts.push(s);
+    }
+
+    // 0: match cut. On "Corroborate" (0.47) pull back to the hero and the claim box
+    tl.fromTo("#ask-cam", { ...MATCH }, { ...WIDE, duration: 1.1, ease: "power2.inOut" }, 0.42);
+
+    // "Ask it a real question" (1.59-2.49): the cursor comes in and clicks the box
+    tl.fromTo("#ask-cursor", { x: 1980, y: 1120, scale: 1 }, { ...toFrame(WIDE, 720, 620), duration: 0.8, ease: "power3.inOut" }, 1.55);
+    tl.to("#ask-cursor", { scale: 0.86, duration: 0.08, transformOrigin: "12px 6px" }, CLICK_BOX)
+      .to("#ask-cursor", { scale: 1, duration: 0.08 }, CLICK_BOX + 0.08);
+    tl.set("#ask-idle", { opacity: 0 }, CLICK_BOX); // focus ring on the click frame; placeholder and disabled button stay
+    tl.set("#ask-caret0", { opacity: 1 }, CLICK_BOX);
+    tl.set(counts[0], { opacity: 1 }, CLICK_BOX);
+
+    // "question. Does" (2.49-3.91): push to the box; the cursor rides with the page, then steps off the text
+    tl.to("#ask-cam", { ...INPUT, duration: 1.0, ease: "power2.inOut" }, 2.55);
+    tl.to("#ask-cursor", { ...toFrame(INPUT, 1040, 604), duration: 1.0, ease: "power2.inOut" }, 2.55);
+
+    // The real benchmark question types in
+    tl.set("#ask-ph", { opacity: 0 }, T0);
+    tl.set("#ask-caret0", { opacity: 0 }, T0);
+    chars.forEach((c, i) => {
+      const t = T0 + i / RATE;
+      tl.set(c, { opacity: 1, boxShadow: "2px 0 0 #1e3bd6" }, t);
+      if (i > 0) tl.set(chars[i - 1], { boxShadow: "none" }, t);
+      tl.set(counts[i], { opacity: 0 }, t);
+      tl.set(counts[i + 1], { opacity: 1 }, t);
+      if (i + 1 === MIN_CHARS) tl.set("#ask-btn-off", { opacity: 0 }, t);
+    });
+    // End state is the real capture: lift the live text and masks off check-typed.png
+    tl.set("#ask-text, #ask-count, #ask-textmask, #ask-countmask", { opacity: 0 }, TYPED);
+
+    // "endoscopy" ends (7.93): the cursor clicks Check claim, the page turns to the real loading state
+    tl.to("#ask-cursor", { ...toFrame(INPUT, 978, 700), duration: 0.75, ease: "power3.inOut" }, 7.4);
+    tl.to("#ask-cursor", { scale: 0.86, duration: 0.08, transformOrigin: "12px 6px" }, CLICK_GO)
+      .to("#ask-cursor", { scale: 1, duration: 0.08 }, CLICK_GO + 0.08);
+    tl.set("#ask-loading", { opacity: 1 }, CLICK_GO);
+    // The cursor eases off the busy button so "Checking" and the panel read; the frame holds
+    tl.to("#ask-cursor", { ...toFrame(INPUT, 1060, 760), duration: 0.4, ease: "power2.out" }, CLICK_GO + 0.18);
+
+    window.__timelines["ask"] = tl;
+  </script>
+</template>
