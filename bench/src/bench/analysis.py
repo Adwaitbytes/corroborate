@@ -32,6 +32,8 @@ from bench.config import (
     RESULTS_DIR,
 )
 from bench.dataset import ANSWERS, Answer, MedEvidence, Question, load_medevidence
+from bench.efficiency import SVG_PATH as EFFICIENCY_SVG_PATH
+from bench.efficiency import write_efficiency
 from bench.metrics import percentile, run_metrics
 from bench.pricing import cost_usd
 from bench.reader import ReaderPrompt, parse_reader_output
@@ -1430,6 +1432,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     (results_dir / "analysis.json").write_text(analysis_json(analysis), encoding="utf-8")
     (results_dir / "ANALYSIS.md").write_text(render_markdown(analysis), encoding="utf-8")
+    # The efficiency section reads the trust rows just written, so it is rebuilt with them.
+    write_efficiency(results_dir, EFFICIENCY_SVG_PATH)
     print(f"wrote {results_dir / 'ANALYSIS.md'} and {results_dir / 'analysis.json'}")
 
 

@@ -1869,5 +1869,106 @@
         0.0036768097460386302
       ]
     }
-  ]
+  ],
+  "efficiency": {
+    "note": "Post-hoc, descriptive. Frontier is over the six retrieval arms on mean accuracy and retrieval p50; it ignores run-to-run spread, and accuracy gaps of about one sd are noise.",
+    "latency_basis": "Retrieval wall-clock per question, run 1, on one laptop (Apple silicon, models on MPS). Benchmark question embeddings are precomputed, so dense vector scoring excludes query encoding; the hybrid_rerank cross-encoder runs inside the timer.",
+    "cost_basis": "Online cost per question: the reader call at list price, mean over runs. Retrieval runs locally and is not priced. graph_build_cost_usd is the one-time graph extraction for hydragraph, from results/graph/extract_summary.txt.",
+    "frontier_arms": [
+      "hybrid_rerank",
+      "bm25",
+      "hybrid"
+    ],
+    "graph_build_cost_usd": 1.9213,
+    "arms": [
+      {
+        "arm": "hybrid_rerank",
+        "role": "retrieval",
+        "accuracy_mean": 0.6091549295774648,
+        "accuracy_sd": 0.009316025743185167,
+        "n_runs": 3,
+        "retrieval_ms_p50": 1749.030082997706,
+        "retrieval_ms_n": 284,
+        "cost_per_question_usd": 0.0019733228873239435,
+        "on_frontier": true
+      },
+      {
+        "arm": "bm25",
+        "role": "retrieval",
+        "accuracy_mean": 0.5915492957746479,
+        "accuracy_sd": 0.012695603082619664,
+        "n_runs": 3,
+        "retrieval_ms_p50": 0.5376874996727565,
+        "retrieval_ms_n": 284,
+        "cost_per_question_usd": 0.0019603823943661973,
+        "on_frontier": true
+      },
+      {
+        "arm": "hybrid",
+        "role": "retrieval",
+        "accuracy_mean": 0.5809859154929577,
+        "accuracy_sd": 0.0035211267605633756,
+        "n_runs": 3,
+        "retrieval_ms_p50": 0.36212499981047586,
+        "retrieval_ms_n": 284,
+        "cost_per_question_usd": 0.0020106079812206574,
+        "on_frontier": true
+      },
+      {
+        "arm": "hipporag2",
+        "role": "retrieval",
+        "accuracy_mean": 0.57981220657277,
+        "accuracy_sd": 0.012365790789733246,
+        "n_runs": 3,
+        "retrieval_ms_p50": 12.233916499098996,
+        "retrieval_ms_n": 284,
+        "cost_per_question_usd": 0.0020697106807511735,
+        "on_frontier": false
+      },
+      {
+        "arm": "dense",
+        "role": "retrieval",
+        "accuracy_mean": 0.5774647887323944,
+        "accuracy_sd": 0.0035211267605633756,
+        "n_runs": 3,
+        "retrieval_ms_p50": 0.49608349945629016,
+        "retrieval_ms_n": 284,
+        "cost_per_question_usd": 0.002053656338028169,
+        "on_frontier": false
+      },
+      {
+        "arm": "hydragraph",
+        "role": "retrieval",
+        "accuracy_mean": 0.5669014084507042,
+        "accuracy_sd": 0.007042253521126751,
+        "n_runs": 3,
+        "retrieval_ms_p50": 64.49270799930673,
+        "retrieval_ms_n": 284,
+        "cost_per_question_usd": 0.002112266549295775,
+        "on_frontier": false
+      },
+      {
+        "arm": "oracle",
+        "role": "ceiling",
+        "accuracy_mean": 0.6150234741784036,
+        "accuracy_sd": 0.008861308022618239,
+        "n_runs": 3,
+        "retrieval_ms_p50": 0.003499999365885742,
+        "retrieval_ms_n": 284,
+        "cost_per_question_usd": 0.0010863481220657278,
+        "on_frontier": null
+      },
+      {
+        "arm": "closed_book",
+        "role": "floor",
+        "accuracy_mean": 0.3779342723004695,
+        "accuracy_sd": 0.013330770764789357,
+        "n_runs": 3,
+        "retrieval_ms_p50": 4.2000465327873826e-05,
+        "retrieval_ms_n": 284,
+        "cost_per_question_usd": 0.00036108438967136154,
+        "on_frontier": null
+      }
+    ]
+  }
 }

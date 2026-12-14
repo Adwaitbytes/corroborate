@@ -410,6 +410,34 @@ def trust_table(summary: dict[str, Json], analysis: dict[str, Json]) -> str:
     )
 
 
+def efficiency_table(summary: dict[str, Json], analysis: dict[str, Json]) -> str:
+    rows: list[list[str]] = []
+    for r in (obj(r) for r in seq(obj(analysis["efficiency"])["arms"])):
+        p50 = opt_num(r["retrieval_ms_p50"])
+        frontier = r["on_frontier"]
+        rows.append(
+            [
+                f"`{text(r['arm'])}`",
+                f"{num(r['accuracy_mean']):.3f} ± {num(r['accuracy_sd']):.3f}",
+                "not measured" if p50 is None else f"{p50:,.1f}",
+                f"{num(r['cost_per_question_usd']):.4f}",
+                f"not ranked ({text(r['role'])})"
+                if frontier is None
+                else ("yes" if frontier else "no"),
+            ]
+        )
+    return table(
+        (
+            "arm",
+            "accuracy, mean ± sd of 3 runs",
+            "retrieval p50 ms",
+            "online $/question",
+            "on accuracy-latency frontier",
+        ),
+        rows,
+    )
+
+
 TABLES: tuple[Callable[[dict[str, Json], dict[str, Json]], str], ...] = (
     results_table,
     tests_table,
@@ -418,6 +446,7 @@ TABLES: tuple[Callable[[dict[str, Json], dict[str, Json]], str], ...] = (
     taxonomy_table,
     tally_table,
     trust_table,
+    efficiency_table,
 )
 
 

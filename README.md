@@ -221,6 +221,23 @@ The graph retriever is much faster than reranking (no cross-encoder at query tim
 
 </details>
 
+#### Accuracy against retrieval latency (post-hoc, descriptive)
+
+<img src="docs/assets/efficiency.svg" alt="Scatter of answer accuracy against retrieval p50 latency on a log scale for six retrieval arms, with the accuracy-latency frontier through hybrid, bm25 and hybrid_rerank; hydragraph sits below and to the right of bm25 and hybrid." width="720">
+
+Built by `bench.efficiency` from the committed result files; no new runs, nothing tuned. The graph retriever is not on the frontier: `bm25`, `hybrid`, `dense` and `hipporag2` are each both more accurate and faster at retrieval, and `hybrid_rerank` is the most accurate at about 27 times its retrieval latency. Many of these gaps are about one run-to-run sd, so the frontier ranks means, not settled differences. Online cost per question is the reader call and is within two hundredths of a cent across retrieval arms; the graph adds a one-time extraction of $1.92. Question embeddings are precomputed, so the dense and hybrid latencies exclude query encoding.
+
+| arm | accuracy, mean ± sd of 3 runs | retrieval p50 ms | online $/question | on accuracy-latency frontier |
+|---|---|---|---|---|
+| `hybrid_rerank` | 0.609 ± 0.009 | 1,749.0 | 0.0020 | yes |
+| `bm25` | 0.592 ± 0.013 | 0.5 | 0.0020 | yes |
+| `hybrid` | 0.581 ± 0.004 | 0.4 | 0.0020 | yes |
+| `hipporag2` | 0.580 ± 0.012 | 12.2 | 0.0021 | no |
+| `dense` | 0.577 ± 0.004 | 0.5 | 0.0021 | no |
+| `hydragraph` | 0.567 ± 0.007 | 64.5 | 0.0021 | no |
+| `oracle` | 0.615 ± 0.009 | 0.0 | 0.0011 | not ranked (ceiling) |
+| `closed_book` | 0.378 ± 0.013 | 0.0 | 0.0004 | not ranked (floor) |
+
 ## Why the graph system lost
 
 Full detail, examples and slices are in [results/ANALYSIS.md](results/ANALYSIS.md). Everything in this section is post hoc and descriptive.

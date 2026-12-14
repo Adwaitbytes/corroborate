@@ -235,3 +235,22 @@ Each ablation minus `hydragraph`, Holm-corrected within this exploratory family.
 | hydragraph_memory vs hydragraph | all | 284 | 0.567 vs 0.567 | +0.000 | [+0.000, +0.000] | 0 / 0 | 1.000 | 1.000 | +0.000 | [+0.000, +0.000] |
 | hydragraph_traversal_off vs hydragraph | all | 284 | 0.589 vs 0.567 | +0.042 | [+0.013, +0.074] | 15 / 3 | 0.008 | 0.038 | +0.022 | [-0.001, +0.046] |
 | hydragraph_vector_seed_off vs hydragraph | all | 284 | 0.531 vs 0.567 | -0.046 | [-0.093, -0.003] | 15 / 28 | 0.066 | 0.264 | -0.036 | [-0.078, +0.004] |
+
+## 8. Efficiency: accuracy against retrieval latency (post-hoc, descriptive)
+
+Built by `bench.efficiency` from `summary.json` and the trust rows above; no new runs. Post-hoc, descriptive. Frontier is over the six retrieval arms on mean accuracy and retrieval p50; it ignores run-to-run spread, and accuracy gaps of about one sd are noise.
+
+Retrieval wall-clock per question, run 1, on one laptop (Apple silicon, models on MPS). Benchmark question embeddings are precomputed, so dense vector scoring excludes query encoding; the hybrid_rerank cross-encoder runs inside the timer. Online cost per question: the reader call at list price, mean over runs. Retrieval runs locally and is not priced. graph_build_cost_usd is the one-time graph extraction for hydragraph, from results/graph/extract_summary.txt.
+
+| arm | accuracy, mean ± sd of 3 runs | retrieval p50 ms | online $/question | on accuracy-latency frontier |
+|---|---|---|---|---|
+| hybrid_rerank | 0.609 ± 0.009 | 1,749.0 | 0.0020 | yes |
+| bm25 | 0.592 ± 0.013 | 0.5 | 0.0020 | yes |
+| hybrid | 0.581 ± 0.004 | 0.4 | 0.0020 | yes |
+| hipporag2 | 0.580 ± 0.012 | 12.2 | 0.0021 | no |
+| dense | 0.577 ± 0.004 | 0.5 | 0.0021 | no |
+| hydragraph | 0.567 ± 0.007 | 64.5 | 0.0021 | no |
+| oracle | 0.615 ± 0.009 | 0.0 | 0.0011 | not ranked (ceiling) |
+| closed_book | 0.378 ± 0.013 | 0.0 | 0.0004 | not ranked (floor) |
+
+One-time graph extraction for hydragraph: $1.92.

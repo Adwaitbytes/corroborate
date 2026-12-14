@@ -9,7 +9,7 @@ EVAL_ARMS ?= $(ARMS) $(ABLATIONS)
 export OMP_NUM_THREADS ?= 4
 export TOKENIZERS_PARALLELISM ?= false
 
-.PHONY: data cache test check check-readme verify tune eval report analysis $(addprefix run-,$(EVAL_ARMS)) hydra-up hydra-down hydra-logs graph-extract graph-load graph-recall
+.PHONY: data cache test check check-readme verify tune eval report analysis efficiency $(addprefix run-,$(EVAL_ARMS)) hydra-up hydra-down hydra-logs graph-extract graph-load graph-recall
 
 data:
 	scripts/fetch_data.sh
@@ -41,6 +41,10 @@ verify:
 	@$(UV) python -m bench.report --results-dir ../$(VERIFY_DIR) >/dev/null
 	@cmp -s results/summary.json $(VERIFY_DIR)/summary.json && cmp -s results/RESULTS.md $(VERIFY_DIR)/RESULTS.md \
 		|| { echo "VERIFY FAIL: summary.json or RESULTS.md does not follow from the committed run files" >&2; exit 1; }
+	@$(UV) python -m bench.efficiency --results-dir ../$(VERIFY_DIR) --svg ../$(VERIFY_DIR)/efficiency.svg >/dev/null
+	@cmp -s results/analysis.json $(VERIFY_DIR)/analysis.json && cmp -s results/ANALYSIS.md $(VERIFY_DIR)/ANALYSIS.md \
+		&& cmp -s docs/assets/efficiency.svg $(VERIFY_DIR)/efficiency.svg \
+		|| { echo "VERIFY FAIL: the efficiency section or chart does not follow from the result files" >&2; exit 1; }
 	@echo "VERIFY PASS"
 
 # Cross-fit retrieval tuning on study recall; writes results/tuning/*.json.
@@ -64,6 +68,11 @@ report:
 # Post-hoc analysis (results/ANALYSIS.md, results/analysis.json); reads the LLM cache, makes no calls.
 analysis:
 	$(UV) python -m bench.analysis
+
+# Accuracy against retrieval latency and cost (post-hoc): the efficiency key of analysis.json, its
+# ANALYSIS.md section and docs/assets/efficiency.svg, from summary.json and analysis.json only.
+efficiency:
+	$(UV) python -m bench.efficiency
 
 # Graph system: HydraDB in Docker, cached Haiku extraction, SelfGraph bulk load, recall check.
 COMPOSE := docker compose -f infra/docker-compose.yml
