@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 
+import { SITE_URL } from "@/app/page-metadata";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -28,9 +29,14 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: "Corroborate",
+  authors: [{ name: "Adwait Keshari", url: "https://github.com/Adwaitbytes" }],
   title: { default: "Corroborate", template: "%s · Corroborate" },
   description:
     "Check a clinical claim against the trials behind it. Every verdict cites the studies, quotes and dates it rests on, and says so when the evidence is missing.",
+  openGraph: { type: "website", siteName: "Corroborate", locale: "en_GB", url: "/" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

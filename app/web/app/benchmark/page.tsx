@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+
+import { pageMetadata } from "@/app/page-metadata";
+import { benchmarkCardAlt, benchmarkOgFigures } from "@/components/og/benchmark-figures";
 import Link from "next/link";
 
 import { CiChart, type CiRow } from "@/app/benchmark/ci-chart";
@@ -23,7 +26,7 @@ import {
 } from "@/lib/results";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Benchmark" };
+export const metadata: Metadata = pageMetadata({ title: "Benchmark", description: "A preregistered benchmark on MedEvidence. The graph retriever did not beat a tuned hybrid retriever with a reranker; every number here is read from the committed results.", path: "/benchmark", card: { segment: "/benchmark", alt: benchmarkCardAlt(benchmarkOgFigures(SUMMARY)) } });
 
 const GROUPS: { group: ArmGroup; label: string }[] = [
   { group: "system", label: "System under test" },

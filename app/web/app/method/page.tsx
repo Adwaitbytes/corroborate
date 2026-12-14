@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+
+import { pageMetadata } from "@/app/page-metadata";
 import Link from "next/link";
 
 import { HalftoneHero } from "@/components/ui/halftone-hero";
 import { Eyebrow, InkPanel, SectionHeading } from "@/components/ui/panel";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Method" };
+export const metadata: Metadata = pageMetadata({ title: "Method", description: "How Corroborate turns trial reports into an evidence graph in HydraDB and reads a verdict from the findings it retrieves, with the preregistered protocol it was tested under.", path: "/method" });
 
 const STEPS = [
   {

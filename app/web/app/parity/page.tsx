@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/app/page-metadata";
+
 import { HalftoneHero } from "@/components/ui/halftone-hero";
 import { Eyebrow, InkPanel, SectionHeading } from "@/components/ui/panel";
 import { ParityPanel } from "@/components/parity-panel";
 import { LOADTEST, type LoadRun, PARITY, formatMs } from "@/lib/results";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Parity" };
+export const metadata: Metadata = pageMetadata({ title: "Parity", description: "Whether the deployed backend reproduces the benchmark: retrieval and verdict parity against the offline run, plus the load test.", path: "/parity" });
 
 const STAMP = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",

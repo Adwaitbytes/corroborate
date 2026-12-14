@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/app/page-metadata";
+
 import { ClaimChecker } from "@/components/checker/claim-checker";
 import { PageIntro } from "@/components/page-intro";
 
-export const metadata: Metadata = { title: "Check a claim" };
+export const metadata: Metadata = pageMetadata({ title: "Check a claim", description: "Ask whether a treatment changes an outcome. Corroborate answers from the trials behind the claim, citing each study, its quote and its date, or says the evidence is missing.", path: "/check" });
 
 export default function CheckPage() {
   return (

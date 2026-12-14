@@ -1,5 +1,7 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
+
+import { pageMetadata } from "@/app/page-metadata";
 import Link from "next/link";
 import { Fragment } from "react";
 
@@ -34,11 +36,7 @@ import {
 import { PARITY, SUMMARY, formatP, formatUsd, primaryComparison, signed } from "@/lib/results";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "For medical review teams",
-  description:
-    "Corroborate for medical reviewers and medical-communications agencies: who it is for, the job it does, why a reviewer could trust it, proposed pricing and the 90-day plan.",
-};
+export const metadata: Metadata = pageMetadata({ title: "For medical review teams", description: "Corroborate for medical reviewers and medical-communications agencies: who it is for, the job it does, why a reviewer could trust it, proposed pricing and the 90-day plan.", path: "/for-teams" });
 
 type Tone = "page" | "ink";
 
