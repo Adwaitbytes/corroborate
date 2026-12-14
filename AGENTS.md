@@ -15,7 +15,7 @@ Corroborate checks a clinical claim against the trials behind it, using a SelfGr
 
 ## How to verify
 
-- `make verify`: offline, no API key, no cache. Runs lint, format, type checks and tests, checks that every README table and decimal matches the result files (`scripts/check_readme_numbers.py`), and rebuilds `summary.json` and `RESULTS.md` from the committed run files, requiring them byte-identical. Ends with `VERIFY PASS`.
+- `make verify`: no API key and no LLM cache; downloads only the pinned, checksummed MedEvidence CSV if missing. Runs lint, format, type checks and tests, checks that every README table and decimal matches the result files (`scripts/check_readme_numbers.py`), and rebuilds `summary.json` and `RESULTS.md` from the committed run files, requiring them byte-identical. Ends with `VERIFY PASS`.
 - `make data cache eval`: replays every arm offline from the published LLM cache (pinned Hugging Face revision, sha256-checked). Graph arms need HydraDB (`make hydra-up graph-load`). Compare with `scripts/compare_replay.py`.
 
 ## Rules if you change anything

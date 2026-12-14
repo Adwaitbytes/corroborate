@@ -13,7 +13,7 @@
 
 ## Verify
 
-- [Reproduce](docs/REPRODUCE.md): `make verify` (offline, prints VERIFY PASS) and `make data cache eval` (full offline replay)
+- [Reproduce](docs/REPRODUCE.md): `make verify` (no API key or LLM cache, prints VERIFY PASS) and `make data cache eval` (full offline replay)
 - [Agent notes](AGENTS.md): file map and verification details
 
 ## Optional

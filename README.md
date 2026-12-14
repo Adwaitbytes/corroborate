@@ -23,7 +23,7 @@ Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full re
 | Parity | https://corroborate-backend.vercel.app/api/parity and [results/parity.json](results/parity.json) |
 | Load test | [results/loadtest.json](results/loadtest.json) |
 | Reproduce | [docs/REPRODUCE.md](docs/REPRODUCE.md): `make data cache eval`, offline; `make verify` |
-| Open source | [selfgraph issue A](https://github.com/hydra-db/selfgraph/issues/1597) and [selfgraph issue B](https://github.com/hydra-db/selfgraph/issues/1598), both approved for a PR by a maintainer. PR A: pending. PR B: pending |
+| Open source | [selfgraph issue A](https://github.com/hydra-db/selfgraph/issues/1597) and [selfgraph issue B](https://github.com/hydra-db/selfgraph/issues/1598), both approved by a maintainer, who reproduced them on commit `c727aca6`. Fix PRs [A](https://github.com/hydra-db/selfgraph/pull/1623) and [B](https://github.com/hydra-db/selfgraph/pull/1624) are open and awaiting review, not merged |
 | Go-to-market | [docs/GTM.md](docs/GTM.md) |
 | Article | [docs/X_ARTICLE.md](docs/X_ARTICLE.md) |
 | Videos | TODO: walkthrough video link. TODO: launch video link |
@@ -211,7 +211,7 @@ Needs `uv`, `zstd`, Docker for the HydraDB arms, and the open embedding and rera
 
 ## Open-source contributions
 
-Building the graph arm on HydraDB surfaced performance problems in SelfGraph. Two are filed upstream with failing fixtures, measurements and fix branches: `check_answerable` reading the whole namespace on HydraDB, where one call took 485 s on our graph ([hydra-db/selfgraph#1597](https://github.com/hydra-db/selfgraph/issues/1597)), and time-travel (`as_of`) reads skipping the seed index ([hydra-db/selfgraph#1598](https://github.com/hydra-db/selfgraph/issues/1598)). A third problem we hit (evidence upserts timing out during bulk load) was already covered upstream, so we did not file a duplicate. Details, repros and patches are in [oss/](oss/), filed issues in [oss/FILED.md](oss/FILED.md), and all findings in [oss/FINDINGS.md](oss/FINDINGS.md).
+Building the graph arm on HydraDB surfaced performance problems in SelfGraph. Two are filed upstream with failing fixtures, measurements and fix branches: `check_answerable` reading the whole namespace on HydraDB, where one call took 485 s on our graph ([hydra-db/selfgraph#1597](https://github.com/hydra-db/selfgraph/issues/1597)), and time-travel (`as_of`) reads skipping the seed index ([hydra-db/selfgraph#1598](https://github.com/hydra-db/selfgraph/issues/1598)). A third problem we hit (evidence upserts timing out during bulk load) was already covered upstream, so we did not file a duplicate. A maintainer approved both issues after reproducing them on commit `c727aca6`; the fixes are open as [hydra-db/selfgraph#1623](https://github.com/hydra-db/selfgraph/pull/1623) (closes #1597) and [hydra-db/selfgraph#1624](https://github.com/hydra-db/selfgraph/pull/1624) (closes #1598), awaiting review and not merged. Details, repros and patches are in [oss/](oss/), filed issues in [oss/FILED.md](oss/FILED.md), and all findings in [oss/FINDINGS.md](oss/FINDINGS.md).
 
 ## Limitations
 

@@ -30,10 +30,12 @@ check: test check-readme
 check-readme:
 	$(UV) python ../scripts/check_readme_numbers.py
 
-# Offline: make check, then rebuild summary.json and RESULTS.md from the committed run files into a
-# git-ignored scratch copy and require both byte-identical to the committed ones. No cache, no API key.
+# make check, then rebuild summary.json and RESULTS.md from the committed run files into a git-ignored
+# scratch copy and require both byte-identical to the committed ones. No LLM cache, no API key; the
+# only download is the pinned, checksummed MedEvidence CSV when it is not already present.
 VERIFY_DIR := bench/.cache/verify-results
 verify:
+	@test -f data/raw/medEvidence.csv || $(MAKE) data
 	HF_HUB_OFFLINE=1 $(MAKE) check
 	@mkdir -p $(VERIFY_DIR) && cp -R results/. $(VERIFY_DIR)/
 	@$(UV) python -m bench.report --results-dir ../$(VERIFY_DIR) >/dev/null
