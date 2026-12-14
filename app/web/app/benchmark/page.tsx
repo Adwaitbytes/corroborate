@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CiChart, type CiRow } from "@/app/benchmark/ci-chart";
+import { EfficiencyChart } from "@/app/benchmark/efficiency-chart";
 import { HalftoneHero } from "@/components/ui/halftone-hero";
 import { Eyebrow, InkPanel, SectionHeading } from "@/components/ui/panel";
 import {
   type ArmGroup,
   type ArmRow,
+  EFFICIENCY,
   SUMMARY,
   armMeta,
   armRows,
@@ -38,6 +40,16 @@ export default function BenchmarkPage() {
   const allRows = GROUPS.flatMap(({ group }) => armRows(SUMMARY, group));
   const top = Math.max(...allRows.map((r) => r.accuracy + r.accuracySd));
   const anyArm = Object.values(SUMMARY.arms)[0];
+
+  const primaryEfficiency = EFFICIENCY.arms.find((r) => r.arm === primary.arm);
+  const fasterAndMoreAccurate = EFFICIENCY.arms.filter(
+    (r) =>
+      r.role === "retrieval" &&
+      primaryEfficiency?.retrieval_ms_p50 != null &&
+      r.retrieval_ms_p50 != null &&
+      r.accuracy_mean > primaryEfficiency.accuracy_mean &&
+      r.retrieval_ms_p50 < primaryEfficiency.retrieval_ms_p50,
+  );
 
   const ciRows: CiRow[] = overallComparisons(SUMMARY).map((c) => ({
     key: `${c.arm}-${c.subset}`,
@@ -163,6 +175,37 @@ export default function BenchmarkPage() {
                 );
               })}
             </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="efficiency-heading">
+          <SectionHeading
+            id="efficiency-heading"
+            eyebrow="Post-hoc, descriptive"
+            title="Accuracy against retrieval latency"
+            aside="From the committed result files · no new runs"
+          />
+          <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <div className="rounded-xl border bg-card px-4 py-5 sm:px-8 sm:py-7">
+              <EfficiencyChart efficiency={EFFICIENCY} caption="Answer accuracy against retrieval p50 latency for each retrieval arm" />
+            </div>
+            <div className="space-y-4 text-[15px] leading-relaxed text-muted-foreground">
+              <p>
+                <span className="text-foreground">{system.name}</span> is not on the frontier.{" "}
+                {new Intl.ListFormat("en-GB").format(fasterAndMoreAccurate.map((r) => armMeta(r.arm).name))} each answer more accurately and retrieve
+                faster. {baseline.name} is the most accurate, at the highest retrieval latency.
+              </p>
+              <p>
+                Many gaps are about one run-to-run sd, so the frontier ranks means, not settled differences. Question
+                embeddings are precomputed, so dense and hybrid latencies exclude query encoding.
+              </p>
+              {EFFICIENCY.graph_build_cost_usd !== null && (
+                <p>
+                  Online cost per question is the reader call and nearly equal across arms. The graph adds a one-time
+                  extraction of {formatUsd(EFFICIENCY.graph_build_cost_usd)}.
+                </p>
+              )}
+            </div>
           </div>
         </section>
 

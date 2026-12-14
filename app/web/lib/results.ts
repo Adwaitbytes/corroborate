@@ -1,12 +1,14 @@
 import { z } from "zod";
 
+import rawAnalysis from "./results-data/analysis.json";
 import rawLoadtest from "./results-data/loadtest.json";
 import rawParity from "./results-data/parity.json";
 import rawSummary from "./results-data/summary.json";
 
 /**
- * The files in `lib/results-data/` are byte copies of `results/summary.json`, `results/parity.json` and
- * `results/loadtest.json`, which the benchmark runner and the load-test tool write. `results.test.ts` fails
+ * The files in `lib/results-data/` are byte copies of `results/summary.json`, `results/analysis.json`,
+ * `results/parity.json` and `results/loadtest.json`, which the benchmark runner, the analysis and the load-test
+ * tool write. `results.test.ts` fails
  * if a copy drifts from its source, so no number on the site is ever typed by hand.
  */
 
@@ -102,10 +104,35 @@ export const loadtestSchema = z.object({
 });
 export type Loadtest = z.infer<typeof loadtestSchema>;
 
+const efficiencyRowSchema = z.object({
+  arm: z.string(),
+  role: z.enum(["retrieval", "ceiling", "floor"]),
+  accuracy_mean: z.number(),
+  accuracy_sd: z.number(),
+  n_runs: z.number().int(),
+  retrieval_ms_p50: z.number().nullable(),
+  retrieval_ms_n: z.number().int(),
+  cost_per_question_usd: z.number(),
+  on_frontier: z.boolean().nullable(),
+});
+export type EfficiencyRow = z.infer<typeof efficiencyRowSchema>;
+
+/** The post-hoc `efficiency` key of `results/analysis.json`, written by `bench.efficiency`. */
+export const efficiencySchema = z.object({
+  note: z.string(),
+  latency_basis: z.string(),
+  cost_basis: z.string(),
+  frontier_arms: z.array(z.string()),
+  graph_build_cost_usd: z.number().nullable(),
+  arms: z.array(efficiencyRowSchema),
+});
+export type Efficiency = z.infer<typeof efficiencySchema>;
+
 // Parsed at module load: a malformed committed file should fail the build, not render a half-empty page.
 export const SUMMARY: Summary = summarySchema.parse(rawSummary);
 export const PARITY: ParityRecord = parityRecordSchema.parse(rawParity);
 export const LOADTEST: Loadtest = loadtestSchema.parse(rawLoadtest);
+export const EFFICIENCY: Efficiency = efficiencySchema.parse(rawAnalysis.efficiency);
 
 export type ArmGroup = "system" | "baseline" | "bound" | "ablation";
 

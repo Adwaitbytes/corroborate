@@ -3,13 +3,13 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { LOADTEST, PARITY, SUMMARY, armRows, formatP, overallComparisons, pct, primaryComparison, signed } from "./results";
+import { EFFICIENCY, LOADTEST, PARITY, SUMMARY, armRows, formatP, overallComparisons, pct, primaryComparison, signed } from "./results";
 
 const REPO_RESULTS = join(__dirname, "..", "..", "..", "results");
 const COPIES = join(__dirname, "results-data");
 
 describe("committed results", () => {
-  it.each(["summary.json", "parity.json", "loadtest.json"])("%s is an exact copy of results/%s", (file) => {
+  it.each(["summary.json", "analysis.json", "parity.json", "loadtest.json"])("%s is an exact copy of results/%s", (file) => {
     expect(readFileSync(join(COPIES, file), "utf8")).toBe(readFileSync(join(REPO_RESULTS, file), "utf8"));
   });
 
@@ -32,6 +32,13 @@ describe("committed results", () => {
     expect(baselines[0]?.id).toBe("hybrid_rerank");
     expect(baselines.map((r) => r.accuracy)).toEqual([...baselines.map((r) => r.accuracy)].sort((a, b) => b - a));
     expect(armRows(SUMMARY, "system").map((r) => r.id)).toEqual(["hydragraph"]);
+  });
+
+  it("reads the post-hoc efficiency frontier", () => {
+    expect(EFFICIENCY.frontier_arms).toEqual(["hybrid_rerank", "bm25", "hybrid"]);
+    const graph = EFFICIENCY.arms.find((r) => r.arm === "hydragraph");
+    expect(graph?.on_frontier).toBe(false);
+    expect(EFFICIENCY.arms.filter((r) => r.role !== "retrieval").every((r) => r.on_frontier === null)).toBe(true);
   });
 
   it("reads parity and both load-test runs", () => {
