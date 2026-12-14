@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, type ParityResponse, fetchParity } from "@/lib/api";
 
-const POLL_MS = 2000;
+// Each poll already waits on the server (see fetchParity), so the next one follows almost at once.
+const POLL_MS = 250;
 
 type State = { phase: "loading" } | { phase: "error"; error: ApiError } | { phase: "ready"; report: ParityResponse };
 

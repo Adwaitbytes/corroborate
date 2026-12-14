@@ -22,6 +22,9 @@ logger = logging.getLogger(__name__)
 
 # A parity run replays all 284 questions, so reruns are throttled for everyone, not per client.
 PARITY_RERUN_INTERVAL_S = 600
+# On Vercel an instance is paused once no request is in flight, so a replay only advances while one
+# is open; `wait` holds the request until the run ends. Bounded below the 300 s function limit.
+PARITY_MAX_WAIT_S = 280
 
 
 class MismatchOut(BaseModel):
@@ -166,7 +169,9 @@ def create_app(settings: Settings, services: Services) -> FastAPI:
 
     @app.get("/api/parity", response_model=ParityResponse)
     def parity(
-        request: Request, rerun: Annotated[bool, Query()] = False
+        request: Request,
+        rerun: Annotated[bool, Query()] = False,
+        wait: Annotated[float, Query(ge=0, le=PARITY_MAX_WAIT_S)] = 0,
     ) -> ParityResponse | JSONResponse:
         if (limited := rate_limited(request)) is not None:
             return limited
@@ -181,6 +186,9 @@ def create_app(settings: Settings, services: Services) -> FastAPI:
         wants_run = report.status == "idle" or (rerun and report.status != "running")
         if wants_run and parity_limiter.acquire("parity") is None:
             report = services.parity.start()
+        if wait > 0 and report.status == "running":
+            services.parity.join(wait)
+            report = services.parity.report()
         return ParityResponse.from_report(report)
 
     return app

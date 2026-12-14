@@ -117,6 +117,12 @@ export function checkClaim(claim: string, asOf: string | null, signal?: AbortSig
   });
 }
 
+// The API instance is paused whenever no request is open, so each poll holds the replay open for up
+// to this long (the API returns as soon as the run ends).
+const PARITY_WAIT_S = 5;
+
 export function fetchParity(rerun: boolean, signal?: AbortSignal): Promise<ParityResponse> {
-  return request(`/api/parity${rerun ? "?rerun=true" : ""}`, parityResponseSchema, { method: "GET", signal });
+  const query = new URLSearchParams({ wait: String(PARITY_WAIT_S) });
+  if (rerun) query.set("rerun", "true");
+  return request(`/api/parity?${query.toString()}`, parityResponseSchema, { method: "GET", signal });
 }
