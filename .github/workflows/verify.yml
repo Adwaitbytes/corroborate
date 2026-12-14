@@ -11,8 +11,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: verify-${{ github.ref }}
-  cancel-in-progress: true
+  group: verify-${{ github.ref }}-${{ github.event_name == 'push' && github.sha || 'pr' }}
+  # Every push to main keeps its own result; only superseded PR runs are cancelled.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   bench:
