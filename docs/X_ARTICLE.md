@@ -1,101 +1,100 @@
-# X article draft
+# X article
 
-Author: Adwait Keshari. Status: draft, not posted. Fill every placeholder from `results/` before posting; do not round in our favour.
-
-## Placeholders
-
-| Placeholder | Meaning |
-|---|---|
-| `{{ACC_OURS}}` | Corroborate (arm 7) accuracy, all 284 questions, mean ± sd of 3 runs |
-| `{{ACC_BASELINE}}` | Hybrid BM25 + dense + reranker (arm 5) accuracy |
-| `{{DELTA}}` | Accuracy difference, ours minus baseline, in points |
-| `{{DELTA_CI}}` | Paired bootstrap 95% CI of `{{DELTA}}`, clustered by Cochrane review |
-| `{{MCNEMAR_P}}` | Exact McNemar p-value, primary comparison |
-| `{{ACC_MULTI_OURS}}`, `{{ACC_MULTI_BASELINE}}` | Accuracy on the 155 questions that need 2 to 11 studies |
-| `{{ACC_SINGLE_OURS}}`, `{{ACC_SINGLE_BASELINE}}` | Accuracy on the 129 single-study questions |
-| `{{RECALL_OURS}}`, `{{RECALL_BASELINE}}` | Recall of the relevant studies at equal context budget |
-| `{{ACC_HIPPORAG}}`, `{{ACC_BM25}}`, `{{ACC_CLOSED}}`, `{{ACC_ORACLE}}` | Other arms |
-| `{{ACC_GRAPH_OFF}}` | Ablation: graph traversal off |
-| `{{ACC_INMEM}}` | Same algorithm on an in-memory store instead of HydraDB |
-| `{{COST_PER_Q}}`, `{{P50}}`, `{{P95}}` | Online cost per question; live latency |
-| `{{DEMO_URL}}`, `{{VIDEO_URL}}` | Deployed app; walkthrough video |
-
-Posting note: if H1 is not supported, rewrite the headline and the results section to say so. The draft below has a second headline ready for that case.
+Author: Adwait Keshari. Status: ready to post. Every number below is taken from `results/summary.json`, `results/analysis.json`, `docs/REPRODUCE.md` and `oss/`; recheck them against those files if anything is regenerated. The article body, headline to sign-off, is under 1,300 words.
 
 ---
 
-**Title:** Counting every trial: why evidence questions break vector RAG
+**Headline:** We built a graph to check medical claims. It lost to a reranker. Here is everything we learned.
 
-**Alternate title (if the primary hypothesis fails):** We tried to beat a tuned RAG baseline on clinical evidence with a graph. Here is what happened.
+**Subhead:** A preregistered test of HydraDB + SelfGraph against a tuned hybrid retriever on 284 MedEvidence questions, the null result, why it happened, and what the graph still does that a vector index cannot.
 
 ---
 
-Ask a retrieval system "Does drug A lower mortality compared with drug B?" and it will find you a paragraph that looks like an answer. It will usually be from a real trial. It will often be correct about that trial.
+## The pitch
 
-It is still the wrong unit of work.
+A claim like "drug A lowers pain compared with placebo" is not answered by one passage. It is answered by every trial that compared A with placebo on pain, and by what each of them found. So I built Corroborate for the HydraDB hackathon. It parses a claim into intervention, comparator and outcome, walks an evidence graph stored in HydraDB through SelfGraph to the trial findings on that comparison, and answers with a verdict, a verbatim quote from each study, the study dates, the graph path, and an explicit "insufficient data" when nothing answers the claim.
 
-The question is not "what does one passage say". It is "what do all the trials that compared A with B on mortality say, taken together". That is a counting problem. Retrieval that returns the top-k most similar chunks has no idea whether it returned all of the comparable trials, three of them, or one plus two near-misses about a different outcome. It cannot count what it never saw, and it cannot tell you what it missed.
+My bet was that this structure would also make answers more accurate than a strong conventional retriever. I wrote the bet down before testing it.
 
-This matters most where people are paid to get it right. In pharma promotional review, every claim in a piece must be backed by evidence, and FDA's promotion office judges the net impression, not one sentence. Since September 2025 FDA has sent more than 100 warning and untitled letters on promotional claims ([Covington](https://www.cov.com/news-and-insights/insights/2026/11/fda-advertising-and-promotion-enforcement-activities-update)). Medical reviewers approve only 66.7% of pieces on first circulation ([Vodori](https://www.vodori.com/blog/how-your-medical-legal-regulatory-review-compares-in-2025)). And general AI research tools are not built for this check: one study found 50 to 90% of LLM answers were not fully supported by the sources they cited, even with retrieval ([Stanford HAI](https://hai.stanford.edu/news/generating-medical-errors-genai-and-erroneous-medical-references)).
+## The fair test
 
-So I built Corroborate for the HydraDB hackathon. It is a claim checker that treats clinical evidence as a graph.
+The benchmark is MedEvidence ([ICLR 2026, arXiv 2505.22787](https://arxiv.org/abs/2505.22787)): 284 questions built from 100 Cochrane systematic reviews, with five possible answers (higher, lower, no difference, uncertain effect, insufficient data) taken from the review authors' conclusions. The paper hands the model the relevant studies. I ran the harder version: all 329 studies pooled, and every system has to find the right ones itself. The paper's setting became my ceiling arm.
 
-## What it does
+Before any system ran, I committed a [preregistration](https://github.com/Adwaitbytes/corroborate/blob/main/PREREGISTRATION.md) (commit [`88cebe3`](https://github.com/Adwaitbytes/corroborate/commit/88cebe39e13a8c5af5429665d940ac136cae5337), 14 Dec 2026, 03:11 IST; the scored runs landed in [`0a89f84`](https://github.com/Adwaitbytes/corroborate/commit/0a89f846a1aab2f796086f08949faa117a40b7b5) that evening). It fixes the dataset checksum, five folds grouped by Cochrane review, the arms, one primary hypothesis and the statistics. Retrieval settings were tuned only on retrieval recall in held-out folds, never on answer accuracy. Every arm used the same chunks, the same 6,000-word evidence budget, the same frozen prompt and the same reader, Claude Haiku. Five deviations are logged in the file with reasons, including switching the reader from Sonnet to Haiku to fit a $50 budget.
 
-Every study becomes a node. Every result the study reports becomes a Finding with an intervention, a comparator, an outcome, a direction, a significance and a sample size. When you ask about A vs B on outcome X, Corroborate does not search for similar text first. It walks the graph to every Finding on that comparison, counts them, and hands the reader model the full set with verbatim quotes and dates.
+The baseline I had to beat was the strongest I could build: BM25 and dense retrieval fused, then reranked with a cross-encoder (`bge-reranker-v2-m3`), tuned the same way. Alongside it: BM25, dense, hybrid without the reranker, a HippoRAG 2 reimplementation, closed-book, the oracle, and five ablations of my system. Thirteen arms, three runs each.
 
-You get back:
+## The result
 
-- a verdict: higher, lower, no difference, uncertain effect, or insufficient data
-- every study on that comparison, with the quote it rests on and the publication date
-- the graph path that produced the verdict
-- an `as_of` control that shows what the evidence said on any past date
-- an explicit abstention when the evidence does not support a call
+The primary hypothesis failed.
 
-## How I tested it, and why the test is fair
+Accuracy over all 284 questions, mean ± sd of three runs: HydraDB + SelfGraph **0.567 ± 0.007**, hybrid + reranker **0.609 ± 0.009**. The preregistered test on run 1 gives a difference of **-0.032**, 95% cluster-bootstrap CI **[-0.076, +0.012]**, exact McNemar **p = 0.16** (12 questions only mine got right, 21 only the baseline's). Across all three runs, an exploratory comparison gives -0.042, CI [-0.077, -0.009]. If anything the graph is slightly worse.
 
-I used MedEvidence ([Polzak et al., ICLR 2026](https://arxiv.org/abs/2505.22787)): 284 questions built from the conclusions of 100 Cochrane systematic reviews, with the gold answer taken from the review authors. The paper gives each model the relevant studies directly. I ran the harder open-corpus version: all 329 studies are pooled, and every system has to find the right ones itself. The paper's setting is reported as the ceiling.
+The two secondary hypotheses failed too. I predicted the graph would gain most on the 155 questions that need several studies; it was even there (-0.006) and lost on single-study questions (-0.062, Holm-adjusted p 0.42). I predicted higher study recall; it was 0.932 against 0.945.
 
-Before running any system on the data, I committed a preregistration: the dataset checksum, the folds (grouped by Cochrane review, so no review leaks between tuning and test), the arms, the one primary comparison and the statistics. It is in the repo with its commit date. Retrieval settings were tuned only on retrieval recall in held-out folds, never on answer accuracy. Every arm uses the same reader model, the same prompt and the same 6,000-word evidence budget.
+## Why it lost
 
-The baseline I had to beat is the strongest one I could build: BM25 plus dense embeddings fused and then reranked with a cross-encoder, tuned the same way. I also ran HippoRAG 2 on the same extracted facts, plain BM25, dense alone, closed-book, and the oracle ceiling.
+**Retrieval was already saturated.** The oracle arm, which hands the reader the gold studies, scored 0.615. The reranker scored 0.609. The difference is +0.006, CI [-0.040, +0.050]. Retrieval of any kind is worth 23 points over closed-book (0.378), but better retrieval than a good reranker buys almost nothing with this reader on this benchmark. There was no room to win on finding evidence.
 
-## Results
+**The graph's notes to the reader hurt.** Cross-fit tuning chose to let the graph contribute only its single best-matched study, with dense retrieval filling the rest. So my system saw nearly the same passages as a dense retriever and differed mainly in two notes it passed the reader: a tally of finding directions ("3 studies: 1 no difference, 1 lower, 1 higher") and an abstention hint when question terms had no graph match. On the 133 questions with a tally, accuracy was 0.629 with it and 0.659 without it (Δ -0.030, CI [-0.062, -0.006], exploratory). The tally counts every extracted finding, including secondary time points, so it looks more conflicted than the Cochrane synthesis. The abstention hint fired on 150 questions and produced 17 false "insufficient data" answers against the baseline's 8. The ablation agrees: turning graph traversal off, which removes the tally, was my best graph variant at 0.589.
 
-On all 284 questions, Corroborate scored **{{ACC_OURS}}** against **{{ACC_BASELINE}}** for the tuned hybrid with reranker. The difference is **{{DELTA}} points**, paired bootstrap 95% CI **{{DELTA_CI}}**, exact McNemar p = **{{MCNEMAR_P}}**.
+**The errors are calibration, not direction.** In the 33 questions where exactly one system was right, the biggest group is "no difference" read as "uncertain effect". Neither system ever answered "higher" where the gold said "lower". A missing relevant study explains only 7 of my 21 losses.
 
-The preregistered prediction was that the graph should tie on single-study questions and gain on multi-study ones. Single-study: {{ACC_SINGLE_OURS}} vs {{ACC_SINGLE_BASELINE}}. Multi-study (155 questions, 2 to 11 trials each): {{ACC_MULTI_OURS}} vs {{ACC_MULTI_BASELINE}}. Recall of the relevant studies at equal context budget: {{RECALL_OURS}} vs {{RECALL_BASELINE}}.
+## What the graph still does
 
-For reference: closed-book {{ACC_CLOSED}}, BM25 {{ACC_BM25}}, HippoRAG 2 {{ACC_HIPPORAG}}, oracle evidence {{ACC_ORACLE}}.
+None of this improves accuracy. It is what a reviewer sees, and it is in the product today.
 
-Two ablations matter most. Turning graph traversal off drops accuracy to {{ACC_GRAPH_OFF}}, which isolates what the structure contributes. Running the identical algorithm on an in-memory store instead of HydraDB gives {{ACC_INMEM}}. I expected that number to be close to ours, and I report it either way. If it matches, the accuracy comes from the data model, and the database's contribution is the storage features below, not points on the benchmark.
+- **A path per study:** intervention, comparator, outcome, study and year, finding direction and significance, flipped when a study reports the comparison the other way round.
+- **Verbatim quotes.** All 4,606 extracted findings carry a quote that is an exact span of its source text; 13 that were not got dropped.
+- **Time travel.** Studies are stored with their publication date as SelfGraph event time, so `as_of` shows what the evidence said on any past date.
+- **Hard abstention.** When no study matches, the API says "insufficient data" without calling the model.
 
-Online cost is {{COST_PER_Q}} per question. Live latency is p50 {{P50}}, p95 {{P95}}. The deployed app has a `/api/parity` endpoint that reruns all 284 questions against the live database, so the numbers above are checkable against what is actually serving.
+A vector index with date metadata can filter passages by date. It does not say which trial finding a passage supports, in which direction, or that two differently worded interventions are the same node.
 
-## What HydraDB and SelfGraph made possible
+HydraDB itself changed speed, not answers. The same retriever on an in-memory store produced byte-identical reader requests for every question and run. Retrieval p50 was 64 ms on HydraDB against 1,749 ms for the reranker on my laptop. Reader cost is about $0.002 per question on Haiku for every retrieval arm; extracting the graph cost $1.92 once.
 
-Honest version: a graph data model is what wins here, and you could store it elsewhere. What HydraDB and SelfGraph gave me was the parts that turn a benchmark trick into a product a regulated buyer could trust.
+## You can check all of it
 
-- **Time-aware reads.** SelfGraph's `as_of` reads let me ask "what did the evidence say before this review was published", which is the supersession question reviewers actually have. I did not have to build bitemporal storage.
-- **Provenance on every fact.** Each Finding carries its source study, so the verdict can always show the quote and date it rests on.
-- **Answerability checks.** `check_answerable` gives a principled place to abstain, instead of letting the reader guess.
-- **A durable, queryable store.** The graph persists, serves the live app and the parity run from the same data, and can be inspected with Cypher during development.
+Every model call is cached by a hash of its full request, and the cache is public. From a fresh clone, `make eval` replays all 13 arms × 3 runs offline in about 12 minutes, with no API key; a cache miss is an error. My recorded replay matched 11,050 of 11,076 records exactly and every statistical comparison. The other 26 are one question MedEvidence lists twice: both copies were sent at once and a cache race kept one answer. That race is now fixed, and the committed results stay as scored.
 
-## Limitations
+## Fixes sent upstream
 
-- 284 questions is small. The 95% interval is about plus or minus 5.5 points for a single arm, which is why everything is paired and the CI is on the difference.
-- 329 studies is a small corpus. Real reference checking runs over the open literature, where coverage gaps are the main failure mode.
-- Gold labels come from Cochrane conclusions, which are themselves judgement calls on uncertain evidence.
-- Finding extraction uses an LLM. Extraction errors flow into the graph. The error taxonomy in the repo counts them.
-- The reader model may have seen these Cochrane reviews in training. The closed-book arm ({{ACC_CLOSED}}) measures how much.
-- Retraction checks are not built yet. Corroborate does not flag retracted studies today.
+Building on HydraDB surfaced two SelfGraph performance problems, filed with failing fixtures and ready fixes. `check_answerable` reads the whole namespace on HydraDB; one call took 485 s on our graph, and the fix takes a repeat check at 10,000 relations from about 75 s to 2.5 s ([#1597](https://github.com/hydra-db/selfgraph/issues/1597)). Time-travel reads skip the seed index; at 10,000 entities the fix takes `as_of` and `known_at` searches from 7.3 to 8.0 s down to 3.5 to 3.7 s, and from 40,004 rows read to 14 ([#1598](https://github.com/hydra-db/selfgraph/issues/1598)). Both wait for maintainer approval before a PR.
 
-## Try it
+## What I would do next
 
-- Demo: {{DEMO_URL}}
-- Code, preregistration and every result file: https://github.com/Adwaitbytes/corroborate
-- Walkthrough video: {{VIDEO_URL}}
+1. Let the reranker choose the evidence and let the graph attach path, quote and date to whatever the reader cites. If the graph never touches the reader's input, accuracy equals the baseline's by construction. That is a hypothesis to test, not a result.
+2. Show the tally to the human, not the model.
+3. Abstain from structure, not from a hint.
+4. Rerun on a harder, open-literature corpus where completeness and dates matter more, preregistered again.
 
-`make eval` replays every cached model call offline and regenerates every table in this post. If a number here does not match what it prints, that is a bug and I want to hear about it.
+I expected to write a different post. This one is more useful.
 
-Built by Adwait Keshari for the HydraDB hackathon, on HydraDB and SelfGraph.
+Code, preregistration and every result file: https://github.com/Adwaitbytes/corroborate
+Live demo: https://corroborate.vercel.app
+
+Adwait Keshari
+
+---
+
+## Image and table plan
+
+| # | Placement | Asset | Source | Notes |
+|---|---|---|---|---|
+| 1 | Header image | Screenshot of the live demo: a verdict card with two study rows expanded (quote, date, graph path) | https://corroborate.vercel.app, real capture | No generated imagery. Crop to 1500 × 500 for the X header. |
+| 2 | After "The fair test" | Screenshot of `git log --format='%h %ad %s' --date=iso -- PREREGISTRATION.md` in a terminal, highlighting `88cebe3` | Repo | Shows the protocol predates scoring. |
+| 3 | After "The result" | Dot-and-whisker chart: accuracy mean ± sd for oracle, hybrid_rerank, bm25, hybrid, hipporag2, dense, hydragraph, closed_book, with hydragraph highlighted in the accent colour and the rest neutral | `results/summary.json` | Sorted by accuracy. Caption: "284 questions, 3 runs. Preregistered H1 not supported." |
+| 4 | After "The result" | Table image of the H1 row: Δ -0.032, CI [-0.076, +0.012], b / c 12 / 21, McNemar p 0.163 | `results/RESULTS.md` | Plain table, same type as the chart. |
+| 5 | In "Why it lost" | Two-bar chart: tally questions (n = 133), hydragraph 0.629 vs aggregation off 0.659, with the CI of the difference in the caption | `results/analysis.json` (`tally`) | Label "exploratory" on the chart. |
+| 6 | In "What the graph still does" | Screen recording GIF, 6 s: dragging `as_of` back so a later study drops out; then a claim returning "insufficient data" | Live demo | Real capture only. |
+| 7 | In "You can check all of it" | Terminal screenshot of the replay log tail: "39 of 39 arm-runs ... (0 live calls)" and the `compare_replay.py` summary | `docs/REPRODUCE.md` | Crop to the lines quoted in that file. |
+
+Chart style: one typeface, neutral greys for baselines, one accent for `hydragraph`, error bars visible, y-axis starting at 0.3 with the break marked, direct labels instead of a legend.
+
+## Posting checklist
+
+- [ ] Recheck every number against `results/summary.json` and `results/analysis.json`
+- [ ] Confirm https://corroborate.vercel.app loads and the `as_of` and abstention examples in image 6 still behave as shown
+- [ ] If `results/parity.json` and `results/loadtest.json` exist by posting time, add one sentence with their numbers under "You can check all of it"; otherwise leave production numbers out
+- [ ] Check #1597 and #1598 status; if approved or merged, update the last sentence of "Fixes sent upstream"
+- [ ] Add the walkthrough video link once uploaded
