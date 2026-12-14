@@ -1,0 +1,1133 @@
+{
+  "baseline": "hybrid_rerank",
+  "primary": "hydragraph",
+  "resamples": 10000,
+  "arms": {
+    "bm25": {
+      "arm": "bm25",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.5915492957746479,
+        "sd": 0.012695603082619664,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.5965520085232935,
+        "sd": 0.016218690083140815,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.6792420327304048,
+        "sd": 0.024710913741626893,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.7807017543859649,
+        "sd": 0.040198032411893354,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 0.8705651311382209,
+        "sd": 0.002133959126365425,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.7456659146799991,
+        "sd": 0.003619230911481562,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.8907566611791964,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 0.9976525821596244,
+        "sd": 0.00406584696612412,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.0019603823943661973,
+        "sd": 1.0101891145784451e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 16655.672535211266,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 589.6302816901408,
+        "sd": 2.0203782291569854,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 3063.5048750009446,
+        "p95": 5741.32186465049,
+        "p99": 8181.96736876824
+      }
+    },
+    "closed_book": {
+      "arm": "closed_book",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.3779342723004695,
+        "sd": 0.013330770764789357,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.3636719230993604,
+        "sd": 0.014138241076829691,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.21832224238757814,
+        "sd": 0.010686053446193314,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.31578947368421056,
+        "sd": 0.02631578947368421,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": null,
+        "sd": null,
+        "n_runs": 0
+      },
+      "citation_recall": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 1.0,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.00036108438967136154,
+        "sd": 3.525404238706115e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 573.9894366197183,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 607.3708920187793,
+        "sd": 7.0508084774122635,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 3399.2843125015497,
+        "p95": 5264.176389401291,
+        "p99": 7851.690375670441
+      }
+    },
+    "dense": {
+      "arm": "dense",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.5774647887323944,
+        "sd": 0.0035211267605633756,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.5830773463550089,
+        "sd": 0.005612299126864697,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.6492018334123597,
+        "sd": 0.03831769781071555,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.6315789473684211,
+        "sd": 0.026315789473684237,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 0.864326470581407,
+        "sd": 0.010657599987284347,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.7786517082291731,
+        "sd": 0.015115023121370396,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.9249817084324127,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 1.0,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.002053656338028169,
+        "sd": 1.513676042184198e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 17467.302816901407,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 613.8521126760564,
+        "sd": 3.027352084368433,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 3112.5552079993213,
+        "p95": 5620.829816451256,
+        "p99": 8169.161214918206
+      }
+    },
+    "hipporag2": {
+      "arm": "hipporag2",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.57981220657277,
+        "sd": 0.012365790789733246,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.5862180255555166,
+        "sd": 0.010486968954130583,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.7013654769752331,
+        "sd": 0.04217618087730451,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.6929824561403509,
+        "sd": 0.015193428136569083,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 0.873022034119943,
+        "sd": 0.006971987902886435,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.7796666361807207,
+        "sd": 0.002693261547168804,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.937455033229681,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 0.9964788732394366,
+        "sd": 0.0060987704491861795,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.0020697106807511735,
+        "sd": 4.7336459603804454e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 17652.816901408452,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 608.8579812206573,
+        "sd": 9.467291920760728,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 3112.4097289994097,
+        "p95": 5715.199326851506,
+        "p99": 8104.685448910244
+      }
+    },
+    "hybrid": {
+      "arm": "hybrid",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.5809859154929577,
+        "sd": 0.0035211267605633756,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.5864007317913679,
+        "sd": 0.0008262522902257961,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.7056136275648471,
+        "sd": 0.03812379126912797,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.7105263157894738,
+        "sd": 0.045580284409707315,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 0.86873176982394,
+        "sd": 0.015552956316784303,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.7751351543605066,
+        "sd": 0.001048669552532584,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.9240747515395403,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 0.9964788732394366,
+        "sd": 0.0035211267605633756,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.0020106079812206574,
+        "sd": 3.0351430160731054e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 17093.943661971833,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 602.4272300469484,
+        "sd": 6.070286032146041,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 3075.2613540007587,
+        "p95": 5702.616168599707,
+        "p99": 8350.092730408875
+      }
+    },
+    "hybrid_rerank": {
+      "arm": "hybrid_rerank",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.6091549295774648,
+        "sd": 0.009316025743185167,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.6190961878259779,
+        "sd": 0.009913139747935054,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.76638480585849,
+        "sd": 0.035354052948714285,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.7456140350877193,
+        "sd": 0.015193428136569147,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 0.8769648624365605,
+        "sd": 0.009049820889150325,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.7921823872528098,
+        "sd": 0.007863597927653738,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.9450285043594903,
+        "sd": 1.3597399555105182e-16,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 0.9964788732394366,
+        "sd": 0.0035211267605633756,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.0019733228873239435,
+        "sd": 3.915105440470043e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 16741.978873239437,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 598.25,
+        "sd": 7.830210880940019,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 4648.638125001526,
+        "p95": 7466.756559900381,
+        "p99": 10568.242299912565
+      }
+    },
+    "hydragraph": {
+      "arm": "hydragraph",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.5669014084507042,
+        "sd": 0.007042253521126751,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.5720922233038627,
+        "sd": 0.006514912013823945,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.6014801110083257,
+        "sd": 0.006601133311715586,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.7280701754385964,
+        "sd": 0.015193428136569083,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 0.8895268272838445,
+        "sd": 0.005685629629610938,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.7510980021543402,
+        "sd": 0.0037556720480122078,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.9319528280795887,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 0.9964788732394366,
+        "sd": 0.0035211267605633756,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.002112266549295775,
+        "sd": 3.1917673969522683e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 17766.767605633802,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 671.1795774647887,
+        "sd": 6.383534793904305,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 3510.911395500443,
+        "p95": 5989.300011051273,
+        "p99": 8148.154239829565
+      }
+    },
+    "hydragraph_abstention_off": {
+      "arm": "hydragraph_abstention_off",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.5821596244131455,
+        "sd": 0.007329809857275106,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.5852629406763935,
+        "sd": 0.007889861743456291,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.6502526441326931,
+        "sd": 0.03442198104342322,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.6842105263157894,
+        "sd": 0.05263157894736842,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 0.8709293871995807,
+        "sd": 0.009231710823133796,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.7652607564579395,
+        "sd": 0.00191362478966526,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.9319528280795887,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 0.9964788732394366,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.002095650117370892,
+        "sd": 8.374404920526136e-07,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 17706.683098591548,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 649.9636150234742,
+        "sd": 1.674880984105187,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 3999.4135204992745,
+        "p95": 11449.819632999577,
+        "p99": 19466.398662839565
+      }
+    },
+    "hydragraph_aggregation_off": {
+      "arm": "hydragraph_aggregation_off",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.5809859154929577,
+        "sd": 0.016135829911816318,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.587460175869836,
+        "sd": 0.013507209651703858,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.6320303480125351,
+        "sd": 0.017440251983717212,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.7368421052631579,
+        "sd": 0.026315789473684237,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 0.8821280256014021,
+        "sd": 0.004340231211074758,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.7560382497002216,
+        "sd": 0.006544740329996009,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.9319528280795887,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 0.9964788732394366,
+        "sd": 0.0035211267605633756,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.0020820642018779343,
+        "sd": 5.803067502081257e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 17693.5,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 625.4284037558685,
+        "sd": 11.606135004162269,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 3291.653229502117,
+        "p95": 5842.624948398402,
+        "p99": 8112.07754458821
+      }
+    },
+    "hydragraph_memory": {
+      "arm": "hydragraph_memory",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.5669014084507042,
+        "sd": 0.007042253521126751,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.5720922233038627,
+        "sd": 0.006514912013823945,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.6014801110083257,
+        "sd": 0.006601133311715586,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.7280701754385964,
+        "sd": 0.015193428136569083,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 0.8893751540493229,
+        "sd": 0.005874503361484235,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.7499242932341524,
+        "sd": 0.004726638178043008,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.9319528280795887,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 0.9964788732394366,
+        "sd": 0.0035211267605633756,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.0021122847417840377,
+        "sd": 3.200994895564567e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 17766.767605633802,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 671.2159624413144,
+        "sd": 6.401989791129294,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 3652.7374790002796,
+        "p95": 6300.446410350557,
+        "p99": 8630.220429829971
+      }
+    },
+    "hydragraph_traversal_off": {
+      "arm": "hydragraph_traversal_off",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.5892018779342724,
+        "sd": 0.018069019152981963,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.5997888195597539,
+        "sd": 0.016923788866504405,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.6452872854352966,
+        "sd": 0.025529109241879695,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.7807017543859649,
+        "sd": 0.015193428136569083,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 0.8838717102610746,
+        "sd": 0.014127151814654917,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.7521175029977846,
+        "sd": 0.010778566642495638,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.9378018108651912,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 0.9953051643192489,
+        "sd": 0.005378609970605439,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.002097330281690141,
+        "sd": 5.351371624475685e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 17729.306338028167,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 648.7992957746479,
+        "sd": 10.702743248950966,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 3345.8126665004784,
+        "p95": 5891.4069375002655,
+        "p99": 7771.9418425000285
+      }
+    },
+    "hydragraph_vector_seed_off": {
+      "arm": "hydragraph_vector_seed_off",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.5305164319248826,
+        "sd": 0.010757219941210937,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.5261117252935533,
+        "sd": 0.008617041474696671,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.4136825649983545,
+        "sd": 0.014850548652577546,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.8157894736842105,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 0.8694228980111333,
+        "sd": 0.010514799554843295,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.620469534377985,
+        "sd": 0.0026990488049742265,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 0.7224244456638823,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 0.9953051643192489,
+        "sd": 0.00203292348306206,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.0017679252347417842,
+        "sd": 1.659601897537082e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 14718.242957746479,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 592.2018779342723,
+        "sd": 3.3192037950740643,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 3135.872458499989,
+        "p95": 5720.822590099929,
+        "p99": 6468.505189489995
+      }
+    },
+    "oracle": {
+      "arm": "oracle",
+      "runs": 3,
+      "n_questions": 284,
+      "accuracy": {
+        "mean": 0.6150234741784036,
+        "sd": 0.008861308022618239,
+        "n_runs": 3
+      },
+      "macro_f1": {
+        "mean": 0.627829248426029,
+        "sd": 0.00953280288387719,
+        "n_runs": 3
+      },
+      "insufficient_precision": {
+        "mean": 0.7750257997936015,
+        "sd": 0.03306804947370921,
+        "n_runs": 3
+      },
+      "insufficient_recall": {
+        "mean": 0.7192982456140351,
+        "sd": 0.015193428136569083,
+        "n_runs": 3
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "citation_recall": {
+        "mean": 0.8512562750238807,
+        "sd": 0.005531756191030485,
+        "n_runs": 3
+      },
+      "study_recall": {
+        "mean": 1.0,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "parse_rate": {
+        "mean": 0.9976525821596244,
+        "sd": 0.00406584696612412,
+        "n_runs": 3
+      },
+      "cost_per_question": {
+        "mean": 0.0010863481220657278,
+        "sd": 3.993798479648038e-06,
+        "n_runs": 3
+      },
+      "input_tokens_per_question": {
+        "mean": 8396.045774647888,
+        "sd": 0.0,
+        "n_runs": 3
+      },
+      "output_tokens_per_question": {
+        "mean": 493.487089201878,
+        "sd": 7.987596959296122,
+        "n_runs": 3
+      },
+      "latency_ms": {
+        "n": 852,
+        "p50": 2607.9341450003994,
+        "p95": 4855.4894036522455,
+        "p99": 7497.879429578795
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "arm": "bm25",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "secondary",
+      "n": 284,
+      "accuracy_arm": 0.5950704225352113,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": -0.0035211267605633804,
+      "ci_low": -0.044281026671026194,
+      "ci_high": 0.03731343283582089,
+      "mcnemar_b": 18,
+      "mcnemar_c": 19,
+      "p_value": 1.0,
+      "p_holm": 1.0,
+      "recall_delta": -0.05427184318029389,
+      "recall_ci_low": -0.08040474680639301,
+      "recall_ci_high": -0.03267741063885474
+    },
+    {
+      "arm": "closed_book",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "secondary",
+      "n": 284,
+      "accuracy_arm": 0.3873239436619718,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": -0.2112676056338028,
+      "ci_low": -0.2881944444444444,
+      "ci_high": -0.13311629916845744,
+      "mcnemar_b": 27,
+      "mcnemar_c": 87,
+      "p_value": 1.5261651463770288e-08,
+      "p_holm": 1.9840146902901375e-07,
+      "recall_delta": -0.9450285043594904,
+      "recall_ci_low": -0.9769362809252364,
+      "recall_ci_high": -0.9096362621583346
+    },
+    {
+      "arm": "dense",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "secondary",
+      "n": 284,
+      "accuracy_arm": 0.573943661971831,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": -0.02464788732394366,
+      "ci_low": -0.0634933906673037,
+      "ci_high": 0.013422818791946308,
+      "mcnemar_b": 16,
+      "mcnemar_c": 23,
+      "p_value": 0.3367836351899315,
+      "p_holm": 1.0,
+      "recall_delta": -0.02004679592707762,
+      "recall_ci_low": -0.04720854257719674,
+      "recall_ci_high": 0.003996678435113129
+    },
+    {
+      "arm": "hipporag2",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "secondary",
+      "n": 284,
+      "accuracy_arm": 0.5669014084507042,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": -0.03169014084507042,
+      "ci_low": -0.07636363636363637,
+      "ci_high": 0.009647080178404719,
+      "mcnemar_b": 13,
+      "mcnemar_c": 22,
+      "p_value": 0.175465248990804,
+      "p_holm": 1.0,
+      "recall_delta": -0.007573471129809159,
+      "recall_ci_low": -0.030179354703952627,
+      "recall_ci_high": 0.013580635178017228
+    },
+    {
+      "arm": "hybrid",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "secondary",
+      "n": 284,
+      "accuracy_arm": 0.5774647887323944,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": -0.02112676056338028,
+      "ci_low": -0.0625,
+      "ci_high": 0.020835148083623665,
+      "mcnemar_b": 17,
+      "mcnemar_c": 23,
+      "p_value": 0.42959050784338615,
+      "p_holm": 1.0,
+      "recall_delta": -0.020953752819950003,
+      "recall_ci_low": -0.045712363458118875,
+      "recall_ci_high": -1.9525326054036425e-05
+    },
+    {
+      "arm": "hydragraph",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "primary",
+      "n": 284,
+      "accuracy_arm": 0.5669014084507042,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": -0.03169014084507042,
+      "ci_low": -0.07598814589665653,
+      "ci_high": 0.011561251590153315,
+      "mcnemar_b": 12,
+      "mcnemar_c": 21,
+      "p_value": 0.16275565745308995,
+      "p_holm": null,
+      "recall_delta": -0.013075676279901631,
+      "recall_ci_low": -0.04030271223072561,
+      "recall_ci_high": 0.012969441999344132
+    },
+    {
+      "arm": "hydragraph",
+      "baseline": "hybrid_rerank",
+      "subset": "multi-study",
+      "family": "secondary",
+      "n": 155,
+      "accuracy_arm": 0.5870967741935483,
+      "accuracy_baseline": 0.5935483870967742,
+      "delta": -0.0064516129032258064,
+      "ci_low": -0.07058823529411765,
+      "ci_high": 0.06,
+      "mcnemar_b": 10,
+      "mcnemar_c": 11,
+      "p_value": 1.0,
+      "p_holm": 1.0,
+      "recall_delta": -0.017506400409626217,
+      "recall_ci_low": -0.05878420997467326,
+      "recall_ci_high": 0.021054492382617387
+    },
+    {
+      "arm": "hydragraph",
+      "baseline": "hybrid_rerank",
+      "subset": "single-study",
+      "family": "secondary",
+      "n": 129,
+      "accuracy_arm": 0.5426356589147286,
+      "accuracy_baseline": 0.6046511627906976,
+      "delta": -0.06201550387596899,
+      "ci_low": -0.12037037037037036,
+      "ci_high": -0.013333333333333334,
+      "mcnemar_b": 2,
+      "mcnemar_c": 10,
+      "p_value": 0.03857421875,
+      "p_holm": 0.42431640625,
+      "recall_delta": -0.007751937984496124,
+      "recall_ci_low": -0.03676470588235294,
+      "recall_ci_high": 0.017699115044247787
+    },
+    {
+      "arm": "hydragraph_abstention_off",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "secondary",
+      "n": 284,
+      "accuracy_arm": 0.573943661971831,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": -0.02464788732394366,
+      "ci_low": -0.06885245901639345,
+      "ci_high": 0.019545570671265222,
+      "mcnemar_b": 13,
+      "mcnemar_c": 20,
+      "p_value": 0.296206368599087,
+      "p_holm": 1.0,
+      "recall_delta": -0.013075676279901631,
+      "recall_ci_low": -0.04030271223072561,
+      "recall_ci_high": 0.012969441999344132
+    },
+    {
+      "arm": "hydragraph_aggregation_off",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "secondary",
+      "n": 284,
+      "accuracy_arm": 0.5845070422535211,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": -0.014084507042253521,
+      "ci_low": -0.05901639344262295,
+      "ci_high": 0.0299625468164794,
+      "mcnemar_b": 15,
+      "mcnemar_c": 19,
+      "p_value": 0.6075913612730801,
+      "p_holm": 1.0,
+      "recall_delta": -0.013075676279901631,
+      "recall_ci_low": -0.04030271223072561,
+      "recall_ci_high": 0.012969441999344132
+    },
+    {
+      "arm": "hydragraph_memory",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "secondary",
+      "n": 284,
+      "accuracy_arm": 0.5669014084507042,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": -0.03169014084507042,
+      "ci_low": -0.07598814589665653,
+      "ci_high": 0.011561251590153315,
+      "mcnemar_b": 12,
+      "mcnemar_c": 21,
+      "p_value": 0.16275565745308995,
+      "p_holm": 1.0,
+      "recall_delta": -0.013075676279901631,
+      "recall_ci_low": -0.04030271223072561,
+      "recall_ci_high": 0.012969441999344132
+    },
+    {
+      "arm": "hydragraph_traversal_off",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "secondary",
+      "n": 284,
+      "accuracy_arm": 0.6091549295774648,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": 0.01056338028169014,
+      "ci_low": -0.026938301938301917,
+      "ci_high": 0.04776170342825123,
+      "mcnemar_b": 16,
+      "mcnemar_c": 13,
+      "p_value": 0.711071103811264,
+      "p_holm": 1.0,
+      "recall_delta": -0.007226693494299128,
+      "recall_ci_low": -0.03398308278246661,
+      "recall_ci_high": 0.018920923520923522
+    },
+    {
+      "arm": "hydragraph_vector_seed_off",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "secondary",
+      "n": 284,
+      "accuracy_arm": 0.5211267605633803,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": -0.07746478873239436,
+      "ci_low": -0.13385826771653545,
+      "ci_high": -0.025559105431309903,
+      "mcnemar_b": 14,
+      "mcnemar_c": 36,
+      "p_value": 0.0026021714567221466,
+      "p_holm": 0.03122605748066576,
+      "recall_delta": -0.22260405869560798,
+      "recall_ci_low": -0.2913963887429481,
+      "recall_ci_high": -0.15705757518727445
+    },
+    {
+      "arm": "oracle",
+      "baseline": "hybrid_rerank",
+      "subset": "all",
+      "family": "secondary",
+      "n": 284,
+      "accuracy_arm": 0.6056338028169014,
+      "accuracy_baseline": 0.5985915492957746,
+      "delta": 0.007042253521126761,
+      "ci_low": -0.04745762711864407,
+      "ci_high": 0.05860805860805861,
+      "mcnemar_b": 25,
+      "mcnemar_c": 23,
+      "p_value": 0.8854334972865135,
+      "p_holm": 1.0,
+      "recall_delta": 0.054971495640509724,
+      "recall_ci_low": 0.023063719074763473,
+      "recall_ci_high": 0.09036373784166536
+    }
+  ]
+}
