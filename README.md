@@ -1,12 +1,32 @@
 # Corroborate
 
+**What works.** Every finding quote the graph stores is a verbatim span of its source study, up to case and whitespace (4,606 of 4,606; non-verbatim quotes are dropped at extraction). The API answers "as of" a date by keeping only studies published by then, and returns *insufficient data* without calling the model when nothing matches. The whole benchmark replays offline from a published cache with every preregistered comparison unchanged; the only differing records come from one duplicated benchmark question. A check costs about $0.002 in model calls, and HydraDB graph retrieval took 64 ms at p50 in the benchmark (local HydraDB on a laptop). **What does not:** on the preregistered benchmark it is not more accurate than a hybrid retriever with a reranker (0.567 versus 0.609), as the next sections show.
+
 Corroborate checks a clinical claim such as "drug A lowers pain compared with placebo" against the trials behind it. It parses the claim into intervention, comparator and outcome, walks a SelfGraph evidence graph stored in HydraDB to every trial finding on that comparison, and answers with a verdict, the graph path to each study, a verbatim sentence from each study, the study dates, and an explicit "insufficient data" when nothing in the graph answers the claim. We tested it against the strongest fair baselines we could build on MedEvidence, under a preregistered protocol. It did not beat them. This README reports that result and what we learned from it.
 
 **Live demo:** https://corroborate.vercel.app
 
-> **Live production check** (HydraDB running inside the deployed backend on Vercel): `/api/parity` replayed all 284 benchmark questions and matched the committed scored run on 284 of 284 retrievals and 284 of 284 verdicts, with 0 errors ([results/parity.json](results/parity.json)). Load test, 300 requests at concurrency 20 ([results/loadtest.json](results/loadtest.json)): the first run on a freshly deployed backend completed 260 of 300 (40 failed as connection errors or timeouts that never reached the API; p50 707 ms, p95 7,993 ms, p99 9,629 ms over successes). The rerun completed 300 of 300 with 0 errors (p50 485 ms, p95 633 ms, p99 764 ms). The web app now retries a stalled call once after 30 s.
+Production parity and load-test results from the deployed backend are in [results/parity.json](results/parity.json) and [results/loadtest.json](results/loadtest.json); the numbers in this README come from the offline benchmark only.
 
-Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full results](results/RESULTS.md) · [post-hoc analysis](results/ANALYSIS.md) · [reproduce](docs/REPRODUCE.md) · [replay cache on Hugging Face](https://huggingface.co/datasets/Adwaitkeshari/corroborate-eval-cache) · [upstream issues](oss/FILED.md)
+Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full results](results/RESULTS.md) · [post-hoc analysis](results/ANALYSIS.md) · [reproduce](docs/REPRODUCE.md) · [replay cache on Hugging Face](https://huggingface.co/datasets/Adwaitkeshari/corroborate-eval-cache) · [upstream issues](oss/FILED.md) · [go-to-market](docs/GTM.md) · [X article](docs/X_ARTICLE.md) · [walkthrough script](docs/WALKTHROUGH_SCRIPT.md) · [launch storyboard](docs/LAUNCH_VIDEO.md)
+
+## Judge it in 90 seconds
+
+| what you want to check | where |
+|---|---|
+| Benchmark and split | [PREREGISTRATION.md](PREREGISTRATION.md): frozen protocol, all MedEvidence questions, pinned dataset revision and checksum, folds by Cochrane review |
+| Baselines | [results/RESULTS.md](results/RESULTS.md): `bm25`, `dense`, `hybrid`, `hybrid_rerank`, `hipporag2` (a reimplementation), `closed_book` floor, `oracle` ceiling |
+| Statistics | [Preregistered tests](#preregistered-tests): cluster-bootstrap CIs, exact McNemar, Holm correction, mean ± sd over three runs |
+| Ablations | [Ablations](#ablations-including-the-in-memory-control), including the HydraDB versus in-memory store control |
+| Error taxonomy | [results/ANALYSIS.md](results/ANALYSIS.md) and [Why the graph system lost](#why-the-graph-system-lost) |
+| Live app | https://corroborate.vercel.app |
+| Parity | https://corroborate-backend.vercel.app/api/parity and [results/parity.json](results/parity.json) |
+| Load test | [results/loadtest.json](results/loadtest.json) |
+| Reproduce | [docs/REPRODUCE.md](docs/REPRODUCE.md): `make data cache eval`, offline; `make verify` |
+| Open source | [selfgraph issue A](https://github.com/hydra-db/selfgraph/issues/1597) and [selfgraph issue B](https://github.com/hydra-db/selfgraph/issues/1598), both approved for a PR by a maintainer. PR A: pending. PR B: pending |
+| Go-to-market | [docs/GTM.md](docs/GTM.md) |
+| Article | [docs/X_ARTICLE.md](docs/X_ARTICLE.md) |
+| Videos | TODO: walkthrough video link. TODO: launch video link |
 
 ## Headline result, honestly
 
@@ -212,6 +232,6 @@ The protocol, hypotheses, metrics and statistics were frozen in [PREREGISTRATION
 
 ## License
 
-The code is MIT-licensed (see `LICENSE`). HydraDB is licensed separately by its authors (ELv2).
+Code: MIT, see [LICENSE](LICENSE).
 
 MedEvidence (Zhang et al., ICLR 2026) is MIT-licensed. The replay cache on Hugging Face contains MedEvidence text and `claude-haiku-5-5` outputs and is released under MIT; see its dataset card.

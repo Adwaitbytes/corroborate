@@ -1,0 +1,25 @@
+# Corroborate
+
+> Checks a clinical claim against the trials behind it using a SelfGraph evidence graph stored in HydraDB, and benchmarks that retriever on MedEvidence under a preregistered protocol. The graph retriever did not beat a hybrid retriever with a reranker. Author: Adwait Keshari.
+
+## Claims and evidence
+
+- [README](README.md): result, tables generated from the result files, limitations
+- [Preregistration](PREREGISTRATION.md): protocol, hypotheses, frozen split
+- [Results](results/RESULTS.md): per-arm metrics, confidence intervals, preregistered tests
+- [Post-hoc analysis](results/ANALYSIS.md): descriptive error taxonomy
+- [Parity](results/parity.json) and [load test](results/loadtest.json): deployed backend
+- [Upstream issues](oss/FILED.md): SelfGraph performance issues with fixtures
+
+## Verify
+
+- [Reproduce](docs/REPRODUCE.md): `make verify` (offline, prints VERIFY PASS) and `make data cache eval` (full offline replay)
+- [Agent notes](AGENTS.md): file map and verification details
+
+## Optional
+
+- [Go-to-market](docs/GTM.md)
+- [X article](docs/X_ARTICLE.md)
+- [Walkthrough script](docs/WALKTHROUGH_SCRIPT.md)
+- [Launch storyboard](docs/LAUNCH_VIDEO.md)
+- Live app: https://corroborate.vercel.app

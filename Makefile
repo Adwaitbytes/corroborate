@@ -9,7 +9,7 @@ EVAL_ARMS ?= $(ARMS) $(ABLATIONS)
 export OMP_NUM_THREADS ?= 4
 export TOKENIZERS_PARALLELISM ?= false
 
-.PHONY: data cache test check check-readme tune eval report analysis $(addprefix run-,$(EVAL_ARMS)) hydra-up hydra-down hydra-logs graph-extract graph-load graph-recall
+.PHONY: data cache test check check-readme verify tune eval report analysis $(addprefix run-,$(EVAL_ARMS)) hydra-up hydra-down hydra-logs graph-extract graph-load graph-recall
 
 data:
 	scripts/fetch_data.sh
@@ -29,6 +29,17 @@ check: test check-readme
 
 check-readme:
 	$(UV) python ../scripts/check_readme_numbers.py
+
+# Offline: make check, then rebuild summary.json and RESULTS.md from the committed run files into a
+# git-ignored scratch copy and require both byte-identical to the committed ones. No cache, no API key.
+VERIFY_DIR := bench/.cache/verify-results
+verify:
+	HF_HUB_OFFLINE=1 $(MAKE) check
+	@mkdir -p $(VERIFY_DIR) && cp -R results/. $(VERIFY_DIR)/
+	@$(UV) python -m bench.report --results-dir ../$(VERIFY_DIR) >/dev/null
+	@cmp -s results/summary.json $(VERIFY_DIR)/summary.json && cmp -s results/RESULTS.md $(VERIFY_DIR)/RESULTS.md \
+		|| { echo "VERIFY FAIL: summary.json or RESULTS.md does not follow from the committed run files" >&2; exit 1; }
+	@echo "VERIFY PASS"
 
 # Cross-fit retrieval tuning on study recall; writes results/tuning/*.json.
 tune:

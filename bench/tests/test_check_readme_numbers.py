@@ -96,3 +96,11 @@ def test_main_fails_cleanly_without_readme(
 ) -> None:
     assert main(["--readme", str(tmp_path / "missing.md"), "--results", str(RESULTS)]) == 1
     assert "does not exist" in capsys.readouterr().err
+
+
+def test_digits_in_links_and_code_do_not_make_a_table_numeric(
+    files: tuple[dict[str, Json], dict[str, Json]],
+) -> None:
+    links = "\n| ask | where |\n|---|---|\n| OSS | [issue A](https://x.test/1597), `make eval` |\n"
+    assert check(_readme(files) + links, *files) == []
+    assert check(_readme(files) + links.replace("issue A", "issue 1597"), *files) != []
