@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-export type HeroImage = "aqueduct" | "colonnade" | "caryatids" | "ruins";
+export type HeroImage = "aqueduct" | "colonnade" | "caryatids" | "ruins" | "amphora";
 
 type Props = {
   image: HeroImage;

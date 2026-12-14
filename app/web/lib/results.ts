@@ -21,6 +21,8 @@ const armSummarySchema = z.object({
   study_recall: meanSd,
   citation_precision: meanSd,
   cost_per_question: meanSd,
+  input_tokens_per_question: meanSd,
+  output_tokens_per_question: meanSd,
   latency_ms: z.object({ n: z.number().int(), p50: z.number().nullable(), p95: z.number().nullable(), p99: z.number().nullable() }),
 });
 export type ArmSummary = z.infer<typeof armSummarySchema>;
