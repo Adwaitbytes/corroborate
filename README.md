@@ -87,6 +87,7 @@ Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full re
 | Statistics | [Preregistered tests](#preregistered-tests): cluster-bootstrap CIs, exact McNemar, Holm correction, mean ± sd over three runs |
 | Ablations | [Ablations](#ablations-including-the-in-memory-control), including the HydraDB versus in-memory store control |
 | Error taxonomy | [results/ANALYSIS.md](results/ANALYSIS.md) and [Why the graph system lost](#why-the-graph-system-lost) |
+| as_of and provenance audit | [results/AUDIT.md](results/AUDIT.md) and [the audit table](#as_of-and-provenance-audit-post-hoc-descriptive): `make audit`, also run by `make verify`; no key, no model call, no HydraDB |
 | Live app | https://corroborate.vercel.app |
 | Parity | https://corroborate-backend.vercel.app/api/parity and [results/parity.json](results/parity.json) |
 | Load test | [results/loadtest.json](results/loadtest.json) |
@@ -203,6 +204,22 @@ The oracle ceiling (the paper's setting, gold studies handed to the reader) is b
 ### Trust, latency and cost
 
 Means over three runs. Retrieval latency is measured on a laptop (Apple silicon, models on MPS); reader latency is the Anthropic API under each run's concurrency, so it also reflects API load at the time.
+
+#### as_of and provenance audit (post-hoc, descriptive)
+
+`make audit` (`bench/src/bench/audit.py`, also run by `make verify`) replays the studies the `hydragraph` arm returned for every question, identical in all three runs, through the API's own `ClaimChecker.check` at a grid of cutoffs plus the day of and the day before each retrieved study's date, with a counting reader in place of the model. It then re-checks every finding in `results/graph/findings.jsonl` against its source chunk and every edge of the graph facts SelfGraph loads. No retriever, reader, threshold or score was changed; HydraDB retrieval itself is not re-run, and SAME_AS synonym edges (built from embeddings) are not audited. Every MedEvidence study is dated, so the undated case is covered by unit tests only. Detail in [results/AUDIT.md](results/AUDIT.md).
+
+| audit check (post-hoc, descriptive) | result |
+|---|---|
+| as_of checks (questions × cutoffs) | 7,208 (284 questions) |
+| studies returned dated after as_of (leaks) | 0 |
+| studies dated on or before as_of but dropped | 0 |
+| abstentions without a model call | 975 / 975 |
+| reader called with no study left, or skipped with one | 0 |
+| undated studies retrieved | 0 |
+| finding quotes verbatim in their chunk, up to case and whitespace | 4,606 / 4,606 |
+| findings whose study or chunk is not in the dataset | 0 |
+| graph edges not resolving to a loaded node | 0 of 18,327 |
 
 <details>
 <summary><b>Citation, abstention, parse and latency table</b>: seven arms</summary>

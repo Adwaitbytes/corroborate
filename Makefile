@@ -9,7 +9,7 @@ EVAL_ARMS ?= $(ARMS) $(ABLATIONS)
 export OMP_NUM_THREADS ?= 4
 export TOKENIZERS_PARALLELISM ?= false
 
-.PHONY: data cache test check check-readme verify tune eval report analysis efficiency $(addprefix run-,$(EVAL_ARMS)) hydra-up hydra-down hydra-logs graph-extract graph-load graph-recall
+.PHONY: data cache test check check-readme verify audit tune eval report analysis efficiency $(addprefix run-,$(EVAL_ARMS)) hydra-up hydra-down hydra-logs graph-extract graph-load graph-recall
 
 data:
 	scripts/fetch_data.sh
@@ -41,11 +41,21 @@ verify:
 	@$(UV) python -m bench.report --results-dir ../$(VERIFY_DIR) >/dev/null
 	@cmp -s results/summary.json $(VERIFY_DIR)/summary.json && cmp -s results/RESULTS.md $(VERIFY_DIR)/RESULTS.md \
 		|| { echo "VERIFY FAIL: summary.json or RESULTS.md does not follow from the committed run files" >&2; exit 1; }
+	@$(AUDIT) --results-dir ../$(VERIFY_DIR) >/dev/null || { echo "VERIFY FAIL: the as_of or provenance audit failed" >&2; exit 1; }
+	@cmp -s results/audit.json $(VERIFY_DIR)/audit.json && cmp -s results/AUDIT.md $(VERIFY_DIR)/AUDIT.md \
+		|| { echo "VERIFY FAIL: audit.json or AUDIT.md does not follow from the committed files" >&2; exit 1; }
 	@$(UV) python -m bench.efficiency --results-dir ../$(VERIFY_DIR) --svg ../$(VERIFY_DIR)/efficiency.svg >/dev/null
 	@cmp -s results/analysis.json $(VERIFY_DIR)/analysis.json && cmp -s results/ANALYSIS.md $(VERIFY_DIR)/ANALYSIS.md \
 		&& cmp -s docs/assets/efficiency.svg $(VERIFY_DIR)/efficiency.svg \
 		|| { echo "VERIFY FAIL: the efficiency section or chart does not follow from the result files" >&2; exit 1; }
 	@echo "VERIFY PASS"
+
+# Post-hoc audit, descriptive (results/audit.json, results/AUDIT.md): replays the committed hydragraph
+# retrievals through the API's as_of path and re-checks every finding's provenance. No key, no LLM call,
+# no HydraDB; exits non-zero on any leak or broken provenance.
+AUDIT := cd bench && PYTHONPATH=../app/api/src uv run python -m bench.audit
+audit:
+	$(AUDIT)
 
 # Cross-fit retrieval tuning on study recall; writes results/tuning/*.json.
 tune:

@@ -1,0 +1,49 @@
+{
+  "label": "post-hoc audit, descriptive",
+  "passed": true,
+  "provenance": {
+    "chunk_mismatch": 0,
+    "edges_skipped_empty_name": 97,
+    "evidence_offsets_located": 18327,
+    "extractions": 1673,
+    "findings": 4606,
+    "findings_in_graph": 4606,
+    "findings_without_outcome": 0,
+    "graph_edges": 18327,
+    "graph_studies": 329,
+    "not_verbatim": 0,
+    "unknown_chunk": 0,
+    "unknown_study": 0,
+    "unresolved_edges": 0,
+    "verbatim_case_whitespace": 4606,
+    "verbatim_exact": 4606
+  },
+  "temporal": {
+    "abstention_mismatches": 0,
+    "abstentions": 975,
+    "abstentions_without_model_call": 975,
+    "checks": 7208,
+    "checks_without_as_of": 284,
+    "cutoffs_per_question_mean": 25.38,
+    "grid": [
+      "1990-01-01",
+      "2000-01-01",
+      "2005-01-01",
+      "2010-01-01",
+      "2015-01-01",
+      "2020-01-01",
+      "2022-04-19",
+      "2022-04-20"
+    ],
+    "leaks": 0,
+    "newest_study_date": "2022-04-20",
+    "questions": 284,
+    "reader_calls": 6233,
+    "retrieved_studies": 2529,
+    "undated_retrieved": 0,
+    "undated_returned_with_as_of": 0,
+    "undated_returned_without_as_of": 0,
+    "unresolved_study_ids": 0,
+    "wrongly_dropped": 0
+  }
+}
