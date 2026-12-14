@@ -16,3 +16,16 @@ infra/.hydradb/
 
 # Staged into the API image by infra/deploy.md (caches and scored results); never committed.
 app/api/deploy-assets/
+
+# Launch film (HyperFrames): renders, preview caches and synthesis logs stay local.
+video/node_modules/
+video/renders/
+video/.hyperframes/
+video/.thumbnails/
+video/.waveform-cache/
+video/voice/log-*.txt
+video/voice/meta-*.json
+video/voice/request.json
+video/voice/synth-run.txt
+video/voice/lyria-log.txt
+video/assets/screens/.boxes-storage.json
