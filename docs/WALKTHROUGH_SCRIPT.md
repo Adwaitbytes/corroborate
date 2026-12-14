@@ -8,9 +8,9 @@ Every number spoken below is from `results/summary.json`, `results/analysis.json
 
 - Terminal font 18 pt or larger, browser zoom 125%.
 - Pre-run slow commands (`make eval`, `/api/parity`, the load test); show their saved output and say so on camera.
-- **TODO (demo claims), pick and verify on the live app before recording:**
-  - Claim A, for `as_of`: a multi-study comparison where moving `as_of` before the newest study removes that study from the list. Check that it actually does, on https://corroborate.vercel.app, the same day.
-  - Claim B, for abstention: a comparison with no matching study in the corpus, so the API answers "insufficient data" without a model call.
+- **Demo claims, checked against the live API on 15 Dec 2026; recheck on the day of recording:**
+  - Claim A, for `as_of`: the "PJ vs PG · pancreatic fistula" example on `/check` ("Is the overall risk of postoperative pancreatic fistula higher, lower, or the same when comparing Pancreatojejunostomy (PJ) to Pancreatogastrostomy (PG)?"). With no date it lists six studies, 2005 to 2015, verdict *no difference*. With `as_of` 2014-12-31 the two 2015 studies leave the list and the verdict becomes *uncertain effect*.
+  - Claim B, for abstention: the same claim with the `as_of` slider at its left end (2004-12-31, the year before the earliest study; checked through the API with 1950-01-01). No study survives the date filter, so the API answers "insufficient data" with cost $0 and no model call. Do not use an off-topic claim for this: retrieval still returns the nearest studies from the pool, and it is the reader, not the API, that abstains.
   - Claim C, a real loss: MedEvidence question 4 (chromoscopy vs conventional endoscopy, lesions detected; gold *higher*), which `hydragraph` answered *uncertain effect* while `hybrid_rerank` answered *higher* (README, "Why the graph system lost").
 
 ---
@@ -67,14 +67,14 @@ And the control: the same algorithm on an in-memory store instead of HydraDB. By
 
 ## 3:05 to 4:05 | Live demo: quotes, as_of, abstention, and a loss
 
-**Screen:** https://corroborate.vercel.app. Enter Claim A. Expand two study rows, then the graph path. Move `as_of` back. Enter Claim B. Then show Claim C's two answers from `results/hydragraph/run1.jsonl` and `results/hybrid_rerank/run1.jsonl` (question 4).
+**Screen:** https://corroborate.vercel.app. Enter Claim A. Expand two study rows, then the graph path. Move `as_of` back to 2014, then to the slider's left end (Claim B). Then show Claim C's two answers from `results/hydragraph/run1.jsonl` and `results/hybrid_rerank/run1.jsonl` (question 4).
 
 **Adwait:**
 "This is what the graph is for. A claim, the verdict, and each study with a verbatim quote and its date. Every one of the 4,606 extracted findings has a quote that's an exact span of its source; thirteen that weren't got dropped. This is the path: intervention, comparator, outcome, study, what it found and whether it was significant.
 
 Now `as_of`. I move the date back before the newest trial, and it leaves the list. That's the question a reviewer asks: what did we know when this claim was approved?
 
-This claim has nothing in the corpus that compares these two things. Insufficient data, no model call, zero studies.
+And before the first of these trials was published, there is nothing to go on. Insufficient data, no model call, zero studies.
 
 And one it gets wrong. Chromoscopy against conventional endoscopy, lesions detected. Cochrane says higher. The graph's tally read one no difference, one lower, one higher, and my system said uncertain. The reranker said higher. That's the tally effect in one example."
 

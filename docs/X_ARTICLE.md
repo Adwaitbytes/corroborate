@@ -47,7 +47,7 @@ None of this improves accuracy. It is what a reviewer sees, and it is in the pro
 - **A path per study:** intervention, comparator, outcome, study and year, finding direction and significance, flipped when a study reports the comparison the other way round.
 - **Verbatim quotes.** All 4,606 extracted findings carry a quote that is an exact span of its source text; 13 that were not got dropped.
 - **Time travel.** Studies are stored with their publication date as SelfGraph event time, so `as_of` shows what the evidence said on any past date.
-- **Hard abstention.** When no study matches, the API says "insufficient data" without calling the model.
+- **Hard abstention.** When no study is dated on or before the `as_of` date, the API says "insufficient data" without calling the model. An off-topic claim still retrieves the nearest studies from the pool, so it goes to the model, which answers "insufficient data" itself.
 
 A vector index with date metadata can filter passages by date. It does not say which trial finding a passage supports, in which direction, or that two differently worded interventions are the same node.
 
@@ -61,7 +61,7 @@ The live product runs the same thing. Its `/api/parity` endpoint replays all 284
 
 ## Fixes sent upstream
 
-Building on HydraDB surfaced two SelfGraph performance problems, filed with failing fixtures and ready fixes. `check_answerable` reads the whole namespace on HydraDB; one call took 485 s on our graph, and the fix takes a repeat check at 10,000 relations from about 75 s to 2.5 s ([#1597](https://github.com/hydra-db/selfgraph/issues/1597)). Time-travel reads skip the seed index; at 10,000 entities the fix takes `as_of` and `known_at` searches from 7.3 to 8.0 s down to 3.5 to 3.7 s, and from 40,004 rows read to 14 ([#1598](https://github.com/hydra-db/selfgraph/issues/1598)). Both wait for maintainer approval before a PR.
+Building on HydraDB surfaced two SelfGraph performance problems, filed with failing fixtures and ready fixes. `check_answerable` reads the whole namespace on HydraDB; one call took 485 s on our graph, and the fix takes a repeat check at 10,000 relations from about 75 s to 2.5 s ([#1597](https://github.com/hydra-db/selfgraph/issues/1597)). Time-travel reads skip the seed index; at 10,000 entities the fix takes `as_of` and `known_at` searches from 7.3 to 8.0 s down to 3.5 to 3.7 s, and from 40,004 rows read to 14 ([#1598](https://github.com/hydra-db/selfgraph/issues/1598)). A HydraDB maintainer reproduced and approved both; the fixes are open as PRs [#1623](https://github.com/hydra-db/selfgraph/pull/1623) and [#1624](https://github.com/hydra-db/selfgraph/pull/1624), awaiting review.
 
 ## What I would do next
 
@@ -98,5 +98,5 @@ Chart style: one typeface, neutral greys for baselines, one accent for `hydragra
 - [ ] Recheck every number against `results/summary.json` and `results/analysis.json`
 - [ ] Confirm https://corroborate.vercel.app loads and the `as_of` and abstention examples in image 6 still behave as shown
 - [x] Production numbers added under "You can check all of it" (parity 284/284; load test first run 260/300, rerun 300/300)
-- [ ] Check #1597 and #1598 status; if approved or merged, update the last sentence of "Fixes sent upstream"
+- [x] #1597 and #1598 approved (15 Dec 2026); PRs #1623 and #1624 open. Recheck before posting in case either merged
 - [ ] Add the walkthrough video link once uploaded

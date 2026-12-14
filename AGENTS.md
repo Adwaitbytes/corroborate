@@ -16,9 +16,10 @@ Corroborate checks a clinical claim against the trials behind it, using a SelfGr
 ## How to verify
 
 - `make verify`: no API key and no LLM cache; downloads only the pinned, checksummed MedEvidence CSV if missing. Runs lint, format, type checks and tests, checks that every README table and decimal matches the result files (`scripts/check_readme_numbers.py`), and rebuilds `summary.json` and `RESULTS.md` from the committed run files, requiring them byte-identical. Ends with `VERIFY PASS`.
+- CI (`.github/workflows/verify.yml`) runs `make verify` and the API's lint, type checks and tests on every push, with no secrets.
 - `make data cache eval`: replays every arm offline from the published LLM cache (pinned Hugging Face revision, sha256-checked). Graph arms need HydraDB (`make hydra-up graph-load`). Compare with `scripts/compare_replay.py`.
 
 ## Rules if you change anything
 
 - Do not edit numbers in `README.md` by hand; tables come from `scripts/check_readme_numbers.py --print`.
-- Results were not tuned on the test split; analyses labelled post-hoc are descriptive only.
+- There is no held-out split: all 284 questions are scored, and every question is answered by a retrieval configuration cross-fit on the other four folds, tuned on study recall only. Answer accuracy was never used for tuning. The graph retriever's design was revised using study recall on every fold, so it is not strictly held out (`PREREGISTRATION.md`, deviation 2). Analyses labelled post-hoc are descriptive only.

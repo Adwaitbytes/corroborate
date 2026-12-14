@@ -2,7 +2,18 @@
 
 Author: Adwait Keshari. Every scored number in this repository is regenerated offline from a published cache of the model's responses. This page says what the commands do, records one run of them from a fresh clone, and lists every difference from the committed results with its cause.
 
-## The commands
+## The quick check: `make verify`
+
+```sh
+git clone https://github.com/Adwaitbytes/corroborate && cd corroborate
+make verify
+```
+
+Needs only `uv`, `curl` and `shasum`; no API key, no LLM cache, no Docker. It downloads the pinned, checksummed MedEvidence CSV if it is missing, runs ruff, pyright and the test suite, checks every README table and decimal against `results/summary.json` and `results/analysis.json`, then rebuilds `summary.json` and `RESULTS.md` from the committed per-run files and requires both byte-identical. It ends with `VERIFY PASS`. From a fresh clone of `e7a8e70` on 15 Dec 2026 it took 33 s with a warm uv cache (158 tests passed). CI runs the same target on every push (`.github/workflows/verify.yml`).
+
+`make verify` proves the tables follow from the run files. It does not re-derive the run files from the model's answers; that is the full replay below.
+
+## The full replay
 
 ```sh
 git clone https://github.com/Adwaitbytes/corroborate && cd corroborate

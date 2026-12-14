@@ -26,11 +26,11 @@ The story is the honest one: a preregistered bet that lost, what it taught, and 
 | 5 | 0:24 to 0:31 | Screen recording of https://corroborate.vercel.app: claim entered, verdict card in, two study rows expand with quote and date, graph path panel opens. | "What the graph still gives a reviewer:" then "Verbatim quotes. Dates. The path." | Bed |
 | 6 | 0:31 to 0:38 | Drag `as_of` back; the newest study leaves the list. Cut to a second claim returning "Insufficient data". | "What the evidence said on any date." then "And a plain \"not enough data\"." | Bed |
 | 7 | 0:38 to 0:45 | Terminal: tail of the fresh-clone replay log, "39 of 39 arm-runs ... (0 live calls)", then the `compare_replay.py` summary line. | "Every number replays offline from a fresh clone." then "About $0.002 a check." | Bed |
-| 8 | 0:45 to 0:50 | GitHub issues #1597 and #1598 on hydra-db/selfgraph, one after the other. | "Two SelfGraph speed fixes, sent upstream." | Bed |
+| 8 | 0:45 to 0:50 | GitHub issues #1597 and #1598 on hydra-db/selfgraph with their `approved-for-pr` labels, then PRs #1623 and #1624. | "Two SelfGraph speed fixes, approved upstream." | Bed |
 | 9 | 0:50 to 0:54 | Adwait on camera, one line. Lower third: "Adwait Keshari". | "We publish where we lost." | Spoken: "We publish where we lost, so you can trust where we didn't." |
 | 10 | 0:54 to 0:56 | End card. | "Corroborate" / "github.com/Adwaitbytes/corroborate" / "corroborate.vercel.app" | Bed out |
 
-Shot 6 depends on the live app. **TODO (demo claims):** pick and verify, on the same day as capture, one claim where moving `as_of` really removes a study, and one with no matching study in the corpus. If either does not behave as described, drop that half of the shot rather than staging it.
+Shot 6 depends on the live app. Use Claims A and B from `docs/WALKTHROUGH_SCRIPT.md` (checked against the live API on 15 Dec 2026): the pancreatic fistula claim loses its two 2015 studies at `as_of` 2014-12-31, and with the slider at its left end (2004-12-31) it returns "insufficient data" without a model call. Recheck both on the day of capture; if either does not behave as described, drop that half of the shot rather than staging it.
 
 ## Caption file (`corroborate-launch.srt`)
 
