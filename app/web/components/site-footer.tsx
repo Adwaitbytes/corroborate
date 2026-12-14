@@ -86,7 +86,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <div className="mt-10 flex flex-col gap-2 border-t border-foreground/12 py-5 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>Halftones by @alimdesigner_. Bust: Wellcome Collection, CC BY 4.0. Footer engraving original to this site.</p>
+          <p>Halftones by @alimdesigner_. Bust: Wellcome Collection, CC BY 4.0. Footer art: engraving derived from an AI image generated with Pollinations.ai (FLUX), processed by app/web/scripts/engrave.py.</p>
           <p>© 2026 · MIT · Built by Adwait Keshari</p>
         </div>
       </div>
