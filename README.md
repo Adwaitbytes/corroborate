@@ -212,6 +212,6 @@ The protocol, hypotheses, metrics and statistics were frozen in [PREREGISTRATION
 
 ## License
 
-> **TODO (license):** the repository has no `LICENSE` file yet; until one is added, no license is granted for the code.
+The code is MIT-licensed (see `LICENSE`). HydraDB is licensed separately by its authors (ELv2).
 
 MedEvidence (Zhang et al., ICLR 2026) is MIT-licensed. The replay cache on Hugging Face contains MedEvidence text and `claude-haiku-5-5` outputs and is released under MIT; see its dataset card.

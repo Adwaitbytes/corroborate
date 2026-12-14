@@ -79,9 +79,18 @@ class CachedLLM:
         # One connection is shared by the runner's reader threads; the lock covers database
         # access only, so backend calls still run concurrently.
         self._lock = threading.Lock()
+        # Identical requests in flight together (MedEvidence repeats one question) must make
+        # one call; otherwise the later response silently overwrites the earlier one.
+        self._key_locks: dict[str, threading.Lock] = {}
 
     def complete(self, request: LLMRequest) -> LLMResponse:
         key = request.key()
+        with self._lock:
+            key_lock = self._key_locks.setdefault(key, threading.Lock())
+        with key_lock:
+            return self._complete_once(request, key)
+
+    def _complete_once(self, request: LLMRequest, key: str) -> LLMResponse:
         with self._lock:
             row = self._db.execute(
                 "SELECT response FROM responses WHERE key = ?", (key,)
@@ -104,7 +113,7 @@ class CachedLLM:
                     request.model, response.input_tokens, response.output_tokens
                 )
             self._db.execute(
-                "INSERT OR REPLACE INTO responses VALUES (?, ?, ?)",
+                "INSERT INTO responses VALUES (?, ?, ?)",
                 (key, json.dumps(asdict(request)), json.dumps(payload)),
             )
             self._db.commit()

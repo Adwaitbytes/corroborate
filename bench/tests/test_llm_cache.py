@@ -1,3 +1,6 @@
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -105,3 +108,31 @@ def test_cache_hits_are_free_even_over_the_cap(tmp_path: Path) -> None:
     CachedLLM(path, PricedBackend()).complete(priced_request("a"))
     result = CachedLLM(path, PricedBackend(), spend_cap_usd=0.0).complete(priced_request("a"))
     assert result.cached
+
+
+class SlowBackend:
+    """Blocks inside the call so two identical requests are in flight at once."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+        self._lock = threading.Lock()
+
+    def complete(self, request: LLMRequest) -> LLMResponse:
+        with self._lock:
+            self.calls += 1
+            call = self.calls
+        time.sleep(0.2)
+        return LLMResponse(text=f"answer-{call}", input_tokens=1, output_tokens=1)
+
+
+def test_identical_concurrent_requests_make_one_call_and_agree(tmp_path: Path) -> None:
+    backend = SlowBackend()
+    llm = CachedLLM(tmp_path / "cache.sqlite", backend)
+
+    def ask(_: int) -> LLMResponse:
+        return llm.complete(make_request("dup"))
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(ask, range(2)))
+    assert backend.calls == 1
+    assert results[0].text == results[1].text == "answer-1"

@@ -95,3 +95,7 @@ We kept the committed results as they were scored rather than overwrite them wit
 ## Latency
 
 Replays report the reader latency recorded when each call was first made, but retrieval runs again and is timed again, so per-question latency (retrieval plus reader) and its percentiles in `summary.json` differ from the committed ones by design. Accuracy, citations, abstention metrics, token counts and cost do not depend on timing.
+
+## Cache race, fixed after scoring
+
+The 26 mismatches above come from one cause: MedEvidence lists question 228 twice, both copies hash to one cache key, and during the live runs the two identical requests were in flight together, so the second response overwrote the first. `CachedLLM` now serialises identical requests per key (a second caller waits and reads the stored answer), with a regression test (`test_identical_concurrent_requests_make_one_call_and_agree`). The committed results are left exactly as scored; the fix only prevents the overwrite in future runs.
