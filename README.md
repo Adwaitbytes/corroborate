@@ -33,14 +33,6 @@
 
 Corroborate checks a clinical claim such as "drug A lowers pain compared with placebo" against the trials behind it. It parses the claim into intervention, comparator and outcome, walks a SelfGraph evidence graph stored in HydraDB to every trial finding on that comparison, and answers with a verdict, the graph path to each study, a verbatim sentence from each study, the study dates, and an explicit "insufficient data" when nothing in the graph answers the claim. We tested it against the strongest fair baselines we could build on MedEvidence, under a preregistered protocol. It did not beat them. This README reports that result and what we learned from it.
 
-<a href="https://corroborate.vercel.app">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screen-landing-dark.jpg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/screen-landing-light.jpg">
-    <img alt="The Corroborate landing page at corroborate.vercel.app" src="docs/assets/screen-landing-light.jpg" width="100%">
-  </picture>
-</a>
-
 <table>
   <tr>
     <td width="50%" valign="top">
@@ -119,34 +111,41 @@ Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full re
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Ingest["Ingest, once"]
+    direction LR
     S[MedEvidence studies] --> C[400-word chunks]
     C --> X["Haiku extraction per chunk:<br/>findings with verbatim quotes"]
-    X --> G[("HydraDB via SelfGraph<br/>Study, Finding, Treatment, Outcome<br/>SAME_AS synonym edges, event time = study date")]
+    X --> G[("HydraDB via SelfGraph<br/>Study, Finding, Treatment, Outcome<br/>SAME_AS synonym edges<br/>event time = study date")]
   end
   subgraph Query["Per claim, no LLM in retrieval"]
     Q[Claim or question] --> P["Rule-based parse:<br/>intervention, comparator, outcome"]
     P --> M["Entity match:<br/>lexical + Qwen3 embedding"]
     M --> W["Graph walk: synonym hop, findings on<br/>all three roles ranked first"]
-    G --> W
+    M -- "no study matches,<br/>or none by as_of" --> A["Insufficient data,<br/>no model call"]
     W --> E["Source chunks of the best-matched<br/>studies, each with its graph path"]
-    Q --> D[Dense fill of the remaining budget]
     W --> N["Notes: finding tally,<br/>or abstention hint"]
+    Q --> D[Dense fill of the remaining budget]
     E --> R["Frozen reader, claude-haiku-5-5:<br/>label, cited studies, rationale"]
     D --> R
     N --> R
     R --> V["Verdict, graph path and verbatim<br/>quote per study, study dates"]
-    M -- "no study matches,<br/>or none by as_of" --> A["Insufficient data,<br/>no model call"]
   end
+  G --> W
   subgraph Proof["Replay and parity"]
-    K[("LLM cache keyed by request hash,<br/>published on Hugging Face")] -. offline replay .-> R
-    V -. "deployed retriever vs committed run 1" .-> PR["Parity report, /api/parity"]
+    direction LR
+    K[("LLM cache keyed by request hash,<br/>published on Hugging Face")]
+    PR["Parity report, /api/parity:<br/>deployed retriever vs committed run 1"]
   end
+  K -. offline replay .-> R
+  V -.-> PR
   classDef store fill:#1E3BD6,stroke:#0A1868,color:#F2E8D5
   classDef out fill:#F2E8D5,stroke:#1E3BD6,color:#0A1868
   class G,K store
   class V,A out
+  style Ingest fill:transparent,stroke:#1E3BD6
+  style Query fill:transparent,stroke:#1E3BD6
+  style Proof fill:transparent,stroke:#1E3BD6,stroke-dasharray:4 4
 ```
 
 The baselines use the same chunks and reader: BM25, dense (Qwen3-Embedding-0.6B), their reciprocal-rank fusion, the fusion plus a `BAAI/bge-reranker-v2-m3` cross-encoder, and a HippoRAG 2 reimplementation over the same extracted facts.
