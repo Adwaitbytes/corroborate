@@ -6,6 +6,7 @@ A component that cannot be built leaves the service running in a degraded state 
 
 import importlib
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import cast
@@ -61,6 +62,8 @@ class _BenchReaderAdapter:
 
 
 def build_services(settings: Settings) -> Services:
+    # Start-up time is a serverless cold start, so each phase is logged.
+    started = time.perf_counter()
     retriever: Retriever | None = None
     reader: Reader | None = None
     try:
@@ -72,10 +75,12 @@ def build_services(settings: Settings) -> Services:
         retriever = cast(Retriever, built)
     except Exception:  # Logged and surfaced through /api/health as degraded.
         logger.exception("retriever unavailable (%s)", settings.retriever_factory)
+    retriever_done = time.perf_counter()
     try:
         reader = _BenchReaderAdapter(_load_factory(settings.reader_factory)())
     except Exception:  # Logged and surfaced through /api/health as degraded.
         logger.exception("reader unavailable (%s)", settings.reader_factory)
+    reader_done = time.perf_counter()
 
     parity: ParityRunner | None = None
     if retriever is not None and reader is not None:
@@ -87,4 +92,11 @@ def build_services(settings: Settings) -> Services:
                 parity = ParityRunner(questions, settings.parity_baseline, retriever, reader)
             except Exception:  # Logged and surfaced through /api/health as degraded.
                 logger.exception("parity disabled: dataset unavailable")
+    logger.info(
+        "services built in %.1f s (retriever %.1f s, reader %.1f s, parity %.1f s)",
+        time.perf_counter() - started,
+        retriever_done - started,
+        reader_done - retriever_done,
+        time.perf_counter() - reader_done,
+    )
     return Services(retriever=retriever, reader=reader, parity=parity)
