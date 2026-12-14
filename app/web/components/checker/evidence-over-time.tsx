@@ -5,6 +5,7 @@ import {
   cumulativeByYear,
   describeShift,
   DIRECTIONS,
+  hasEnoughReportedDirections,
   type Direction,
   pluralityShifts,
   type YearPoint,
@@ -43,6 +44,8 @@ function bandBounds(point: YearPoint, index: number): [number, number] {
 
 /** Running count of each retrieved trial's reported direction, by publication year. Descriptive, not a verdict. */
 export function EvidenceOverTime({ studies, minYear, maxYear, cutoffYear }: Props) {
+  // A chart that is mostly "No finding" reads as broken; the tally already reports how few studies have a direction.
+  if (!hasEnoughReportedDirections(studies)) return null;
   const points = cumulativeByYear(studies);
   const last = points.at(-1);
   if (!last) return null;

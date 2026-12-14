@@ -77,6 +77,13 @@ export function pluralityShifts(points: readonly YearPoint[]): PluralityShift[] 
   return shifts;
 }
 
+/** Fewest studies with a reported direction before the chart says more than the tally already does. */
+export const MIN_REPORTED_FOR_CHART = 2;
+
+export function hasEnoughReportedDirections(studies: readonly Study[]): boolean {
+  return studies.filter((study) => study.effect !== null).length >= MIN_REPORTED_FOR_CHART;
+}
+
 export function describeShift(shift: PluralityShift): string {
   return `${shift.year}: picture shifts from ${shift.from} to ${shift.to}`;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Effect, Study } from "./api";
-import { cumulativeByYear, describeShift, pluralityShifts } from "./evidence-over-time";
+import { cumulativeByYear, describeShift, hasEnoughReportedDirections, pluralityShifts } from "./evidence-over-time";
 
 function study(id: string, date: string, effect: Effect | null): Study {
   return { id, title: `Study ${id}`, date, quote: "", path: [], effect, cited: false };
@@ -61,5 +61,13 @@ describe("pluralityShifts", () => {
   it("is empty when the leading direction never changes", () => {
     const points = cumulativeByYear([study("a", "2001-01-01", "lower"), study("b", "2005-01-01", "lower")]);
     expect(pluralityShifts(points)).toEqual([]);
+  });
+});
+
+describe("hasEnoughReportedDirections", () => {
+  it("hides the chart until at least two studies report a direction", () => {
+    expect(hasEnoughReportedDirections([])).toBe(false);
+    expect(hasEnoughReportedDirections([study("a", "2001-01-01", "higher"), study("b", "2002-01-01", null)])).toBe(false);
+    expect(hasEnoughReportedDirections([study("a", "2001-01-01", "higher"), study("b", "2002-01-01", "lower")])).toBe(true);
   });
 });
