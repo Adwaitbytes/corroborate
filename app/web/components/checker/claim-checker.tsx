@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowRight, CalendarDays, LoaderCircle, RotateCcw, X } f
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import { EvidenceList } from "@/components/checker/evidence-list";
+import { EvidenceOverTime } from "@/components/checker/evidence-over-time";
 import { EvidenceTimeline } from "@/components/checker/evidence-timeline";
 import { GraphPath } from "@/components/checker/graph-path";
 import { VerdictPanel } from "@/components/checker/verdict-panel";
@@ -246,6 +247,9 @@ export function ClaimChecker() {
               {shown.studies.length > 0 && <GraphPath key={shown.studies.map((s) => s.id).join()} studies={shown.studies} />}
             </div>
             <div className="min-w-0 space-y-12">
+            {seen.length > 0 && (
+              <EvidenceOverTime studies={seen} minYear={minYear} maxYear={CURRENT_YEAR} cutoffYear={cutoffYear} />
+            )}
             {seen.length > 0 && (
               <EvidenceTimeline
                 studies={seen}

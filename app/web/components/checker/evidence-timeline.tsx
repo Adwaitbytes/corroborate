@@ -19,7 +19,7 @@ type Props = {
 const TICK_COUNT = 6;
 const ROW_PX = 34;
 
-function ticks(minYear: number, maxYear: number): number[] {
+export function ticks(minYear: number, maxYear: number): number[] {
   const span = maxYear - minYear;
   if (span <= TICK_COUNT) return Array.from({ length: span + 1 }, (_, i) => minYear + i);
   return Array.from({ length: TICK_COUNT }, (_, i) => Math.round(minYear + (span * i) / (TICK_COUNT - 1)));
