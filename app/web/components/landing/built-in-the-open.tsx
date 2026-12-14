@@ -23,8 +23,8 @@ const ITEMS = [
   },
   {
     eyebrow: "Licence",
-    title: "MIT, all of it",
-    body: "The code, the preregistration, the results and the replay cache. MedEvidence itself is MIT-licensed.",
+    title: "MIT code, credited art",
+    body: "The code, the results and the replay cache are MIT-licensed, as is MedEvidence itself. Site artwork is credited separately.",
     cta: "Source on GitHub",
     href: LINKS.repo,
   },

@@ -18,7 +18,7 @@ type Interval = {
 const INTERVALS: Interval[] = [
   {
     label: "HydraDB + SelfGraph vs tuned hybrid + reranker",
-    note: "Preregistered primary test · p = 0.16",
+    note: "Preregistered primary test, run 1 (0.567 vs 0.599) · p = 0.16",
     delta: -3.2,
     low: -7.6,
     high: 1.2,
@@ -67,9 +67,9 @@ export function HonestResult() {
         <div className="mt-14 grid gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div className="reveal">
           <p className="max-w-[52ch] text-lg text-[#f2e8d5]/85">
-            The analysis plan was frozen before any system ran. On all 284 questions, HydraDB with SelfGraph scored 0.567
-            and a tuned hybrid retriever with a reranker scored 0.609. The difference is not significant, and it points the
-            wrong way for us.
+            The analysis plan was frozen before any system ran. On all 284 questions, HydraDB with SelfGraph averaged 0.567
+            over three runs and a tuned hybrid retriever with a reranker averaged 0.609. The gap is not significant in the
+            preregistered test; across all three runs the graph is slightly worse (−0.042, 95% CI −0.077 to −0.009).
           </p>
           <p className="mt-4 max-w-[52ch] text-lg text-[#f2e8d5]/85">
             Retrieval is saturated on this benchmark: handing the reader the exact gold studies adds only 0.6 points over
@@ -95,7 +95,7 @@ export function HonestResult() {
 
         <figure className="reveal self-center rounded-[10px] border border-border bg-card p-5 text-card-foreground shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)] sm:p-8">
           <div className="flex items-baseline justify-between gap-4">
-            <p className="text-sm font-medium">Accuracy, 284 questions</p>
+            <p className="text-sm font-medium">Accuracy, 284 questions, mean of 3 runs</p>
             <p className="font-mono text-[12px] text-muted-foreground">Δ in points · 95% CI</p>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-4 border-b border-foreground/12 pb-6">
@@ -145,8 +145,8 @@ export function HonestResult() {
             ))}
           </div>
           <figcaption className="mt-6 text-[13px] leading-relaxed text-muted-foreground">
-            Run 1, paired bootstrap with 10,000 resamples; p from McNemar&apos;s test. Intervals that cross zero are not
-            a difference.
+            Differences and intervals are run 1, the preregistered protocol: cluster bootstrap over Cochrane reviews with
+            10,000 resamples; p from McNemar&apos;s test. An interval that crosses zero shows no clear difference.
           </figcaption>
         </figure>
         </div>

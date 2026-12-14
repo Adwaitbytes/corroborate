@@ -28,7 +28,7 @@ const PROOFS: Proof[] = [
     value: 0.002,
     decimals: 3,
     prefix: "~$",
-    detail: "Reader cost per question ($0.0021 measured). Retrieval adds no model call.",
+    detail: "Model cost per question ($0.0021 measured), almost all of it the reader's input tokens.",
   },
   {
     label: "HydraDB retrieval p50",
