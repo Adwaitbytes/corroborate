@@ -29,6 +29,8 @@ Later checks read only the relations near the entities a question names, for the
 
 `scripts/precheck.py --base origin/main` passes (the only warnings are scope and the conformance pair above).
 
+Rerun after rebasing on c727aca (main, 14 Dec): the issue's HydraDB repro (`assert sum(rows) < 160`, 892 on main) passes, and so do `test_answerable_index`, `test_seed_index` on HydraDB (7 passed), `test_answerable_index`, `test_sqlite_answerable`, `test_stream_scan`, `test_seed_index` on Kuzu (11 passed) and the first two on SQLite (5 passed, 1 skipped). TypeScript `answerableIndex`, `sqliteAnswerable`, `streamScan`, `seedIndex` on Kuzu (11 passed) and `answerableIndex` on HydraDB (2 passed). `ruff check`, `ruff format --check` and `tsc --noEmit` are clean; pyright on the changed files reports the same count as main. The runs below are from before the rebase.
+
 New tests, mirrored in both SDKs (`tests/test_answerable_index.py`, `typescript/test/answerableIndex.test.ts`):
 - "matches the full scan": 4 seeded random graphs from the #1388 generator (names, aliases, placeholders, properties, a 55-relation hub, deleted relations, passages, with and without a synonym schema), 40 random questions each, compared field by field with the index switched off. Runs on every store.
 - "reads the namespace once per write": 400 entities and 45 relations, three questions, then a write and a fourth. Asserts one entity scan and one relation scan before the write and one more of each after it, with the expected verdicts. Main scans on every call: 6 scans for 3 questions in each SDK. Skipped on SQLite, which has its own table.
@@ -42,7 +44,7 @@ Timings on HydraDB 0.5.0 (Docker, single node, 2 CPUs), N `Person` entities, N `
 | 10,000 | first check after loading | 75.8 s, 20,002 rows | 57.9 s, 20,014 rows |
 | 10,000 | later checks, no write between | 75.4 s, 20,002 rows | 2.47 s, 12 to 24 rows |
 
-Most of the 2.47 s left at 10,000 is the preferences read every check does (`preferences_as_of`), which reads every edge leaving a `Profile` node on HydraDB even with no preferences stored. That read is unchanged here. The machine was under memory pressure during these runs, so treat the times as rough; the row counts are exact.
+Most of the 2.47 s left at 10,000 is the preferences read every check does (`preferences_as_of`), which reads every edge leaving a `Profile` node on HydraDB even with no preferences stored. That read is #1477 and is unchanged here. The machine was under memory pressure during these runs, so treat the times as rough; the row counts are exact.
 
 Ran on HydraDB: `test_answerable_index`, `test_agent_benchmark`, `test_as_of`, `test_mcp_read_only`, `test_mcp`, `test_placeholders`, `test_public_types`, `test_retrieve`, `test_stream_scan`, `test_tiers`, `test_trust`, `test_unicode_pin`, `test_seed_index`: 356 passed, 1 failed, `test_mcp.py::test_results_are_compact_json_without_null_or_empty_fields`, which is one of the 10 HydraDB failures listed in #1403 and fails on main too. The whole Python suite on Kuzu (`-n 2`): 2,821 passed, 79 skipped, with `test_import_cost` deselected (an import time budget that fails under the machine's load on main too). On SQLite: `test_answerable_index`, `test_sqlite_answerable`. The whole TypeScript suite on Kuzu: 2,255 passed; the 4 failures are unrelated and reproduce on main or alone pass (`install` and `e2e` fail on main here, `code` and `codeResolve` timed out under load and pass when run alone, `pgHydradbStore` needs a Postgres host). `ruff check`, `ruff format --check`, `tsc --noEmit` and `biome ci` are clean; pyright reports 285 errors before and after.
 
@@ -56,7 +58,7 @@ Not run: the full TypeScript suite on HydraDB.
 
 ### Linked issue
 
-Closes #
+Closes #1597
 
 ### AI Assistance
 

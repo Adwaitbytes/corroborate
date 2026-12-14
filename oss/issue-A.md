@@ -4,7 +4,7 @@ Template: Bug report. Labels the template adds: `bug`. Suggested for triage: `pe
 
 ### What happens
 
-On HydraDB (the default local store), `check_answerable` reads the whole namespace on every call. In `check_answerable` (`src/selfgraph/retrieval.py`, lines 2903 to 2925 on 74cf99e):
+On HydraDB (the default local store), `check_answerable` reads the whole namespace on every call. In `check_answerable` (`src/selfgraph/retrieval.py`, lines 3364 to 3384 on c727aca):
 
 - `seeded` is only for a store with `seed_candidates` (the Postgres store).
 - `indexed` is only for a store with `answer_candidates`, which only the SQLite store has (#1388, scoped to SQLite in #1281).
@@ -21,7 +21,11 @@ Measured on HydraDB 0.5.0 (Docker, single node, capped at 2 CPUs) with N `Person
 | 10,000 | Where does Zorblax work? | 75.8 s | 20,002 |
 | 10,000 | Does Person 9 work at Acme? | 75.4 s | 20,002 |
 
-The cost is the same on the first question and on every repeat with no write in between. In one earlier run on the same node, with other namespaces loaded, a relation page went past HydraDB's 30 s query deadline and the call failed:
+The cost is the same on the first question and on every repeat with no write in between. The rows read are the same on c727aca (main now): 2,002 per call at N = 1,000.
+
+On a real graph it is worse. On our loaded HydraDB namespace (329 studies, 4,606 findings, 16,441 synonym relations), one `check_answerable` call with explicit `terms` took 485 s (verdict `partial`).
+
+In one earlier run on the same node, with other namespaces loaded, a relation page went past HydraDB's 30 s query deadline and the call failed:
 
 ```
 selfgraph.errors.StoreError: HydraDB query failed: {neo4j_code: Neo.ClientError.Transaction.Terminated} {message: cypher_metadata_hydration exceeded query timeout after 30051 ms; limit is 29999 ms}
@@ -79,20 +83,21 @@ SELFGRAPH_TEST_STORE=hydradb SG_HYDRADB_URI=bolt://127.0.0.1:27687 SG_HYDRADB_TO
   python -m pytest -q tests/test_hydradb_answerable.py
 ```
 
-Output on main (74cf99e), HydraDB 0.5.0:
+Output on main (c727aca, and the same on 74cf99e), HydraDB 0.5.0:
 
 ```
-$ HEAD 74cf99e; store: hydradb 0.5.0
+$ git rev-parse --short HEAD -> c727aca; store: hydradb 0.5.0
 E       assert 892 < 160
 E        +  where 892 = sum([401, 0, 45, 0, 401, 0, ...])
 FAILED tests/test_hydradb_answerable.py::test_hydradb_check_answerable_rereads_nothing_between_writes
+1 failed in 0.63s
 ```
 
 892 rows is the count #1388 measured on SQLite before its fix: 401 entities and 45 relations, read again for each question.
 
 A store-agnostic version that counts whole-namespace scans (entity pages through `_ops.scan_nodes`, relations through `scan_relations`) also fails on main, on HydraDB and Kuzu: three questions in a row scan entities and relations three times each, where one would do until the next write.
 
-Which SDK: Both. The TypeScript `checkAnswerable` has the same three branches (`typescript/src/retrieval.ts`, around line 3540), and the mirrored vitest case fails on main:
+The TypeScript `checkAnswerable` has the same three branches (`typescript/src/retrieval.ts`, around line 4045 on c727aca), and the mirrored vitest case fails on main:
 
 ```
 $ main 74cf99e, vitest, store: hydradb 0.5.0
@@ -100,9 +105,13 @@ $ main 74cf99e, vitest, store: hydradb 0.5.0
 AssertionError: expected [ 'matchNodes', 'matchEdges', …(4) ] to have a length of 2 but got 6
 ```
 
+### Which SDK
+
+Both
+
 ### Version or commit
 
-74cf99e (main, 14 Dec). HydraDB `ghcr.io/hydra-db/hydradb:0.5.0`.
+Measured on 74cf99e, fixture rerun on c727aca (main, 14 Dec). HydraDB `ghcr.io/hydra-db/hydradb:0.5.0`.
 
 ### Anything else
 
@@ -111,6 +120,11 @@ Two ways to fix it that I can see. I would like to know which one you prefer bef
 1. In-process index, two-way door (I have this working in both SDKs). Reuse the seed index that `search` and `retrieve` already keep per namespace until the write token changes (#1056). From its entities, build an in-memory map of `answer_keys` to entities, and with one read of the current relations, the vocabulary `answer_vocabulary` returns. Then run the existing `_answer_reads` against it, so the report is the same as the full read (#1388's equivalence argument holds unchanged). A later `check_answerable` reads only the write token and the relations within `depth - 1` hops of the named entities. It helps every store without an answer-key table (HydraDB, Kuzu, LadybugDB, Neo4j, Memgraph, FalkorDB), changes nothing stored, and needs no backfill. Limit: the first check after each write still reads the whole namespace, so a namespace that is written between every question gains nothing.
 2. Stored answer keys on HydraDB, one-way door. Write `answer_keys` rows next to the existing `_SgEntityKey` rows in `_upsert_nodes` and implement `answer_candidates` / `answer_vocabulary` on `HydraDBStore` (and the TS store). This also makes the first call cheap, but it changes the stored shape, adds rows to every entity write (relevant to #1406), needs a backfill for entities written by earlier releases, and `answer_vocabulary` would still need the property keys of every entity and relation, which HydraDB keeps only inside `doc`.
 
-Related: #1281 (SQLite, open), #831 (closed, before HydraDB became the default), #1407 (a different HydraDB scan in `retrieve`). Searched: `check_answerable scan`, `check_answerable hydradb`, `answer_candidates`, `seed_candidates hydradb`, `every entity`.
+Related:
+
+- #1477 is a separate HydraDB read in the same call: `match_edges(ns, from_label="Profile")` from `preferences_as_of` walks the namespace even though it returns no rows. It is not in the row counts above, and fixing it does not remove the full entity and relation read this issue is about. With option 1 above applied, a repeat call at N = 10,000 reads 12 rows but still takes about 2.5 s, which fits that read.
+- #1281 and #1388 fixed this for SQLite only. #1514, #1515 and #1516 bound `depth`, `terms` and `_near`; they do not change what is read. #1458 is about property values with `as_of`, which keeps the full read under either option.
+
+Searched: `check_answerable scan`, `check_answerable hydradb`, `answer_candidates`, `answer keys`, `seed_candidates`, `scan_entities`, `scan_relations`, `whole namespace`, `every entity`.
 
 I can open the PR once this is approved.

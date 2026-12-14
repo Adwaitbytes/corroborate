@@ -1,4 +1,4 @@
-From f42565a903e333a005896a851d07bef0f04f7bce Mon Sep 17 00:00:00 2001
+From 5628c3ae0445b540dbbca2ad131b05279204b055 Mon Sep 17 00:00:00 2001
 From: Adwait Keshari <adwaitkeshari289@gmail.com>
 Date: Mon, 14 Dec 2026 03:50:56 +0530
 Subject: [PATCH] Serve as_of and known_at seeding from the seed index
@@ -13,10 +13,10 @@ Subject: [PATCH] Serve as_of and known_at seeding from the seed index
  6 files changed, 310 insertions(+), 44 deletions(-)
 
 diff --git a/src/selfgraph/_ops.py b/src/selfgraph/_ops.py
-index 27f3a56..c5a6384 100644
+index fa860d75..60648fc9 100644
 --- a/src/selfgraph/_ops.py
 +++ b/src/selfgraph/_ops.py
-@@ -5175,16 +5175,24 @@ async def entities_as_of(runner: Any, ns: str, entities: list[Entity], as_of: As
+@@ -5222,16 +5222,24 @@ async def entities_as_of(runner: Any, ns: str, entities: list[Entity], as_of: As
      """
      if not entities:
          return entities
@@ -48,10 +48,10 @@ index 27f3a56..c5a6384 100644
      """Read every preference as it stood at a point in time, or the current ones.
  
 diff --git a/src/selfgraph/retrieval.py b/src/selfgraph/retrieval.py
-index ec8db5f..243658a 100644
+index 669fa6ae..4f9a9b2f 100644
 --- a/src/selfgraph/retrieval.py
 +++ b/src/selfgraph/retrieval.py
-@@ -177,6 +177,7 @@ _SEED_PAGE = 5000
+@@ -203,6 +203,7 @@ _SEED_PAGE = 5000
  _SEED_DOC_UNITS = 1 << 20
  _SEED_ENTRY_UNITS = 256
  _SEED_INDEX_MAX = 200_000
@@ -59,7 +59,7 @@ index ec8db5f..243658a 100644
  _NEIGHBOR_PARTS = 8
  _MAX_PASSAGES = 6
  _PASSAGE_BUDGET_PERCENT = 60
-@@ -703,9 +704,12 @@ async def _scan_seeds(
+@@ -728,9 +729,12 @@ async def _scan_seeds(
      @param accented (set[str] | frozenset[str]): the query's accented runs as written, also sent to seed_candidates.
      @return (list[tuple[Entity, float]]): seed entities with their scores, best first.
      """
@@ -74,7 +74,7 @@ index ec8db5f..243658a 100644
          return [(e.model_copy(deep=True), s) for e, s in found]
      stats = None
      kept: tuple[list[tuple[Entity, tuple[str, list[str]]]], int] | None = ([], 0)
-@@ -742,14 +746,14 @@ async def _scan_seeds(
+@@ -767,14 +771,14 @@ async def _scan_seeds(
      return best
  
  
@@ -93,7 +93,7 @@ index ec8db5f..243658a 100644
      """
      if getattr(graph.store, "seed_candidates", None) is not None:
          return None
-@@ -759,14 +763,9 @@ async def _seed_index(graph: SelfGraph, ns: str) -> list[tuple[Entity, str, int,
+@@ -784,14 +788,9 @@ async def _seed_index(graph: SelfGraph, ns: str) -> list[tuple[Entity, str, int,
      held = graph._seed_index.get(ns)
      if held is not None and held[0] == token:
          return held[1]
@@ -110,7 +110,7 @@ index ec8db5f..243658a 100644
          if len(entries) > _SEED_INDEX_MAX:
              entries = None
              break
-@@ -774,8 +773,71 @@ async def _seed_index(graph: SelfGraph, ns: str) -> list[tuple[Entity, str, int,
+@@ -799,8 +798,71 @@ async def _seed_index(graph: SelfGraph, ns: str) -> list[tuple[Entity, str, int,
      return entries
  
  
@@ -183,7 +183,7 @@ index ec8db5f..243658a 100644
      query_tokens: set[str],
      exact: set[str],
      keep: Callable[[Entity], bool] | None,
-@@ -792,7 +854,7 @@ def _index_scores(
+@@ -817,7 +879,7 @@ def _index_scores(
      n, total, df = 0, 0, dict.fromkeys(terms, 0)
      hits = []
      for entry in entries:
@@ -192,7 +192,7 @@ index ec8db5f..243658a 100644
          if keep is not None and not keep(entity):
              continue
          n += 1
-@@ -804,7 +866,7 @@ def _index_scores(
+@@ -829,7 +891,7 @@ def _index_scores(
              hits.append(entry)
      idf, avgdl = _weights((n, total, df))
      scored = []
@@ -202,7 +202,7 @@ index ec8db5f..243658a 100644
          bm25 = _bm25_counts(terms, idf, (length, tf), avgdl) if terms else 0.0
          score = bm25 + _GREP_WEIGHT * (_grep_score(query_tokens, folded) + (bool(exact) and name in exact))
 diff --git a/tests/test_seed_index.py b/tests/test_seed_index.py
-index 8719992..aaf38f4 100644
+index 87199928..aaf38f44 100644
 --- a/tests/test_seed_index.py
 +++ b/tests/test_seed_index.py
 @@ -1,5 +1,6 @@
@@ -266,10 +266,10 @@ index 8719992..aaf38f4 100644
 +
 +    run(check())
 diff --git a/typescript/src/ops.ts b/typescript/src/ops.ts
-index 8b11eba..3211ca0 100644
+index f0338a6c..f5d8c305 100644
 --- a/typescript/src/ops.ts
 +++ b/typescript/src/ops.ts
-@@ -5456,7 +5456,7 @@ function replacedBy(version: Props | undefined, known: Date): boolean {
+@@ -5527,7 +5527,7 @@ function replacedBy(version: Props | undefined, known: Date): boolean {
   * @param known (Date | null): knowledge cutoff, or null to keep the stored counts.
   * @return (Promise<T[]>): records with the source counts visible at the cutoff.
   */
@@ -278,7 +278,7 @@ index 8b11eba..3211ca0 100644
    runner: Runner,
    ns: string,
    records: T[],
-@@ -5483,7 +5483,7 @@ async function withKnownSources<T extends Entity | Relation>(
+@@ -5554,7 +5554,7 @@ async function withKnownSources<T extends Entity | Relation>(
    return records.map((r) => ({ ...r, source_count: sources.get(r.id)?.size ?? 0 }));
  }
  
@@ -287,7 +287,7 @@ index 8b11eba..3211ca0 100644
  
  /**
   * The history_json field to write with an entity, adding its stored properties when the write replaces them.
-@@ -5520,21 +5520,30 @@ export function propertyHistory(
+@@ -5591,21 +5591,30 @@ export function propertyHistory(
   */
  export async function entitiesAsOf(runner: Runner, ns: string, entities: Entity[], asOf: AsOf): Promise<Entity[]> {
    if (!entities.length) return entities;
@@ -325,11 +325,11 @@ index 8b11eba..3211ca0 100644
   * Read every preference as it stood at a point in time, or the current ones.
   *
 diff --git a/typescript/src/retrieval.ts b/typescript/src/retrieval.ts
-index dc1db32..bf78f32 100644
+index 6464de0b..ba672d8a 100644
 --- a/typescript/src/retrieval.ts
 +++ b/typescript/src/retrieval.ts
-@@ -149,7 +149,14 @@ const EMBED_BATCH = 64;
- const EMBED_CACHE = 50_000;
+@@ -175,7 +175,14 @@ const PPR_TOLERANCE = 1e-6;
+ const EMBED_BATCH = 64;
  const PASSAGE_CACHE = 20_000;
  type CountedDoc = [length: number, counts: Map<string, number>];
 -export type SeedDoc = [entity: Entity, folded: string, length: number, counts: Map<string, number>, name: string];
@@ -344,7 +344,7 @@ index dc1db32..bf78f32 100644
  export const passageDocs = new Map<string, CountedDoc>();
  const passageStems = new Map<string, Set<string>>();
  const RRF_K = 60;
-@@ -662,9 +669,13 @@ async function scanSeeds(
+@@ -688,9 +695,13 @@ async function scanSeeds(
    index: Map<string, readonly [string | null, SeedDoc[] | null]> | null = null,
    accented: Set<string> = new Set(),
  ): Promise<Array<[Entity, number]>> {
@@ -360,7 +360,7 @@ index dc1db32..bf78f32 100644
      return found.map(([e, s]) => [
        Object.fromEntries(
          Object.entries(e).map(([key, v]) => [key, v instanceof Date ? v : structuredClone(v)]),
-@@ -716,7 +727,7 @@ async function scanSeeds(
+@@ -742,7 +753,7 @@ async function scanSeeds(
   * @param store (GraphPrimitives): the graph reader.
   * @param ns (string): the namespace to read.
   * @param index (Map): the graph's seed index cache by namespace.
@@ -369,7 +369,7 @@ index dc1db32..bf78f32 100644
   */
  async function seedIndex(
    store: GraphPrimitives,
-@@ -729,16 +740,9 @@ async function seedIndex(
+@@ -755,16 +766,9 @@ async function seedIndex(
    const held = index.get(ns);
    if (held !== undefined && held[0] === token) return held[1];
    let entries: SeedDoc[] | null = [];
@@ -389,7 +389,7 @@ index dc1db32..bf78f32 100644
      if (entries.length > SEED_INDEX_MAX) {
        entries = null;
        break;
-@@ -748,6 +752,81 @@ async function seedIndex(
+@@ -774,6 +778,81 @@ async function seedIndex(
    return entries;
  }
  
@@ -472,7 +472,7 @@ index dc1db32..bf78f32 100644
   * Score the indexed entities as seedScores does over the corpus of those keep accepts.
   *
 diff --git a/typescript/test/seedIndex.test.ts b/typescript/test/seedIndex.test.ts
-index 4927622..177349a 100644
+index 49276225..177349a5 100644
 --- a/typescript/test/seedIndex.test.ts
 +++ b/typescript/test/seedIndex.test.ts
 @@ -121,6 +121,64 @@ await forEachStore("seed index", (spec) => {

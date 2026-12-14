@@ -1,4 +1,4 @@
-From e847dbe59d1b1b787226f4ae45bea225bf85885e Mon Sep 17 00:00:00 2001
+From 90013668d4398aac1e1fa0618eb97ce0c5347a2e Mon Sep 17 00:00:00 2001
 From: Adwait Keshari <adwaitkeshari289@gmail.com>
 Date: Mon, 14 Dec 2026 03:57:30 +0530
 Subject: [PATCH] Answer check_answerable from an in-memory index between
@@ -26,10 +26,10 @@ Subject: [PATCH] Answer check_answerable from an in-memory index between
  create mode 100644 typescript/test/answerableIndex.test.ts
 
 diff --git a/docs/trust.md b/docs/trust.md
-index 568ad46..20bde4e 100644
+index 10cdace3..601546f0 100644
 --- a/docs/trust.md
 +++ b/docs/trust.md
-@@ -134,8 +134,13 @@ missing terms carries a `note` that the check is lexical, since `retrieve` may
+@@ -153,8 +153,13 @@ missing terms carries a `note` that the check is lexical, since `retrieve` may
  still find them by meaning. `as_of` judges the graph as it stood then, with the
  [as_of rules](retrieval.md#as-of-a-point-in-time), and `known_at` judges only what
  it held at that time ([As the graph knew it](retrieval.md#as-the-graph-knew-it)).
@@ -46,18 +46,18 @@ index 568ad46..20bde4e 100644
  entities whose names hold a word of the question or of `terms`, found as
  `retrieve` seeds, and the entities within `depth` hops of them. That report has
 diff --git a/src/selfgraph/client.py b/src/selfgraph/client.py
-index 2a6ee16..9791675 100644
+index dc6ef315..75f6d496 100644
 --- a/src/selfgraph/client.py
 +++ b/src/selfgraph/client.py
-@@ -412,6 +412,7 @@ class SelfGraph:
+@@ -414,6 +414,7 @@ class SelfGraph:
          )
-         self._embeddings: dict[tuple[str, str], tuple[str, list[float]]] = {}
+         self._embeddings = EmbeddingCache()
          self._seed_index: dict[str, tuple[str | None, list | None]] = {}
 +        self._answer_index: dict[str, tuple[str | None, tuple]] = {}
          preset = tiers.PRESETS[level]
          if extraction is not None:
              tiers.require_tier("extraction", extraction)
-@@ -774,6 +775,7 @@ class SelfGraph:
+@@ -786,6 +787,7 @@ class SelfGraph:
              result = await self.store.run_cypher(query, params, timeout=timeout, max_rows=max_rows)
          finally:
              self._seed_index.clear()
@@ -65,7 +65,7 @@ index 2a6ee16..9791675 100644
          if len(result.rows) > max_rows:
              raise cypher_rows_error(max_rows)
          return result
-@@ -1431,6 +1433,7 @@ class SelfGraph:
+@@ -1443,6 +1445,7 @@ class SelfGraph:
                  await asyncio.sleep(random.uniform(0, backoff))
              finally:
                  self._seed_index.clear()
@@ -74,10 +74,10 @@ index 2a6ee16..9791675 100644
      async def _write(self, op: Callable[..., Awaitable[Any]], *args: Any, **kwargs: Any) -> Any:
          """Run an _ops write inside a transaction with the namespace injected.
 diff --git a/src/selfgraph/retrieval.py b/src/selfgraph/retrieval.py
-index ec8db5f..15c1648 100644
+index 669fa6ae..9d00acfb 100644
 --- a/src/selfgraph/retrieval.py
 +++ b/src/selfgraph/retrieval.py
-@@ -177,6 +177,7 @@ _SEED_PAGE = 5000
+@@ -203,6 +203,7 @@ _SEED_PAGE = 5000
  _SEED_DOC_UNITS = 1 << 20
  _SEED_ENTRY_UNITS = 256
  _SEED_INDEX_MAX = 200_000
@@ -85,7 +85,7 @@ index ec8db5f..15c1648 100644
  _NEIGHBOR_PARTS = 8
  _MAX_PASSAGES = 6
  _PASSAGE_BUDGET_PERCENT = 60
-@@ -2836,20 +2837,21 @@ def answerability(
+@@ -3291,20 +3292,21 @@ def answerability(
  
  
  async def _answer_reads(
@@ -110,7 +110,7 @@ index ec8db5f..15c1648 100644
      found: dict[str, Entity] = {}
  
      async def fetch(keys: list[str], every: bool) -> None:
-@@ -2859,7 +2861,7 @@ async def _answer_reads(
+@@ -3314,7 +3316,7 @@ async def _answer_reads(
          @param every (bool): require every key.
          @return (None): nothing.
          """
@@ -119,7 +119,7 @@ index ec8db5f..15c1648 100644
  
      explicit = terms is not None
      if terms is None:
-@@ -2879,19 +2881,100 @@ async def _answer_reads(
+@@ -3338,19 +3340,100 @@ async def _answer_reads(
          walked.update((r.id, r) for rels in adjacent.values() for r in rels)
          level = sorted({o for rels in adjacent.values() for r in rels for o in (r.from_entity, r.to_entity)} - seen)
          seen.update(level)
@@ -223,7 +223,7 @@ index ec8db5f..15c1648 100644
      record covers is then looked for in the quotable source passages, as retrieve quotes them.
  
      @param graph (SelfGraph): the open graph to read.
-@@ -2904,7 +2987,8 @@ async def check_answerable(
+@@ -3363,7 +3446,8 @@ async def check_answerable(
      ns = graph.namespace
      asked = _ops.explicit(as_of)
      seeded = asked is None and getattr(graph.store, "seed_candidates", None) is not None
@@ -233,7 +233,7 @@ index ec8db5f..15c1648 100644
      types = None
      if seeded:
          found, _, _ = await _seed(graph, ns, " ".join([question, *(terms or [])]), _MAX_POOL, "bm25", None, None)
-@@ -2913,8 +2997,8 @@ async def check_answerable(
+@@ -3374,8 +3458,8 @@ async def check_answerable(
          known = {e.id: e for e, _ in found}
          await _load(graph, ns, known, dist)
          entities = [known[eid] for eid in dist if eid in known]
@@ -246,7 +246,7 @@ index ec8db5f..15c1648 100644
      preferences = await _ops.preferences_as_of(graph.store, ns, as_of)
 diff --git a/tests/answerable_graphs.py b/tests/answerable_graphs.py
 new file mode 100644
-index 0000000..4aab028
+index 00000000..4aab0288
 --- /dev/null
 +++ b/tests/answerable_graphs.py
 @@ -0,0 +1,112 @@
@@ -364,7 +364,7 @@ index 0000000..4aab028
 +    return out
 diff --git a/tests/test_answerable_index.py b/tests/test_answerable_index.py
 new file mode 100644
-index 0000000..f8031a1
+index 00000000..f8031a11
 --- /dev/null
 +++ b/tests/test_answerable_index.py
 @@ -0,0 +1,54 @@
@@ -423,7 +423,7 @@ index 0000000..f8031a1
 +    assert scans == ["Entity", "Relation", "Entity", "Relation"]
 +    run(g.close())
 diff --git a/tests/test_sqlite_answerable.py b/tests/test_sqlite_answerable.py
-index 932fa47..c7827a4 100644
+index 1e8a71e4..b5bbc0f3 100644
 --- a/tests/test_sqlite_answerable.py
 +++ b/tests/test_sqlite_answerable.py
 @@ -2,133 +2,29 @@ import json
@@ -559,7 +559,7 @@ index 932fa47..c7827a4 100644
          del g.store.answer_candidates
          run(g.close())
          with sqlite3.connect(str(tmp_path / f"{trial}.sqlite")) as conn:
-             conn.execute("DROP TABLE entity_terms")
+             conn.execute("DROP TABLE entity_terms_v2")
          reopened = SelfGraph(store=SQLiteStore(str(tmp_path / f"{trial}.sqlite")), namespace="ans", schema=g.schema)
 -        assert _reports(reopened, random.Random(trial)) == indexed
 +        assert answer_reports(reopened, random.Random(trial)) == indexed
@@ -567,7 +567,7 @@ index 932fa47..c7827a4 100644
  
  
 diff --git a/tests/test_stream_scan.py b/tests/test_stream_scan.py
-index 645e642..5e89a80 100644
+index 645e6424..5e89a806 100644
 --- a/tests/test_stream_scan.py
 +++ b/tests/test_stream_scan.py
 @@ -33,6 +33,8 @@ def _counted(store):
@@ -580,10 +580,10 @@ index 645e642..5e89a80 100644
      for name, read in (
          ("entities", lambda: scan_entities(store, ns)),
 diff --git a/typescript/src/access.ts b/typescript/src/access.ts
-index e494810..4cee287 100644
+index c5a2d7c3..cc64cad7 100644
 --- a/typescript/src/access.ts
 +++ b/typescript/src/access.ts
-@@ -23,7 +23,7 @@ import {
+@@ -24,7 +24,7 @@ import {
    withClaims,
  } from "./ops.js";
  import type { Embedder, GraphPrimitives, GraphStore, LLMClient, Reranker } from "./protocols.js";
@@ -592,7 +592,7 @@ index e494810..4cee287 100644
  import {
    asSchema,
    type ContradictionMode,
-@@ -151,6 +151,7 @@ export class GraphAccess {
+@@ -152,6 +152,7 @@ export class GraphAccess {
    private abandoned = false;
    schemaUnsaved: boolean;
    readonly seedIndex = new Map<string, readonly [string | null, SeedDoc[] | null]>();
@@ -600,7 +600,7 @@ index e494810..4cee287 100644
  
    /**
     * One namespace of a store, initialized on first use, with reads and retried transactional writes.
-@@ -426,6 +427,7 @@ export class GraphAccess {
+@@ -427,6 +428,7 @@ export class GraphAccess {
          await sleep(Math.random() * Math.min(TX_RETRY_BASE_DELAY_MS * 2 ** attempt, TX_RETRY_MAX_DELAY_MS));
        } finally {
          this.seedIndex.clear();
@@ -609,10 +609,10 @@ index e494810..4cee287 100644
      }
    }
 diff --git a/typescript/src/client.ts b/typescript/src/client.ts
-index 53bd3b1..be0fd8e 100644
+index d790e61f..3f0d5e8d 100644
 --- a/typescript/src/client.ts
 +++ b/typescript/src/client.ts
-@@ -476,6 +476,7 @@ export class SelfGraph {
+@@ -488,6 +488,7 @@ export class SelfGraph {
        result = await this.graph.read((store) => store.runCypher(query, params, { timeout, max_rows }));
      } finally {
        this.graph.seedIndex.clear();
@@ -621,19 +621,19 @@ index 53bd3b1..be0fd8e 100644
      if (result.rows.length > max_rows) throw cypherRowsError(max_rows);
      return result;
 diff --git a/typescript/src/retrieval.ts b/typescript/src/retrieval.ts
-index dc1db32..205c586 100644
+index 6464de0b..03e7f72f 100644
 --- a/typescript/src/retrieval.ts
 +++ b/typescript/src/retrieval.ts
-@@ -48,7 +48,7 @@ import type {
+@@ -49,7 +49,7 @@ import type {
    TermCoverage,
  } from "./models.js";
  import * as ops from "./ops.js";
--import type { Embedder, GraphPrimitives, Props } from "./protocols.js";
-+import type { AnswerVocabulary, Embedder, GraphPrimitives, Props } from "./protocols.js";
+-import type { EdgeRow, Embedder, GraphPrimitives, Props } from "./protocols.js";
++import type { AnswerVocabulary, EdgeRow, Embedder, GraphPrimitives, Props } from "./protocols.js";
  import { canonicalEntityType, type ParsedSchema, relationTypeForms } from "./schema.js";
  import { decodeEntity } from "./serde.js";
  import { definitionIndex, expandTokens, groundedTerms, relationPhrases, schemaForms, spells, stem } from "./terms.js";
-@@ -150,6 +150,11 @@ const EMBED_CACHE = 50_000;
+@@ -176,6 +176,11 @@ const EMBED_BATCH = 64;
  const PASSAGE_CACHE = 20_000;
  type CountedDoc = [length: number, counts: Map<string, number>];
  export type SeedDoc = [entity: Entity, folded: string, length: number, counts: Map<string, number>, name: string];
@@ -645,7 +645,7 @@ index dc1db32..205c586 100644
  export const passageDocs = new Map<string, CountedDoc>();
  const passageStems = new Map<string, Set<string>>();
  const RRF_K = 60;
-@@ -3461,14 +3466,15 @@ export function answerability(
+@@ -3957,14 +3962,15 @@ export function answerability(
  }
  
  /**
@@ -663,7 +663,7 @@ index dc1db32..205c586 100644
   * @return ([Entity[], Relation[], [Set<string>, Set<string>], string[]]): the entities a term can match, the current relations within depth - 1 hops of the matched ones, the stored entity and relation types, and the property keys.
   */
  async function answerReads(
-@@ -3478,10 +3484,12 @@ async function answerReads(
+@@ -3974,10 +3980,12 @@ async function answerReads(
    question: string,
    terms: string[] | null,
    depth: number,
@@ -677,7 +677,7 @@ index dc1db32..205c586 100644
    };
    const explicit = terms !== null;
    let asked = terms;
-@@ -3516,14 +3524,84 @@ async function answerReads(
+@@ -4013,14 +4021,84 @@ async function answerReads(
      level = [...next].sort(comparePy);
      for (const eid of level) seen.add(eid);
    }
@@ -764,7 +764,7 @@ index dc1db32..205c586 100644
   *
   * @param graph (GraphAccess): the graph, for its schema.
   * @param store (GraphPrimitives): the graph reader.
-@@ -3545,7 +3623,8 @@ export async function checkAnswerable(
+@@ -4042,7 +4120,8 @@ export async function checkAnswerable(
  ): Promise<AnswerabilityReport> {
    const asked = ops.explicit(asOf);
    const seeded = asked === null && store.seedCandidates !== undefined;
@@ -774,7 +774,7 @@ index dc1db32..205c586 100644
    let entities: Entity[];
    let relations: Relation[] = [];
    let keys: string[] = [];
-@@ -3558,8 +3637,8 @@ export async function checkAnswerable(
+@@ -4055,8 +4134,8 @@ export async function checkAnswerable(
      const known = new Map(found.map(([e]) => [e.id, e]));
      await load(store, ns, known, dist.keys());
      entities = [...dist.keys()].flatMap((eid) => known.get(eid) ?? []);
@@ -787,7 +787,7 @@ index dc1db32..205c586 100644
    }
 diff --git a/typescript/test/answerableGraphs.ts b/typescript/test/answerableGraphs.ts
 new file mode 100644
-index 0000000..bbc027e
+index 00000000..bbc027e6
 --- /dev/null
 +++ b/typescript/test/answerableGraphs.ts
 @@ -0,0 +1,104 @@
@@ -897,7 +897,7 @@ index 0000000..bbc027e
 +}
 diff --git a/typescript/test/answerableIndex.test.ts b/typescript/test/answerableIndex.test.ts
 new file mode 100644
-index 0000000..2d07cf9
+index 00000000..2d07cf96
 --- /dev/null
 +++ b/typescript/test/answerableIndex.test.ts
 @@ -0,0 +1,65 @@
@@ -967,7 +967,7 @@ index 0000000..2d07cf9
 +  });
 +});
 diff --git a/typescript/test/sqliteAnswerable.test.ts b/typescript/test/sqliteAnswerable.test.ts
-index 41e2d04..a1c7108 100644
+index da56b658..628d41df 100644
 --- a/typescript/test/sqliteAnswerable.test.ts
 +++ b/typescript/test/sqliteAnswerable.test.ts
 @@ -1,118 +1,30 @@
@@ -1087,7 +1087,7 @@ index 41e2d04..a1c7108 100644
      delete store.answerCandidates;
      await g.close();
      const db = new sqlite.DatabaseSync(path);
-     db.exec("DROP TABLE entity_terms");
+     db.exec("DROP TABLE entity_terms_v2");
      db.close();
      const reopened = new SelfGraph(new SQLiteStore(path), { namespace: "ans", schema: g.schema ?? undefined });
 -    expect(await reports(reopened, random(trial + 100))).toEqual(indexed);
@@ -1096,7 +1096,7 @@ index 41e2d04..a1c7108 100644
    }
  });
 diff --git a/typescript/test/streamScan.test.ts b/typescript/test/streamScan.test.ts
-index 90897bb..9c364f8 100644
+index 90897bb0..9c364f89 100644
 --- a/typescript/test/streamScan.test.ts
 +++ b/typescript/test/streamScan.test.ts
 @@ -22,6 +22,10 @@ const FACTS = {

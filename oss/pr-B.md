@@ -27,6 +27,8 @@ The index keeps each entity's property history, so the past view is built in mem
 
 `scripts/precheck.py --base origin/main` passes (the only warnings are scope and the conformance pair above).
 
+Rerun after rebasing on c727aca (main, 14 Dec): the issue's repro fails on main (`assert 5 == 1` on HydraDB) and passes here on HydraDB and Kuzu, as does the new test. `test_seed_index` on HydraDB and SQLite (5 passed each); `test_as_of`, `test_retrieve`, `test_retrieve_entity_ids`, `test_retrieve_live`, `test_search`, `test_seed_index`, `test_event_time_range`, `test_relative_times` on Kuzu (178 passed, 4 skipped). TypeScript `seedIndex` and `search` on Kuzu (26 passed) and `seedIndex` on HydraDB (5 passed). `ruff check`, `ruff format --check` and `tsc --noEmit` are clean; pyright on the changed files reports the same count as main. The runs below are from before the rebase.
+
 New test, mirrored in both SDKs: `test_seed_index_serves_as_of_and_known_at_reads` (`tests/test_seed_index.py`) and "serves as_of and known_at reads from the index" (`typescript/test/seedIndex.test.ts`). It writes an entity, edits its properties, adds a second source, then runs `search` with `as_of`, `search` with `as_of` and a type filter, `search` with `known_at`, and `retrieve` with both, at a time between the writes, before anything existed, and in the future. It asserts one full entity scan for all of them, and that every result equals the streamed path with the index switched off. Main reads 13 on Kuzu (5 on HydraDB and Kuzu for the shorter repro in the issue).
 
 Mutation checks: making `entity_at` a no op, dropping the visibility filter, or dropping the `known_at` source recount each makes the new test fail. The existing tests are unchanged.
@@ -52,12 +54,12 @@ Not run: the TypeScript suite on HydraDB.
 
 - The index is still rebuilt after every write to the namespace, as for plain reads.
 - `_visible_at` still reads relations for the entities created after `as_of`, as before.
-- Most of the remaining time of an `as_of` read on HydraDB is `preferences_as_of`, which reads every edge leaving a `Profile` node (`to_label=None`) on each call, even in a namespace with no preferences. Untouched here.
+- Most of the remaining time of an `as_of` read on HydraDB is `preferences_as_of`, which reads every edge leaving a `Profile` node (`to_label=None`) on each call, even in a namespace with no preferences. That is #1477, untouched here.
 - A namespace over `_SEED_INDEX_MAX` (200,000 entities) or without a write token streams every page, as before.
 
 ### Linked issue
 
-Closes #
+Closes #1598
 
 ### AI Assistance
 

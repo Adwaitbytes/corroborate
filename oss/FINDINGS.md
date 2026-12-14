@@ -1,8 +1,8 @@
 # SelfGraph / HydraDB findings from building the graph arm
 
 Author: Adwait Keshari. HydraDB image `ghcr.io/hydra-db/hydradb:0.5.0`, SelfGraph `main@74cf99e`
-(reports `0.3.1.dev0`), Python 3.12, macOS 27, Docker Desktop, container capped at 2 CPUs / 2.5 GB. Notes for
-review before anything is filed upstream; nothing has been filed.
+(reports `0.3.1.dev0`), Python 3.12, macOS 27, Docker Desktop, container capped at 2 CPUs / 2.5 GB. #2 is filed as
+hydra-db/selfgraph#1597 and #3 as #1598; #1 is already covered upstream by #1508 / PR #1551 and #1476. See `FILED.md`.
 
 #2 and #3 are the issues drafted in `oss/issue-A.md` and `oss/issue-B.md` (with patches and fixtures). This file adds
 the measurement on the real benchmark graph (#2: 484.9 s for one call). #1, #4, #5 and #6 are new.
