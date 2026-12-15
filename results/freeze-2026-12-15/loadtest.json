@@ -1,0 +1,22 @@
+{
+  "source": "uv run app/loadtest/loadtest.py --base-url https://corroborate-backend.vercel.app --requests 25 --concurrency 5, from a client in India",
+  "deployment": "corroborate-4s9wqhsij-adwaitbytes-projects.vercel.app, production with its normal limit of 30 checks per minute per client; no raised-limit deployment was made",
+  "run": {
+    "target": "https://corroborate-backend.vercel.app/api/check",
+    "requests": 25,
+    "concurrency": 5,
+    "ok": 25,
+    "errors": 0,
+    "error_breakdown": {},
+    "latency_ms_successful": {
+      "p50": 536.2,
+      "p95": 675.5,
+      "p99": 725.6,
+      "mean": 522.4,
+      "max": 725.6
+    },
+    "duration_s": 2.86,
+    "throughput_rps": 8.75,
+    "finished_at": "2026-12-15T00:36:03+00:00"
+  }
+}

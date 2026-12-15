@@ -1,0 +1,22 @@
+{
+  "source": "GET https://corroborate-backend.vercel.app/api/parity?rerun=true&wait=280",
+  "deployment": "corroborate-4s9wqhsij-adwaitbytes-projects.vercel.app (Vercel project corroborate-api), production alias at the time of the run",
+  "baseline": "results/hydragraph/run1.jsonl",
+  "report": {
+    "status": "done",
+    "total": 284,
+    "completed": 284,
+    "retrieval_matches": 284,
+    "verdict_matches": 284,
+    "both_match": 284,
+    "errors": 0,
+    "missing_from_baseline": 0,
+    "mismatches": [],
+    "baseline_file": "run1.jsonl",
+    "retriever": "hydragraph",
+    "started_at": "2026-12-15T00:35:23+00:00",
+    "finished_at": "2026-12-15T00:35:27+00:00",
+    "duration_ms": 4221.7,
+    "failure": null
+  }
+}
