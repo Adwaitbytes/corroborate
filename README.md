@@ -95,7 +95,7 @@ Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full re
 | Open source | [selfgraph issue A](https://github.com/hydra-db/selfgraph/issues/1597) and [selfgraph issue B](https://github.com/hydra-db/selfgraph/issues/1598), both approved by a maintainer, who reproduced them on commit `c727aca6`. Fix PRs [A](https://github.com/hydra-db/selfgraph/pull/1623) and [B](https://github.com/hydra-db/selfgraph/pull/1624) are open and awaiting review, not merged |
 | Go-to-market | [docs/GTM.md](docs/GTM.md) |
 | Article | [docs/X_ARTICLE.md](docs/X_ARTICLE.md) |
-| Videos | TODO: walkthrough video link. TODO: launch video link |
+| Videos | [Technical walkthrough](https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corroborate-walkthrough.mp4): real screen recordings, no on-camera presenter; the narration is an AI clone of the author's voice (Tabi / Mistral Voxtral). [Launch film](https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corroborate-launch.mp4) and its [square cut](https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corroborate-launch-square.mp4): AI voiceover (Gemini TTS, voice Despina). All on the [release page](https://github.com/Adwaitbytes/corroborate/releases/tag/videos-v1) |
 
 ## Headline result, honestly
 

@@ -80,7 +80,7 @@ On the 133 questions with a tally, accuracy was 0.629 with it and 0.659 without 
 
 ## What I disclosed after the fact
 
-The preregistration logs six deviations, each with a reason and a timestamp. The one I want to call out is deviation 6, because I disclosed it after scoring.
+The preregistration logs seven deviations, each with a reason and a timestamp. The one I want to call out is deviation 6, because I disclosed it after scoring.
 
 The protocol never said how to score a reader answer with no valid label. The code, committed before any scored run, scored it as "insufficient data". That happened on 33 of 11,076 answers. On the H1 test it helps my system by one question. Scoring every parse failure as wrong gives b / c = 12 / 22 and p = 0.12, against 12 / 21 and p = 0.16 as reported. The conclusion does not change, but you should not have to trust me on that.
 
@@ -112,9 +112,16 @@ The audit runs in `make verify`, with no API key. It does not re-run HydraDB ret
 
 The same retriever on an in-memory store produced byte-identical reader requests for every question and run. Retrieval p50 was 64 ms on HydraDB against 156 ms in memory, on my laptop.
 
-## [PENDING: HydraDB native retrieval, exploratory]
+## HydraDB's own retrieval did better than my graph walk
 
-[Author to fill. Do not post with this placeholder. Source: `results/hydradb_native/SUMMARY.md`. Label as post-hoc and exploratory, outside H1 to H3.]
+This part is post-hoc and exploratory, added after the preregistered analysis and outside H1 to H3. I wanted to know how HydraDB does when called the way a product user would call it, so I ran SelfGraph's built-in `search` on the same HydraDB 0.5.0 node at its default settings, untuned, with the same chunks, budget, reader and scoring.
+
+- **Accuracy 0.602 ± 0.016** over three runs, against 0.609 ± 0.009 for the reranked hybrid and 0.567 ± 0.007 for my graph walk.
+- **Against the reranker (run 1): +0.021**, 95% CI [-0.023, +0.064], McNemar p = 0.405. It does not beat it.
+- **Against my graph walk (run 1): +0.053**, 95% CI [+0.004, +0.105], McNemar p = 0.0135. A single uncorrected test, not a preregistered one.
+- Study recall 0.895, the lowest of the three. Retrieval p50 968.2 ms.
+
+So the default HydraDB path was more accurate than the custom graph retriever I built on top of it. Full table: `results/hydradb_native/SUMMARY.md`.
 
 ## You can check all of it
 
@@ -163,7 +170,6 @@ Adwait Keshari
 
 ## Posting checklist
 
-- [ ] Fill the "[PENDING: HydraDB native retrieval, exploratory]" section from `results/hydradb_native/SUMMARY.md`, or delete it
 - [ ] Export `docs/assets/efficiency.svg` to PNG for upload
 - [ ] Recheck every number against the result files if anything is regenerated
 - [ ] Recheck PRs #1623 and #1624 in case either merged
