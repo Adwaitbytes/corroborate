@@ -84,7 +84,7 @@ Needs `uv`, `zstd` and Docker. A recorded fresh-clone run and its field-by-field
 
 https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corroborate-walkthrough.mp4
 
-3:58. All footage is real screen recording of the app, the harness and the result files; there is no on-camera presenter. The narration is an AI clone of the author's voice (Tabi / Mistral Voxtral), from a script he wrote.
+3:58. All footage is real screen recording of the app, the harness and the result files; there is no on-camera presenter. The narration is an AI clone of the author's voice (Tabi / Mistral Voxtral), reading a script drafted with Claude Code.
 
 ## Launch video
 
