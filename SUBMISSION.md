@@ -1,6 +1,6 @@
 # Submission answers
 
-Author: Adwait Keshari. Paste-ready answers for the HydraDB hackathon submission form. Every number is from `results/summary.json`, `results/analysis.json`, `results/parity.json`, `results/loadtest.json`, `results/hydradb_native/summary.json` or `docs/REPRODUCE.md`. The X article is the only field still to be posted.
+Author: Adwait Keshari. Paste-ready answers for the HydraDB hackathon submission form. Every number is from `results/summary.json`, `results/analysis.json`, `results/parity.json`, `results/loadtest.json`, `results/hydradb_native/summary.json` or `docs/REPRODUCE.md`.
 
 ---
 
@@ -94,7 +94,9 @@ https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corrobora
 
 ## X article
 
-To be posted. Draft: [docs/X_ARTICLE.md](https://github.com/Adwaitbytes/corroborate/blob/main/docs/X_ARTICLE.md).
+Launch thread on X (9 posts): https://x.com/AdwaitKeshari/status/2132631230265102797
+
+Full article (long form, the account has no X Premium for X Articles): [docs/X_ARTICLE.md](https://github.com/Adwaitbytes/corroborate/blob/main/docs/X_ARTICLE.md).
 
 ## SelfGraph contribution
 

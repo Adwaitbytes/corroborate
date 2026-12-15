@@ -1,5 +1,7 @@
 # X launch thread
 
+Posted 15 Dec 2026 05:48 IST: https://x.com/AdwaitKeshari/status/2132631230265102797
+
 Author: Adwait Keshari. Each post is at or under 280 characters as X counts them (every link counts as 23). Numbers match `results/RESULTS.md`, `results/ANALYSIS.md`, `results/AUDIT.md` and `results/hydradb_native/SUMMARY.md`.
 
 AI disclosure: the launch film voiceover is AI (Gemini); the walkthrough narration is an AI clone of the author's voice.
@@ -8,56 +10,68 @@ AI disclosure: the launch film voiceover is AI (Gemini); the walkthrough narrati
 
 **1/9**
 
-I bet a knowledge graph would beat RAG at checking medical claims. I preregistered the bet before running anything.
+I bet a knowledge graph would beat plain RAG at checking medical claims, and I preregistered that bet before running anything
 
-It lost.
+it lost
 
-Corroborate, my HydraDB hackathon entry, and what I learned:
+here's Corroborate, my HydraDB hackathon entry, and what I learned along the way
 
-Launch film: https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corroborate-launch.mp4
+launch film: https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corroborate-launch.mp4
 
 **2/9**
 
-The test: 284 MedEvidence questions, 329 pooled trials, 13 arms, 3 runs each, same reader and evidence budget for all.
+the setup: 284 MedEvidence questions, 329 pooled trials, 13 retrieval setups, 3 runs each, same reader and same evidence budget for every one
 
-Preregistered test (run 1): graph 0.567, reranked hybrid 0.599. Diff -0.032, CI [-0.076, +0.012], p = 0.16. Not significant.
+preregistered test on run 1: graph 0.567 vs reranked hybrid 0.599, a gap of 3.2 points (CI -7.6 to +1.2, p = 0.16) so not significant
 
 **3/9**
 
-Mean of 3 runs: 0.567 vs 0.609.
+averaged over all 3 runs it's 0.567 vs 0.609
 
-Why: the reranker already sits within noise of an oracle given the gold studies (0.615). No room to win on retrieval. And the graph's notes to the reader hurt: a direction tally cost 3 points on the 133 questions where it appeared.
+why? the reranker already sits right next to an oracle handed the gold studies (0.615), so there was barely room to win on retrieval
+
+and my graph's notes to the reader hurt, a direction tally cost 3 points on 133 questions
 
 **4/9**
 
-It is not on the accuracy-latency frontier either. BM25, hybrid, dense and HippoRAG 2 are each more accurate and faster at retrieval. Saying so plainly.
+it isn't on the accuracy vs latency frontier either
+
+BM25, hybrid, dense and HippoRAG 2 are each more accurate and faster at retrieval, and I'd rather just say that out loud
+
+all the numbers: https://corroborate.vercel.app/benchmark
 
 **5/9**
 
-Post-hoc, exploratory, outside the preregistered tests: HydraDB's own built-in search, untuned, scored 0.602 ± 0.016. More accurate than my graph walk (0.567), close to the reranker (0.609) without beating it.
+one more thing I tried after the main analysis (exploratory, outside the preregistered tests): HydraDB's own built-in search at its defaults
 
-Run 1 vs reranker: +0.021, CI [-0.023, +0.064], p = 0.405.
+it got 0.602 ± 0.016, which beats my graph walk (0.567) and gets close to the reranker (0.609) without beating it
 
 **6/9**
 
-What the graph does do: a path per study, verbatim quotes, as-of dates, and abstention when the evidence does not settle it.
+what the graph does give you: a path to each study, verbatim quotes, as-of dates, and an honest abstain when the evidence doesn't settle it
 
-I audited it: 7,208 as-of checks, 0 leaks. 4,606 of 4,606 quotes verbatim. The live backend replays all 284 questions: 284/284 match.
+I audited it: 7,208 as-of checks with 0 leaks, 4,606 of 4,606 quotes verbatim, and the live backend matches on all 284 questions
 
 **7/9**
 
-Everything replays offline from a public cache with no API key. Seven deviations from the protocol are logged, including one disclosed after scoring. Two SelfGraph perf fixes are upstream as open PRs, not merged.
+everything replays offline from a public cache, no API key needed
+
+seven deviations from the protocol are written down, including one I only disclosed after scoring
+
+and two SelfGraph perf fixes are sitting upstream as open PRs, not merged yet
 
 **8/9**
 
-Who it is for: medical reviewers and med-comms agencies who must defend every claim with a quote and a date. I do not sell it on accuracy. The benchmark says I cannot.
+who it's for: medical reviewers and med comms teams who have to defend every claim with a quote and a date
 
-AI disclosure: launch film voiceover is AI (Gemini); walkthrough narration is an AI clone of my voice.
+I'm not selling it on accuracy, the benchmark says I can't
+
+heads up, the launch film voice is AI (Gemini) and the walkthrough narration is an AI clone of my voice
 
 **9/9**
 
-Live: https://corroborate.vercel.app
-For teams: https://corroborate.vercel.app/for-teams
-Code: https://github.com/Adwaitbytes/corroborate
-Preregistration: https://github.com/Adwaitbytes/corroborate/blob/main/PREREGISTRATION.md
 SelfGraph PRs: https://github.com/hydra-db/selfgraph/pull/1623 https://github.com/hydra-db/selfgraph/pull/1624
+preregistration: https://github.com/Adwaitbytes/corroborate/blob/main/PREREGISTRATION.md
+code: https://github.com/Adwaitbytes/corroborate
+for teams: https://corroborate.vercel.app/for-teams
+try it live: https://corroborate.vercel.app
