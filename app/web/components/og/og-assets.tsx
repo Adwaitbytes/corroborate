@@ -3,7 +3,10 @@ import { join } from "node:path";
 
 import type { ImageResponse } from "next/og";
 
-/** Social cards are rendered once at build time; these assets are read from disk, never fetched. */
+/**
+ * Social cards are read from disk, never fetched, and rendered once per deployment: crawlers that
+ * time out on a slow image drop the preview, so each route serves cached PNG bytes.
+ */
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
@@ -54,4 +57,13 @@ export function OgMark({ size, color }: { size: number; color: string }) {
       <circle cx="10" cy="15.5" r="2.6" fill="none" stroke={color} strokeWidth="1.6" />
     </svg>
   );
+}
+
+export function pngResponse(png: ArrayBuffer): Response {
+  return new Response(png, {
+    headers: {
+      "Content-Type": "image/png",
+      "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+    },
+  });
 }

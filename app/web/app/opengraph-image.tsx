@@ -1,14 +1,17 @@
+import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 
-import { OG_COLORS, OG_SIZE, OgMark, SITE_HOST, laurelDataUrl, ogFonts } from "@/components/og/og-assets";
+import { OG_COLORS, OG_SIZE, OgMark, SITE_HOST, laurelDataUrl, ogFonts, pngResponse } from "@/components/og/og-assets";
 
 export const alt = "Corroborate: every clinical claim, traced to the trial behind it.";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-export default async function OpenGraphImage() {
+async function renderCard(): Promise<ArrayBuffer> {
+  "use cache";
+  cacheLife("max");
   const [fonts, laurel] = await Promise.all([ogFonts(), laurelDataUrl()]);
-  return new ImageResponse(
+  const card = new ImageResponse(
     <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", backgroundColor: OG_COLORS.deep }}>
       <img src={laurel} alt="" width={OG_SIZE.width} height={OG_SIZE.height} style={{ position: "absolute", top: 0, left: 0 }} />
       <div
@@ -58,4 +61,9 @@ export default async function OpenGraphImage() {
     </div>,
     { ...OG_SIZE, fonts },
   );
+  return card.arrayBuffer();
+}
+
+export default async function OpenGraphImage() {
+  return pngResponse(await renderCard());
 }

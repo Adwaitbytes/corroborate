@@ -1,7 +1,8 @@
+import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 
 import { benchmarkCardAlt, benchmarkOgFigures } from "@/components/og/benchmark-figures";
-import { OG_COLORS, OG_SIZE, OgMark, SITE_HOST, laurelDataUrl, ogFonts } from "@/components/og/og-assets";
+import { OG_COLORS, OG_SIZE, OgMark, SITE_HOST, laurelDataUrl, ogFonts, pngResponse } from "@/components/og/og-assets";
 import { SUMMARY } from "@/lib/results";
 
 const figures = benchmarkOgFigures(SUMMARY);
@@ -31,10 +32,12 @@ function Score({ value, name, emphasis }: { value: string; name: string; emphasi
   );
 }
 
-export default async function BenchmarkOpenGraphImage() {
+async function renderCard(): Promise<ArrayBuffer> {
+  "use cache";
+  cacheLife("max");
   const [fonts, laurel] = await Promise.all([ogFonts(), laurelDataUrl()]);
   const verdict = figures.significant ? "significant" : "not significant";
-  return new ImageResponse(
+  const card = new ImageResponse(
     <div style={{ display: "flex", width: "100%", height: "100%", backgroundColor: OG_COLORS.parchment, color: OG_COLORS.ink }}>
       <div
         style={{
@@ -91,4 +94,9 @@ export default async function BenchmarkOpenGraphImage() {
     </div>,
     { ...OG_SIZE, fonts },
   );
+  return card.arrayBuffer();
+}
+
+export default async function BenchmarkOpenGraphImage() {
+  return pngResponse(await renderCard());
 }
