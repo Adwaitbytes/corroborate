@@ -86,3 +86,9 @@ def test_load_arm_runs_skips_non_arm_directories(tmp_path: Path) -> None:
     (tmp_path / "tuning").mkdir()
     (tmp_path / "tuning" / "hybrid.json").write_text("{}")
     assert list(load_arm_runs(tmp_path)) == ["bm25"]
+
+
+def test_load_arm_runs_leaves_out_the_exploratory_arm(tmp_path: Path) -> None:
+    write_arm(tmp_path, "bm25", correct_upto=1, runs=1)
+    write_arm(tmp_path, "hydradb_native", correct_upto=1, runs=1)
+    assert list(load_arm_runs(tmp_path)) == ["bm25"]

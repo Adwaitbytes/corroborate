@@ -13,7 +13,13 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Literal, cast
 
-from bench.config import DATA_PATH, PRIMARY_BASELINE, PRIMARY_SYSTEM, RESULTS_DIR
+from bench.config import (
+    DATA_PATH,
+    EXPLORATORY_ARM,
+    PRIMARY_BASELINE,
+    PRIMARY_SYSTEM,
+    RESULTS_DIR,
+)
 from bench.dataset import Question, load_medevidence
 from bench.metrics import RunMetrics, percentile, run_metrics
 from bench.records import PredictionRecord, read_records
@@ -91,7 +97,9 @@ class Summary:
 
 def load_arm_runs(results_dir: Path) -> dict[str, dict[int, list[PredictionRecord]]]:
     arms: dict[str, dict[int, list[PredictionRecord]]] = {}
-    for arm_dir in sorted(p for p in results_dir.iterdir() if p.is_dir()):
+    for arm_dir in sorted(
+        p for p in results_dir.iterdir() if p.is_dir() and p.name != EXPLORATORY_ARM
+    ):
         runs: dict[int, list[PredictionRecord]] = {}
         for path in sorted(arm_dir.iterdir()):
             match = _RUN_FILE.match(path.name)

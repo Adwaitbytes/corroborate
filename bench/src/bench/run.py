@@ -13,6 +13,7 @@ from typing import cast
 from bench.components import Workbench
 from bench.config import (
     EVIDENCE_BUDGET_WORDS,
+    EXPLORATORY_ARM,
     FIRST_RUN,
     RESULTS_DIR,
     TUNING_DIR,
@@ -48,6 +49,12 @@ def _hipporag_arm(bench: Workbench, tuning: Path) -> Retriever:
     return build_hipporag_arm()
 
 
+def _native_arm(bench: Workbench, tuning: Path) -> Retriever:
+    from bench.graph.native import HydraNativeRetriever, open_native_graph
+
+    return HydraNativeRetriever(open_native_graph(), bench.corpus)
+
+
 def _graph_arm(arm: str) -> Callable[[Workbench, Path], Retriever]:
     def build(bench: Workbench, tuning: Path) -> Retriever:
         from bench.graph.arms import build_graph_arm
@@ -73,6 +80,8 @@ ARMS: dict[str, Callable[[Workbench, Path], Retriever]] = {
     ),
     "oracle": lambda bench, tuning: OracleRetriever(bench.corpus),
     "hipporag2": _hipporag_arm,
+    # Post-hoc, exploratory (PREREGISTRATION.md, deviation 7); kept out of the preregistered report.
+    EXPLORATORY_ARM: _native_arm,
     **{arm: _graph_arm(arm) for arm in GRAPH_ARMS},
 }
 

@@ -9,7 +9,7 @@ EVAL_ARMS ?= $(ARMS) $(ABLATIONS)
 export OMP_NUM_THREADS ?= 4
 export TOKENIZERS_PARALLELISM ?= false
 
-.PHONY: data cache test check check-readme verify audit tune eval report analysis efficiency $(addprefix run-,$(EVAL_ARMS)) hydra-up hydra-down hydra-logs graph-extract graph-load graph-recall
+.PHONY: data cache test check check-readme verify audit tune eval report analysis efficiency native-load exploratory $(addprefix run-,$(EVAL_ARMS)) hydra-up hydra-down hydra-logs graph-extract graph-load graph-recall
 
 data:
 	scripts/fetch_data.sh
@@ -111,3 +111,12 @@ graph-load: hydra-up
 
 graph-recall:
 	$(UV) python -m bench.graph.recall
+
+# Post-hoc, exploratory arm (PREREGISTRATION.md, deviation 7): HydraDB's own retrieval API (SelfGraph search) at
+# its defaults. Ingest the shared chunks into HydraDB, run three reader runs, then write
+# results/hydradb_native/SUMMARY.md. Kept out of summary.json, RESULTS.md and the analysis.
+native-load: hydra-up
+	$(UV) python -m bench.graph.native
+
+exploratory:
+	$(UV) python -m bench.exploratory

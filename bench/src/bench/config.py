@@ -30,3 +30,7 @@ PRIMARY_BASELINE = "hybrid_rerank"
 PRIMARY_SYSTEM = "hydragraph"
 # Scored runs are numbered from 1; the product parity check reads results/hydragraph/run1.jsonl.
 FIRST_RUN = 1
+# Post-hoc, exploratory arm added after the preregistered analysis (PREREGISTRATION.md, deviation 7). Its runs
+# live in results/<arm>/ but stay out of summary.json, RESULTS.md and the analysis, so no preregistered number or
+# Holm adjustment moves; results/<arm>/SUMMARY.md reports it.
+EXPLORATORY_ARM = "hydradb_native"

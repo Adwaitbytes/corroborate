@@ -41,3 +41,35 @@ def test_audit_table_reads_the_audit_file() -> None:
     rendered = audit_table(load(RESULTS / "audit.json"))
     assert "| studies returned dated after as_of (leaks) | 0 |" in rendered
     assert "4,606 / 4,606" in rendered
+
+
+def test_exploratory_table_is_required_and_checked() -> None:
+    from check_readme_numbers import exploratory_table
+
+    summary = load(REPO_ROOT / "results" / "summary.json")
+    analysis = load(REPO_ROOT / "results" / "analysis.json")
+    comparison: Json = {
+        "arm": "hydradb_native",
+        "baseline": "hybrid_rerank",
+        "delta": -0.05,
+        "ci_low": -0.1,
+        "ci_high": 0.0,
+        "mcnemar_b": 3,
+        "mcnemar_c": 17,
+        "p_value": 0.0026,
+    }
+    stat: Json = {"mean": 0.5, "sd": 0.01, "n_runs": 3}
+    row: Json = {
+        "arm": "hydradb_native",
+        "retrieval_p50_ms": 41.25,
+        "summary": {"accuracy": stat, "study_recall": stat, "cost_per_question": stat},
+    }
+    native: dict[str, Json] = {"rows": [row], "comparisons": [comparison]}
+    rendered = exploratory_table(native)
+    assert "| `hydradb_native` | 0.500 ± 0.010 | 0.500 | 0.5000 | 41.2 |" in rendered
+    assert "-0.050 [-0.100, +0.000]" in rendered
+    base = "\n\n".join(render(summary, analysis) for render in TABLES)
+    missing = check(base, summary, analysis, None, native)
+    assert any("missing the table '| exploratory" in p for p in missing)
+    present = check(base + "\n\n" + rendered + "\n", summary, analysis, None, native)
+    assert not any("exploratory" in p for p in present)

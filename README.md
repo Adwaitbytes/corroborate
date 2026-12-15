@@ -67,7 +67,7 @@ Author: Adwait Keshari. Links: [preregistration](PREREGISTRATION.md) · [full re
 - [Judge it in 90 seconds](#judge-it-in-90-seconds)
 - [Headline result, honestly](#headline-result-honestly)
 - [How it works](#how-it-works)
-- [Results](#results): [preregistered tests](#preregistered-tests), [ablations](#ablations-including-the-in-memory-control), [ceiling and floor](#ceiling-and-floor), [trust, latency and cost](#trust-latency-and-cost)
+- [Results](#results): [preregistered tests](#preregistered-tests), [ablations](#ablations-including-the-in-memory-control), [ceiling and floor](#ceiling-and-floor), [trust, latency and cost](#trust-latency-and-cost), [exploratory: HydraDB native retrieval](#exploratory-hydradb-native-retrieval)
 - [Why the graph system lost](#why-the-graph-system-lost)
 - [What HydraDB and SelfGraph do in the product](#what-hydradb-and-selfgraph-do-in-the-product)
 - [Reproduce](#reproduce)
@@ -254,6 +254,20 @@ Built by `bench.efficiency` from the committed result files; no new runs, nothin
 | `hydragraph` | 0.567 ± 0.007 | 64.5 | 0.0021 | no |
 | `oracle` | 0.615 ± 0.009 | 0.0 | 0.0011 | not ranked (ceiling) |
 | `closed_book` | 0.378 ± 0.013 | 0.0 | 0.0004 | not ranked (floor) |
+
+### Exploratory: HydraDB native retrieval
+
+**Post-hoc, exploratory arm added after the preregistered analysis; not part of H1-H3** ([deviation 7](PREREGISTRATION.md#deviations)). It asks how HydraDB does with its own built-in retrieval, called as a product user would call it, instead of our graph walk. HydraDB itself has no vector or full-text index, so its retrieval API is SelfGraph's: `hydradb_native` calls SelfGraph `search` on a default-configured graph over the same local HydraDB 0.5.0 node, with BM25 seeds and no reranking (the `balanced` defaults). Each of the 1,673 shared chunks is one SelfGraph source, and passage hits are packed into the same 6,000-word budget for the same reader, prompt and scoring, three runs. The settings were written down before any run, and nothing was tuned. The arm is kept out of `results/summary.json`, `RESULTS.md` and the analysis, so no preregistered number or Holm adjustment changes; its own files are [results/hydradb_native/SUMMARY.md](results/hydradb_native/SUMMARY.md) and `summary.json`.
+
+| exploratory, post-hoc (not preregistered) | accuracy (mean ± sd, 3 runs) / Δ and 95% CI | study recall | $ / question | retrieval p50 ms |
+|---|---|---|---|---|
+| `hydradb_native` | 0.602 ± 0.016 | 0.895 | 0.0020 | 968.2 |
+| `hybrid_rerank` | 0.609 ± 0.009 | 0.945 | 0.0020 | 1,749.0 |
+| `hydragraph` | 0.567 ± 0.007 | 0.932 | 0.0021 | 64.5 |
+| `hydradb_native` vs `hybrid_rerank`, run 1 | +0.021 [-0.023, +0.064] | b / c 21 / 15 | McNemar p 0.405 |  |
+| `hydradb_native` vs `hydragraph`, run 1 | +0.053 [+0.004, +0.105] | b / c 24 / 9 | McNemar p 0.014 |  |
+
+HydraDB's built-in retrieval is more accurate than our graph walk and within one run-to-run sd of `hybrid_rerank`, below it on the three-run mean and above it on run 1, with a CI that spans zero. It does not beat the reranked hybrid baseline. Its study recall is the lowest of the three, and its retrieval is slower than `bm25` because each query scans every stored passage over Bolt. The run-1 comparisons are single exploratory tests, not Holm-corrected.
 
 ## Why the graph system lost
 
