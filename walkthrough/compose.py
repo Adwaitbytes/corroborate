@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build"
 STILLS = BUILD / "stills"
+WORK = BUILD  # caption track and other per-render intermediates; face.py points STILLS and WORK elsewhere
 FPS = 30
 INK = "0x0E1440"
 ENCODE = ["-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS)]
@@ -73,9 +74,9 @@ def caption_track(captions: list[dict], lead: float, total: float) -> Path:
         lines += [f"file '{STILLS / f'cap-{i:03d}.png'}'", f"duration {end - start:.3f}"]
         t = end
     lines += [f"file '{blank}'", f"duration {max(0.1, total - t):.3f}", f"file '{blank}'"]
-    listing = BUILD / "captions.txt"
+    listing = WORK / "captions.txt"
     listing.write_text("\n".join(lines) + "\n")
-    track = BUILD / "captions.mov"
+    track = WORK / "captions.mov"
     run(["-f", "concat", "-safe", "0", "-i", str(listing), "-vf", f"fps={FPS},format=argb", "-c:v", "qtrle", str(track)])
     return track
 

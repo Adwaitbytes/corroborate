@@ -1,11 +1,11 @@
 // Renders chapter cards and caption pills to 1920x1080 PNGs (captions on a transparent background).
-// Usage: node capture/stills.mjs edit/edit.json  ->  build/stills/card-<id>.png, build/stills/cap-<n>.png
+// Usage: node capture/stills.mjs edit/edit.json [out-dir]  ->  card-<id>.png, cap-<n>.png in build/stills (or out-dir)
 import { mkdirSync, readFileSync } from 'node:fs';
 import { launch } from './browser.mjs';
 
 const root = new URL('../', import.meta.url).pathname;
 const edit = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-const out = `${root}build/stills`;
+const out = process.argv[3] ?? `${root}build/stills`;
 mkdirSync(out, { recursive: true });
 
 const fonts = `

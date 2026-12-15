@@ -32,6 +32,36 @@ def norm(word: str) -> str:
     return re.sub(r"[^a-z0-9]", "", word.lower())
 
 
+def phrases(words: list[str], times: list[tuple[float, float]]) -> list[dict]:
+    """Group timed words into caption phrases."""
+    # Sentences first; long ones split into balanced chunks of at most MAX_WORDS; tiny ones join a neighbour.
+    sentences: list[list[int]] = [[]]
+    for i, w in enumerate(words):
+        sentences[-1].append(i)
+        if w.endswith((".", "?", "!", ":")):
+            sentences.append([])
+    sentences = [s_ for s_ in sentences if s_]
+    merged: list[list[int]] = []
+    for sent in sentences:
+        if merged and (len(sent) <= 2 or len(merged[-1]) <= 2) and len(merged[-1]) + len(sent) <= MAX_WORDS:
+            merged[-1] += sent
+        else:
+            merged.append(sent)
+    out: list[dict] = []
+    for sent in merged:
+        n_chunks = -(-len(sent) // MAX_WORDS)
+        size = -(-len(sent) // n_chunks)
+        for c in range(0, len(sent), size):
+            chunk = sent[c : c + size]
+            out.append({"start": times[chunk[0]][0], "end": times[chunk[-1]][1], "text": " ".join(words[i] for i in chunk)})
+    for k, p in enumerate(out):
+        nxt = out[k + 1]["start"] if k + 1 < len(out) else p["end"] + 1.0
+        p["end"] = round(max(p["end"] + 0.15, min(p["start"] + MIN_SHOW, nxt - 0.05)) if nxt - 0.05 > p["end"] else p["end"], 3)
+        p["end"] = round(min(p["end"], nxt - 0.03), 3)
+        p["start"] = round(p["start"], 3)
+    return out
+
+
 def main() -> None:
     full = whisper_words(Path(sys.argv[1]))
     if len(sys.argv) > 2:
@@ -59,32 +89,7 @@ def main() -> None:
         if t is None:
             prev = next((times[j] for j in range(k - 1, -1, -1) if times[j]), (0.0, 0.0))
             times[k] = (prev[1], prev[1] + 0.2)
-    # Sentences first; long ones split into balanced chunks of at most MAX_WORDS; tiny ones join a neighbour.
-    sentences: list[list[int]] = [[]]
-    for i, w in enumerate(words):
-        sentences[-1].append(i)
-        if w.endswith((".", "?", "!", ":")):
-            sentences.append([])
-    sentences = [s_ for s_ in sentences if s_]
-    merged: list[list[int]] = []
-    for sent in sentences:
-        if merged and (len(sent) <= 2 or len(merged[-1]) <= 2) and len(merged[-1]) + len(sent) <= MAX_WORDS:
-            merged[-1] += sent
-        else:
-            merged.append(sent)
-    phrases: list[dict] = []
-    for sent in merged:
-        n_chunks = -(-len(sent) // MAX_WORDS)
-        size = -(-len(sent) // n_chunks)
-        for c in range(0, len(sent), size):
-            chunk = sent[c : c + size]
-            phrases.append({"start": times[chunk[0]][0], "end": times[chunk[-1]][1], "text": " ".join(words[i] for i in chunk)})
-    for k, p in enumerate(phrases):
-        nxt = phrases[k + 1]["start"] if k + 1 < len(phrases) else p["end"] + 1.0
-        p["end"] = round(max(p["end"] + 0.15, min(p["start"] + MIN_SHOW, nxt - 0.05)) if nxt - 0.05 > p["end"] else p["end"], 3)
-        p["end"] = round(min(p["end"], nxt - 0.03), 3)
-        p["start"] = round(p["start"], 3)
-    json.dump(phrases, sys.stdout, indent=1, ensure_ascii=False)
+    json.dump(phrases(words, times), sys.stdout, indent=1, ensure_ascii=False)
 
 
 if __name__ == "__main__":
