@@ -82,9 +82,9 @@ Needs `uv`, `zstd` and Docker. A recorded fresh-clone run and its field-by-field
 
 ## Technical walkthrough video
 
-https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corroborate-walkthrough.mp4
+https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corroborate-walkthrough-face.mp4
 
-3:58. All footage is real screen recording of the app, the harness and the result files; there is no on-camera presenter. The narration is an AI clone of the author's voice (Tabi / Mistral Voxtral), reading a script drafted with Claude Code.
+3:51, presented on camera by Adwait Keshari in their own voice, from a script drafted with Claude Code. All product footage is real screen recording of the app, the harness and the result files. Captions follow the script.
 
 ## Launch video
 
@@ -124,5 +124,5 @@ Adwait Keshari (solo). GitHub: [Adwaitbytes](https://github.com/Adwaitbytes).
 - **Claude Code (Anthropic)** was used throughout as a coding and writing assistant: harness and app code, tests, analysis scripts, documentation, and these form answers. Every number was checked against the committed result files, and `make verify` checks every README number automatically.
 - **Claude Haiku (`claude-haiku-5-5`)** is part of the system under test: it extracts findings from study text once at ingest and is the frozen reader model for every benchmark arm. Every call is cached and published, so the evaluation replays without an API key.
 - **Gemini TTS (Google)**, voice Despina, voiced the launch film. The voiceover is AI.
-- **Tabi (Mistral Voxtral)** produced the walkthrough narration as an AI clone of the author's voice. The footage is real screen recording.
+- **Tabi (Mistral Voxtral)** produced the narration of an [earlier walkthrough cut](https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corroborate-walkthrough.mp4) as an AI clone of the author's voice. The submitted walkthrough uses the author's own voice and camera.
 - Open models: Qwen3-Embedding-0.6B (embeddings) and `BAAI/bge-reranker-v2-m3` (the baseline's cross-encoder reranker).

@@ -23,9 +23,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "voice"))
-import align as captions_lib  # noqa: E402
-import compose  # noqa: E402
-import takes as tk  # noqa: E402
+import align as captions_lib
+import compose
+import takes as tk
 
 ROOT = Path(__file__).resolve().parent
 FPS = compose.FPS
@@ -40,7 +40,8 @@ SMALL = (1600, 756, 280)  # x, y, side: bottom-right, right of the widest captio
 LARGE = (1250, 250, 520)  # title and end cards: the empty right half
 LARGE_CARDS = {"title", "close"}
 END_NOTE = "Presented by Adwait Keshari. All footage is real screen recording."
-AI_VOICE = re.compile(r"\b(AI|clone[ds]?|cloned|synthetic|generated voice|Tabi|Mistral|Voxtral|text-to-speech|TTS)\b", re.I)
+SCRIPT_CAPTIONS_NOTE = " Captions follow the script."
+AI_VOICE = re.compile(r"\b(AI|clone[ds]?|cloned|synthetic|generated voice|Tabi|Mistral|Voxtral|text-to-speech|TTS)\b", re.IGNORECASE)
 
 
 def ffmpeg(*args: object) -> None:
@@ -285,6 +286,33 @@ class Shown:
     script: tuple[int, int] | None
     start: float = 0.0
     end: float = 0.0
+
+
+def script_words(take: tk.Take, sent: tk.Sentence, spoken: list[tk.Token], where: list[int], script: tk.Script,
+                 times: dict[int, tuple[float, float]]) -> list[Shown]:
+    """The script's own wording on the spoken clock: matched words keep their time, the rest share the gap around them."""
+    anchors: dict[int, tuple[float, float]] = {}
+    ks = [k for a, b in take.parts for k in range(a, b + 1)]
+    for k in ks:
+        if sent.first <= where[k] <= sent.last:
+            target = script.tokens[where[k]]
+            anchors.setdefault(target.first, (times[spoken[k].first][0], times[spoken[k].last][1]))
+    first, last = script.tokens[sent.first].first, script.tokens[sent.last].last
+    starts = {first: times[spoken[ks[0]].first][0], last + 1: times[spoken[ks[-1]].last][1]}
+    previous = first
+    for w in sorted(anchors):  # whisper sometimes stacks words on one instant: such a word gets no time of its own
+        if w > first and starts[previous] + 0.08 * (w - previous) <= anchors[w][0] <= starts[last + 1] - 0.08 * (last + 1 - w):
+            starts[w], previous = anchors[w][0], w
+    anchors = {w: t for w, t in anchors.items() if w in starts}
+    known = sorted(starts)
+    for lo, hi in zip(known, known[1:]):
+        for w in range(lo + 1, hi):
+            starts[w] = starts[lo] + (starts[hi] - starts[lo]) * (w - lo) / (hi - lo)
+    out = []
+    for w in range(first, last + 1):
+        end = min(starts[w + 1], anchors[w][1]) if w in anchors and w + 1 in anchors else starts[w + 1]
+        out.append(Shown(script.words[w], (w, w), starts[w], max(starts[w], end)))
+    return out
 
 
 def merge_display(items: list[Shown]) -> list[Shown]:
@@ -554,6 +582,7 @@ def main() -> None:
     parser.add_argument("--zoom", type=float, default=1.0, help="crop tighter, e.g. 1.4 if the face is small")
     parser.add_argument("--edit-dir", type=Path, default=ROOT / "edit", help="where face.json and face-captions.json go")
     parser.add_argument("--work-dir", type=Path, default=ROOT / "build/face")
+    parser.add_argument("--script-captions", action="store_true", help="caption the script's wording instead of whisper's hearing of an accent; the end card says so")
     args = parser.parse_args()
     began = time.time()
     if not args.recording.is_file():
@@ -645,10 +674,13 @@ def main() -> None:
     shown: list[Shown] = []
     for i, take in chosen:
         before = len(shown)
-        shown += spoken_words(take, script.sentences[i], spoken, where, script, words, cut.word_times, confirmed, notes)
+        as_heard = spoken_words(take, script.sentences[i], spoken, where, script, words, cut.word_times, confirmed, notes)
+        shown += as_heard
         said, wanted = " ".join(s.text for s in shown[before:]), script.sentences[i].text
         if [t.text for t in tk.tokenize(said.split())] != [t.text for t in tk.tokenize(wanted.split())]:
             notes.append(f'wording differs: said "{said}" / script "{wanted}"')
+        if args.script_captions:
+            shown[before:] = script_words(take, script.sentences[i], spoken, where, script, cut.word_times)
     shown = merge_display(shown)
     captions = captions_lib.phrases([s.text for s in shown], [(s.start, s.end) for s in shown])
     heard: dict[int, float] = {}
@@ -658,6 +690,10 @@ def main() -> None:
     old_edit = json.loads((ROOT / "edit/narrated.json").read_text())
     old_captions = json.loads((ROOT / old_edit["captions"]).read_text())
     face = retime(old_edit, old_captions, script, heard, voice_end, warnings)
+    if args.script_captions:
+        for card in face["cards"]:
+            if card.get("note") == END_NOTE:
+                card["note"] += SCRIPT_CAPTIONS_NOTE
     for text in [*json.dumps(face["cards"], ensure_ascii=False).split('"'), *(la["text"] for la in face["labels"])]:
         if AI_VOICE.search(text):
             raise SystemExit(f"a card still claims an AI voice: {text}")
