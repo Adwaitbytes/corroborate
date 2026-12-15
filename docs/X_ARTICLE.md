@@ -1,14 +1,10 @@
-# X article
+# I bet a graph would beat RAG. I preregistered the bet. It lost.
 
-Author: Adwait Keshari. Every number below is taken from `results/summary.json`, `results/RESULTS.md`, `results/ANALYSIS.md`, `results/AUDIT.md`, `results/parity.json`, `results/loadtest.json`, `docs/REPRODUCE.md`, `PREREGISTRATION.md` and `SUBMISSION.md`. Recheck them against those files if anything is regenerated. Image slots point at files that exist in the repo. X does not take SVG uploads: export `docs/assets/efficiency.svg` to PNG before posting.
+*By Adwait Keshari, 15 December 2026*
 
----
+**A preregistered test of HydraDB + SelfGraph against a tuned hybrid retriever on 284 MedEvidence questions: the null result, why it happened, and why the product still matters.**
 
-**Headline:** I bet a graph would beat RAG. I preregistered the bet. It lost.
-
-**Subhead:** A preregistered test of HydraDB + SelfGraph against a tuned hybrid retriever on 284 MedEvidence questions: the null result, why it happened, and why the product still matters.
-
-[IMAGE: docs/assets/banner-light.png]
+![Corroborate banner](assets/banner-light.png)
 
 ---
 
@@ -36,7 +32,7 @@ Retrieval settings were tuned only on study recall in cross-fit folds, never on 
 
 The baseline was the strongest I could build: BM25 and dense retrieval fused, then reranked with a cross-encoder. Alongside it ran BM25, dense, hybrid, a HippoRAG 2 reimplementation, closed-book, an oracle, and five ablations of my system. Thirteen arms, three runs each.
 
-[IMAGE: docs/screenshots/check-verdict-light.png]
+![A claim checked in Corroborate: verdict, studies and quotes](screenshots/check-verdict-light.png)
 
 ## The result
 
@@ -66,7 +62,7 @@ Plot accuracy against retrieval latency and the graph sits off the frontier. BM2
 
 Online cost does not separate them: about $0.002 per question for every retrieval arm, all of it the reader call. The graph adds a one-time extraction of $1.92.
 
-[IMAGE: docs/assets/efficiency.svg]
+![Accuracy against retrieval latency for each system](assets/efficiency.svg)
 
 ## Why it lost
 
@@ -95,7 +91,7 @@ None of this improves accuracy. It is what a reviewer sees, and it is in the pro
 
 A vector index with date metadata can filter passages by date. It does not say which trial finding a passage supports, in which direction, or that two differently worded interventions are the same node.
 
-[IMAGE: docs/screenshots/as-of-2006-light.png]
+![The same claim checked as of 2006](screenshots/as-of-2006-light.png)
 
 ## I audited the claims I make about trust
 
@@ -129,7 +125,7 @@ Every model call is cached by a hash of its full request, and the cache is publi
 
 The live product runs the same thing. Its `/api/parity` endpoint replays all 284 questions through HydraDB inside the deployed backend: 284 of 284 retrievals and verdicts match the scored run. A 300-request load test at concurrency 20 answered all 300 on the rerun (p50 485 ms, p99 764 ms). The first run on a fresh deployment lost 40 requests to platform stalls, and that run is published too.
 
-[IMAGE: docs/screenshots/parity-done-light.png]
+![Production parity check: 284 of 284 questions match](screenshots/parity-done-light.png)
 
 ## Fixes sent upstream
 
@@ -157,20 +153,13 @@ I do not sell it on accuracy. The benchmark says I cannot.
 
 I expected to write a different post. This one is more useful.
 
-Live: https://corroborate.vercel.app
-For teams: https://corroborate.vercel.app/for-teams
-Code and every result file: https://github.com/Adwaitbytes/corroborate
-Preregistration: https://github.com/Adwaitbytes/corroborate/blob/main/PREREGISTRATION.md
-Results: https://github.com/Adwaitbytes/corroborate/blob/main/results/RESULTS.md
-SelfGraph PRs: https://github.com/hydra-db/selfgraph/pull/1623 and https://github.com/hydra-db/selfgraph/pull/1624
+- Live: https://corroborate.vercel.app
+- For teams: https://corroborate.vercel.app/for-teams
+- Code and every result file: https://github.com/Adwaitbytes/corroborate
+- Preregistration: https://github.com/Adwaitbytes/corroborate/blob/main/PREREGISTRATION.md
+- Results: https://github.com/Adwaitbytes/corroborate/blob/main/results/RESULTS.md
+- SelfGraph PRs: https://github.com/hydra-db/selfgraph/pull/1623 and https://github.com/hydra-db/selfgraph/pull/1624
 
 Adwait Keshari
 
----
-
-## Posting checklist
-
-- [ ] Export `docs/assets/efficiency.svg` to PNG for upload
-- [ ] Recheck every number against the result files if anything is regenerated
-- [ ] Recheck PRs #1623 and #1624 in case either merged
-- [ ] Confirm https://corroborate.vercel.app and /for-teams load
+*Written with help from Claude Code. Every number comes from the result files in this repository.*

@@ -96,7 +96,7 @@ https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corrobora
 
 Launch thread on X (9 posts): https://x.com/AdwaitKeshari/status/2132631230265102797
 
-Full article (long form, the account has no X Premium for X Articles): [docs/X_ARTICLE.md](https://github.com/Adwaitbytes/corroborate/blob/main/docs/X_ARTICLE.md).
+Full article: [docs/X_ARTICLE.md](https://github.com/Adwaitbytes/corroborate/blob/main/docs/X_ARTICLE.md).
 
 ## SelfGraph contribution
 
