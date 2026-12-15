@@ -112,7 +112,8 @@ def main() -> None:
     track = caption_track(captions, lead, total)
     voice = ROOT / edit["voice"]
     delay = int(lead * 1000)
-    audio = f"[2:a]loudnorm=I=-16:TP=-1.5:LRA=11,adelay={delay}|{delay},apad,atrim=duration={total:.3f},aformat=sample_rates=48000:channel_layouts=stereo[a]"
+    # The delay goes before loudnorm: placed after it, the delay was dropped and the voice ran 1.5 s early.
+    audio = f"[2:a]adelay=delays={delay}:all=1,loudnorm=I=-16:TP=-1.5:LRA=11,apad,atrim=duration={total:.3f},aformat=sample_rates=48000:channel_layouts=stereo[a]"
     out.parent.mkdir(parents=True, exist_ok=True)
     run(["-i", str(joined), "-i", str(track), "-i", str(voice),
          "-filter_complex", f"[0:v][1:v]overlay=0:0:eof_action=pass,format=yuv420p[v];{audio}",

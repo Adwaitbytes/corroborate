@@ -118,23 +118,23 @@
  "segments": [
   {
    "card": "title",
-   "until": 9.72
+   "until": 10.31
   },
   {
    "card": "result",
-   "until": 20.16
+   "until": 20.75
   },
   {
    "card": "parts",
-   "until": 23.54
+   "until": 24.13
   },
   {
    "card": "ch1",
-   "until": 24.9
+   "until": 25.49
   },
   {
    "take": "check",
-   "until": 33.0,
+   "until": 33.59,
    "ranges": [
     [
      4.9,
@@ -144,7 +144,7 @@
   },
   {
    "take": "check",
-   "until": 36.6,
+   "until": 37.19,
    "ranges": [
     [
      13.0,
@@ -154,7 +154,7 @@
   },
   {
    "take": "check",
-   "until": 38.4,
+   "until": 38.99,
    "ranges": [
     [
      19.9,
@@ -164,7 +164,7 @@
   },
   {
    "take": "check",
-   "until": 40.22,
+   "until": 40.81,
    "ranges": [
     [
      27.8,
@@ -174,7 +174,7 @@
   },
   {
    "take": "check",
-   "until": 43.4,
+   "until": 43.99,
    "ranges": [
     [
      36.1,
@@ -184,7 +184,7 @@
   },
   {
    "take": "check",
-   "until": 46.52,
+   "until": 47.11,
    "ranges": [
     [
      43.8,
@@ -194,7 +194,7 @@
   },
   {
    "take": "check",
-   "until": 50.84,
+   "until": 51.43,
    "ranges": [
     [
      53.7,
@@ -204,7 +204,7 @@
   },
   {
    "take": "check",
-   "until": 53.49,
+   "until": 54.08,
    "ranges": [
     [
      61.4,
@@ -214,7 +214,7 @@
   },
   {
    "take": "check",
-   "until": 57.79,
+   "until": 58.38,
    "ranges": [
     [
      69.8,
@@ -224,7 +224,7 @@
   },
   {
    "take": "check",
-   "until": 64.42,
+   "until": 65.01,
    "ranges": [
     [
      77.3,
@@ -234,7 +234,7 @@
   },
   {
    "take": "check",
-   "until": 72.21,
+   "until": 72.8,
    "ranges": [
     [
      86.9,
@@ -248,11 +248,11 @@
   },
   {
    "card": "ch2",
-   "until": 73.82
+   "until": 74.41
   },
   {
    "take": "benchmark",
-   "until": 79.56,
+   "until": 80.15,
    "ranges": [
     [
      0.4,
@@ -262,7 +262,7 @@
   },
   {
    "take": "prereg",
-   "until": 82.68,
+   "until": 83.27,
    "ranges": [
     [
      0.5,
@@ -272,7 +272,7 @@
   },
   {
    "take": "benchmark",
-   "until": 89.75,
+   "until": 90.34,
    "ranges": [
     [
      4.3,
@@ -282,7 +282,7 @@
   },
   {
    "take": "benchmark",
-   "until": 99.37,
+   "until": 99.96,
    "ranges": [
     [
      13.9,
@@ -292,7 +292,7 @@
   },
   {
    "take": "benchmark",
-   "until": 107.92,
+   "until": 108.51,
    "ranges": [
     [
      22.2,
@@ -302,7 +302,7 @@
   },
   {
    "take": "analysis",
-   "until": 114.02,
+   "until": 114.61,
    "ranges": [
     [
      2.9,
@@ -312,7 +312,7 @@
   },
   {
    "take": "analysis",
-   "until": 119.94,
+   "until": 120.53,
    "ranges": [
     [
      9.2,
@@ -322,7 +322,7 @@
   },
   {
    "take": "analysis",
-   "until": 125.56,
+   "until": 126.15,
    "ranges": [
     [
      16.0,
@@ -332,7 +332,7 @@
   },
   {
    "take": "readme",
-   "until": 133.14,
+   "until": 133.73,
    "ranges": [
     [
      3.9,
@@ -342,7 +342,7 @@
   },
   {
    "take": "parity",
-   "until": 143.34,
+   "until": 143.93,
    "ranges": [
     [
      0.4,
@@ -352,7 +352,7 @@
   },
   {
    "take": "parity",
-   "until": 154.58,
+   "until": 155.17,
    "ranges": [
     [
      13.0,
@@ -362,7 +362,7 @@
   },
   {
    "take": "terminal",
-   "until": 162.46,
+   "until": 163.05,
    "ranges": [
     [
      0.3,
@@ -373,7 +373,7 @@
   },
   {
    "take": "audit",
-   "until": 168.43,
+   "until": 169.02,
    "ranges": [
     [
      3.3,
@@ -387,7 +387,7 @@
   },
   {
    "take": "prs",
-   "until": 173.4,
+   "until": 173.99,
    "ranges": [
     [
      0.4,
@@ -397,7 +397,7 @@
   },
   {
    "take": "prs",
-   "until": 178.66,
+   "until": 179.25,
    "ranges": [
     [
      7.0,
@@ -407,7 +407,7 @@
   },
   {
    "take": "prs",
-   "until": 183.4,
+   "until": 183.99,
    "ranges": [
     [
      15.5,
@@ -417,7 +417,7 @@
   },
   {
    "take": "prs",
-   "until": 185.4,
+   "until": 185.99,
    "ranges": [
     [
      22.1,
@@ -427,11 +427,11 @@
   },
   {
    "card": "ch3",
-   "until": 187.4
+   "until": 187.99
   },
   {
    "take": "gtm",
-   "until": 194.4,
+   "until": 194.99,
    "ranges": [
     [
      0.4,
@@ -445,7 +445,7 @@
   },
   {
    "take": "gtm",
-   "until": 199.43,
+   "until": 200.02,
    "ranges": [
     [
      14.6,
@@ -455,7 +455,7 @@
   },
   {
    "take": "benchmark",
-   "until": 204.4,
+   "until": 204.99,
    "ranges": [
     [
      5.5,
@@ -465,7 +465,7 @@
   },
   {
    "take": "gtm",
-   "until": 210.69,
+   "until": 211.28,
    "ranges": [
     [
      21.4,
@@ -475,7 +475,7 @@
   },
   {
    "take": "gtm",
-   "until": 215.66,
+   "until": 216.25,
    "ranges": [
     [
      27.6,
@@ -485,7 +485,7 @@
   },
   {
    "take": "gtm",
-   "until": 223.66,
+   "until": 224.25,
    "ranges": [
     [
      37.3,
@@ -495,7 +495,7 @@
   },
   {
    "card": "close",
-   "until": 235.6
+   "until": 236.19
   }
  ]
 }
