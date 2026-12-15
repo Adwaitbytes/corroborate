@@ -14,7 +14,7 @@ It lost.
 
 Corroborate, my HydraDB hackathon entry, and what I learned:
 
-[VIDEO: launch film]
+Launch film: https://github.com/Adwaitbytes/corroborate/releases/download/videos-v1/corroborate-launch.mp4
 
 **2/9**
 
@@ -40,7 +40,7 @@ Run 1 vs reranker: +0.021, CI [-0.023, +0.064], p = 0.405.
 
 **6/9**
 
-What the graph does do: a path per study, verbatim quotes, as-of dates, and abstention without a model call.
+What the graph does do: a path per study, verbatim quotes, as-of dates, and abstention when the evidence does not settle it.
 
 I audited it: 7,208 as-of checks, 0 leaks. 4,606 of 4,606 quotes verbatim. The live backend replays all 284 questions: 284/284 match.
 
